@@ -1,0 +1,26 @@
+<table class="twelve">
+	<thead>
+	<tr>
+		<th>
+			<input type="checkbox" />
+		</th>
+		<th>
+			Titre
+		</th>
+		<th>
+			De
+		</th>
+		<th>
+			Date
+		</th>
+	</tr>
+	</thead>
+	<tbody>
+	<tr ng-repeat="scrapbook in scrapbooks.all" ng-class="{ checked: scrapbook.selected }">
+		<td><input type="checkbox" ng-model="scrapbook.selected" /></td>
+		<td><a ng-click="openScrapbook(scrapbook)">[[scrapbook.title]]</a></td>
+		<td>[[scrapbook.ownerName]]</td>
+		<td>[[scrapbook.modified]]</td>
+	</tr>
+	</tbody>
+</table>

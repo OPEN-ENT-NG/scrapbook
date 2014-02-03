@@ -1,0 +1,12 @@
+<header>&nbsp;</header>
+<div class="icons-view">
+	<div ng-repeat="scrapbook in scrapbooks.all" class="element">
+		<div class="img-container">
+			<div>
+				<img ng-src="[[scrapbook.icon]]" />
+			</div>
+		</div>
+		<a data-ng-click="openScrapbook(scrapbook)">[[scrapbook.title]]</a>
+	</div>
+	<div class="clear"></div>
+</div>

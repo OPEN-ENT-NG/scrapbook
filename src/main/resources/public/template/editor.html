@@ -1,0 +1,29 @@
+<article ng-controller="ScrapbookController" class="reduce-block-six">
+	<nav class="buttons row">
+		<button ng-click="saveScrapbook()">Sauvegarder</button>
+		<button ng-click="addTextLayer()"><span translate content="text"></span></button>
+		<files-picker ng-model="media.images" ng-change="addImageLayer()"><span translate content="image"></span></files-picker>
+		<files-picker ng-model="media.musics" ng-change="addAudioLayer()"><span translate content="music"></span></files-picker>
+	</nav>
+	<section class="scrapbook">
+		<div class="drawing-zone">
+			<div ng-repeat="layer in layers.all | orderBy:'z'">
+				<placed-block draggable resizable class="three cell clip media" ng-if="layer.media.type !== 'audio'"
+							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+					<i role="close" ng-click="removeLayer(layer)"></i>
+					<img ng-if="layer.media.type === 'image'" class="cell"
+						 ng-src="[[layer.media.src]]" />
+					<text-editor ng-if="layer.media.type === 'text'" ng-model="layer.media.src"></text-editor>
+				</placed-block>
+				<placed-block ng-mousedown="moveToTop(layer)" class="three cell reduce-block-six media" draggable ng-if="layer.media.type === 'audio'"
+							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+					<i role="close" ng-click="removeLayer(layer)"></i>
+					<audio ng-src="[[layer.media.src]]" controls />
+				</placed-block>
+			</div>
+		</div>
+	</section>
+	<button class="cancel" ng-click="openView('library', 'main')">Retour</button>
+</article>
+
+

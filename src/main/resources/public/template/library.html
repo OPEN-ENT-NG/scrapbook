@@ -1,0 +1,52 @@
+<div class="row" ng-controller="FolderController">
+	<div class="row">
+		<h1 class="four cell">Cahier multimédia</h1>
+		<nav class="contextual-buttons eight cell">
+			<div class="action-buttons">
+				<button ng-click="newScrapbook()">
+					<i role="add"></i><span translate content="create"></span>
+				</button>
+			</div>
+			<div class="display-buttons">
+				<i role="show-list"
+				   ng-class="{ selected: containsView('list', 'table-list') }"
+				   ng-click="openView('table-list', 'list')"></i>
+				<i role="show-icons"
+				   ng-class="{ selected: containsView('list', 'icons-list') }"
+				   ng-click="openView('icons-list', 'list')"></i>
+			</div>
+		</nav>
+	</div>
+
+	<div class="row">
+		<section class="four cell">
+			<nav class="vertical">
+				<ul>
+					<li>
+						<a ng-class="{ selected: true }" ng-click="openView('table-list', 'list')">Mes cahiers</a>
+					</li>
+					<li>
+						<a>Cahiers partagés avec moi</a>
+					</li>
+					<li>
+						<a>Corbeille</a>
+					</li>
+				</ul>
+			</nav>
+		</section>
+		<section class="eight cell">
+			<article ng-include="viewsContainers.list" class="row"></article>
+		</section>
+	</div>
+
+	<section class="toggle-buttons" ng-class="{ hide: scrapbooks.selection().length === 0 }">
+		<div class="toggle block-container">
+			<div class="row">
+				<button class="cell" ng-click="removeSelection()">Supprimer</button>
+			</div>
+		</div>
+	</section>
+</div>
+
+
+

@@ -1,0 +1,46 @@
+<h1><i role="scrapbook"></i>Cahier multimédia</h1>
+
+<article ng-controller="ScrapbookController" class="reduce-block-six row">
+	<h2>[[scrapbook.title]]</h2>
+	<em>Le cahier de <a ng-href="/userbook/annuaire#/user-view/[[scrapbook.owner]]">[[scrapbook.ownerName]]</a>.
+	Publié le [[longDate(scrapbook.modified)]].</em>
+
+	<section class="scrapbook" ng-class="{ cover: pageIndex === 0 }">
+		<div class="flip-left" ng-click="previousPage()">
+			<div class="left-arrow" ng-class="{ disabled: pageIndex < 1 }"></div>
+		</div>
+		<div class="flip-right" ng-click="nextPage()">
+			<div class="right-arrow" ng-class="{ disabled: pageIndex === scrapbook.pages.length() - 1 }"></div>
+		</div>
+		<div class="cover" ng-if="pageIndex === 0" ng-class="{ disabled: pageIndex < scrapbook.pages.length() }">
+			<h1>[[scrapbook.title]]</h1>
+			<h2>[[scrapbook.subTitle]]</h2>
+			<img src="[[scrapbook.icon]]" ng-if="scrapbook.icon !== ''" />
+		</div>
+		<div class="drawing-zone" ng-if="pageIndex > 0">
+			<div ng-repeat="layer in layers.all" class="cell">
+				<placed-block class="three cell clip" ng-if="layer.media.type !== 'audio'"
+							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+					<img ng-if="layer.media.type === 'image'" class="cell"
+						 ng-src="[[layer.media.src]]" />
+					<div ng-if="layer.media.type === 'text'" bind-html-unsafe="layer.media.src"></div>
+				</placed-block>
+				<placed-block class="three cell reduce-block-six media" ng-if="layer.media.type === 'audio'"
+							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+					<audio ng-src="[[layer.media.src]]" controls />
+				</placed-block>
+			</div>
+			<div class="pagination">
+				[[pageIndex]]/[[scrapbook.pages.length()]]
+			</div>
+		</div>
+	</section>
+	<div class="row">
+		<button ng-click="editScrapbook()" class="right-magnet">Modifier</button>
+		<button ng-click="printScrapbook()" class="right-magnet">Imprimer</button>
+		<button class="cancel right-magnet" ng-click="viewList()">Retour</button>
+	</div>
+	<div class="row"></div>
+</article>
+
+

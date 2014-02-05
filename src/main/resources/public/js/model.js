@@ -1,10 +1,12 @@
 function Layer(type){
-	this.media = {
-		type: type
-	};
-	if(type === 'text'){
-		this.h = 200;
-		this.w = 330;
+	if(typeof type === 'string'){
+		this.media = {
+			type: type
+		};
+		if(type === 'text'){
+			this.h = 200;
+			this.w = 330;
+		}
 	}
 }
 
@@ -34,7 +36,8 @@ Layer.prototype.uploadAudio = function(file){
 	this.upload('audio', file);
 };
 
-function Scrapbook(data){
+function Page(data){
+	this.makeModels([Layer])
 	this.collection(Layer, {
 		moveToTop: function(layer){
 			layer.z = this.nextLayerIndex();
@@ -50,23 +53,13 @@ function Scrapbook(data){
 		}
 	});
 
-	if(data){
-		this.title = data.name.split('.json')[0];
-		http().get('/workspace/document/' + data._id).done(function(content){
-			this.icon = content.icon;
-			if(content.layers){
-				this.layers.load(content.layers);
-			}
-		}.bind(this))
+	if(data && data.layers){
+		this.layers.load(data.layers);
 	}
 }
 
-Scrapbook.prototype.save = function(){
-	//Scrapbook will be saved as blob in workspace
-	var content = {
-		title: this.title,
-		subTitle: this.subTitle,
-		icon: this.icon,
+Page.prototype.toJSON = function(){
+	return {
 		layers: _.map(this.layers.all, function(layer){
 			return {
 				x: layer.x,
@@ -79,6 +72,47 @@ Scrapbook.prototype.save = function(){
 				}
 			}
 		})
+	}
+};
+
+function Scrapbook(data){
+	this.makeModels([Page]);
+	this.collection(Page, {});
+
+	if(data){
+		this.title = data.name.split('.json')[0];
+		http().get('/workspace/document/' + data._id).done(function(content){
+			this.updateData({
+				icon: content.icon,
+				subTitle: content.subTitle
+			});
+
+			if(content.pages){
+				this.pages.load(content.pages);
+			}
+		}.bind(this))
+	}
+}
+
+Scrapbook.prototype.getPage = function(pageIndex){
+	if(this.pages.all[pageIndex]){
+		return this.pages.all[pageIndex];
+	}
+};
+
+Scrapbook.prototype.newPage = function(){
+	var newPage = new Page();
+	this.pages.push(newPage);
+	return newPage;
+};
+
+Scrapbook.prototype.save = function(){
+	//Scrapbook will be saved as blob in workspace
+	var content = {
+		title: this.title,
+		subTitle: this.subTitle,
+		icon: this.icon,
+		pages: this.pages.all
 	};
 	var blob = new Blob([JSON.stringify(content)], { type: 'application/json', icon: content.icon });
 	var form = new FormData();
@@ -91,7 +125,8 @@ Scrapbook.prototype.create = function(){
 	var content = {
 		title: this.title,
 		subTitle: this.subTitle,
-		icon: this.icon
+		icon: this.icon,
+		pages: [{ layers:[] }]
 	};
 	var blob = new Blob([JSON.stringify(content)], { type: 'application/json', icon: content.icon });
 	var form = new FormData();
@@ -106,24 +141,32 @@ Scrapbook.prototype.create = function(){
 Scrapbook.prototype.setIcon = function(){
 	var form = new FormData();
 	form.append('file', this.image[0]);
-	http().postFile('/workspace/document?app=scrapbook', form).done(function(icon){
+	http().postFile('/workspace/document?app=scrapbook&thumbnail=120x120&thumbnail=20x20', form).done(function(icon){
 		this.icon = '/workspace/document/' + icon._id;
-		this.trigger('change');
+		model.myScrapbooks.scrapbooks.trigger('change');
 	}.bind(this));
 };
 
 function Folder(api){
+	this.makeModels([Scrapbook]);
 	this.updateData(api);
 
 	this.collection(Scrapbook, {
 		sync: function(){
 			http().get(api.get).done(function(data){
-				this.load(data);
+				this.load(_.filter(data, function(doc){
+					return doc.metadata['content-type'] === 'application/json';
+				}));
 			}.bind(this))
 		},
-		toTrash: function(){
+		remove: function(){
 			this.selection().forEach(function(scrapbook){
-				http().put('/workspace/document/trash/' + scrapbook._id);
+				if(api.name === 'trash'){
+					http().delete('/workspace/document/' + scrapbook._id);
+				}
+				else{
+					http().put('/workspace/document/trash/' + scrapbook._id);
+				}
 			});
 			this.removeSelection();
 		}
@@ -132,17 +175,28 @@ function Folder(api){
 
 
 model.build = function(){
-	this.makeModels([Scrapbook, Layer, Folder]);
+	this.makeModels([Folder]);
 	this.myScrapbooks = new Folder({
+		name: 'myScrapbooks',
 		get: '/workspace/documents/scrapbooks'
 	});
 	this.sharedScrapbooks = new Folder({
+		name: 'sharedScrapbooks',
 		get: '/workspace/documents?filter=shared'
 	});
 	this.trash = new Folder({
+		name: 'trash',
 		get: '/workspace/documents/Trash?filter=owner'
 	});
-	this.scrapbook = new Scrapbook();
+
+	this.trash.restore = function(){
+		this.scrapbooks.selection().forEach(function(scrapbook){
+			http().put('/workspace/restore/document/' + scrapbook._id);
+		});
+		this.scrapbooks.removeSelection();
+		model.myScrapbooks.sync();
+		model.sharedScrapbooks.sync();
+	};
 
 	this.myScrapbooks.sync();
 };

@@ -1,6 +1,12 @@
-function MainController($scope, model){
+function MainController($scope, model, date){
 	$scope.viewsContainers = {};
 	$scope.openView = function(view, name){
+		if(name === 'lightbox' && view === ''){
+			ui.hideLightbox()
+		}
+		else if(name === 'lightbox'){
+			ui.showLightbox();
+		}
 		var viewsPath = '/scrapbook/public/template/';
 		$scope.viewsContainers[name] = viewsPath + view + '.html';
 	};
@@ -11,13 +17,34 @@ function MainController($scope, model){
 	};
 
 	$scope.openView('library', 'main');
+
+	$scope.viewList = function(){
+		model.myScrapbooks.scrapbooks.sync();
+		$scope.openView('library', 'main');
+	};
+
+	$scope.longDate = function(dateStr){
+		return moment(dateStr.split(' ')[0]).format('DD MMMM YYYY');
+	};
 }
 
-function FolderController($scope, model){
+function FolderController($scope, $rootScope, model){
 	$scope.scrapbooks = model.myScrapbooks.scrapbooks;
+	$scope.currentFolder = model.myScrapbooks;
+
 	$scope.$parent.openView('table-list', 'list');
 
-	model.on('myScrapbooks.scrapbooks.change', function(){
+	$scope.select = { all: false };
+	$scope.switchAll = function(){
+		if($scope.select.all){
+			$scope.currentFolder.scrapbooks.selectAll();
+		}
+		else{
+			$scope.currentFolder.scrapbooks.deselectAll();
+		}
+	};
+
+	model.on('myScrapbooks.scrapbooks.change, trash.scrapbooks.change, sharedScrapbooks.scrapbooks.change', function(){
 		$scope.$apply('scrapbooks');
 	});
 
@@ -35,58 +62,118 @@ function FolderController($scope, model){
 		$scope.scrapbooks.current.setIcon();
 	};
 
+	$scope.openMyScrapbooks = function(){
+		$scope.currentFolder = model.myScrapbooks;
+		model.myScrapbooks.sync();
+		$scope.scrapbooks = model.myScrapbooks.scrapbooks;
+		$scope.$parent.openView('table-list', 'list');
+	};
+
+	$scope.openTrash = function(){
+		$scope.currentFolder = model.trash;
+		model.trash.sync();
+		$scope.scrapbooks = model.trash.scrapbooks;
+		$scope.$parent.openView('table-list', 'list');
+	};
+
+	$scope.openSharedScrapbooks = function(){
+		$scope.currentFolder = model.sharedScrapbooks;
+		model.sharedScrapbooks.sync();
+		$scope.scrapbooks = model.sharedScrapbooks.scrapbooks;
+		$scope.$parent.openView('table-list', 'list');
+	};
+
 	$scope.removeSelection = function(){
-		model.myScrapbooks.scrapbooks.toTrash();
+		$scope.currentFolder.scrapbooks.remove();
+	};
+
+	$scope.share = function(){
+		$rootScope.shared = $scope.currentFolder.scrapbooks.selection();
+		$scope.openView('share', 'lightbox');
 	};
 
 	$scope.openScrapbook = function(scrapbook){
-		model.myScrapbooks.scrapbooks.current = scrapbook;
-		$scope.openView('editor', 'main');
+		$scope.currentFolder.scrapbooks.current = scrapbook;
+		$scope.openView('viewer', 'main');
+	};
+
+	$scope.restore = function(){
+		model.trash.restore();
 	};
 }
 
 function ScrapbookController($scope, model){
 	$scope.scrapbook = model.myScrapbooks.scrapbooks.current;
-	$scope.layers = $scope.scrapbook.layers;
-
-	model.myScrapbooks.scrapbooks.current.on('change', function(){
-		if(!$scope.$$phase){
-			$scope.$apply('layers');
-		}
-	});
+	$scope.pageIndex = 0;
 
 	$scope.saveScrapbook = function(){
 		$scope.scrapbook.save();
 	};
 
+	$scope.createNewPage = function(){
+		$scope.pageIndex++;
+		var page = $scope.scrapbook.getPage($scope.pageIndex) || $scope.scrapbook.newPage();
+		$scope.layers = page.layers;
+	};
+
+	$scope.previousPage = function(){
+		if($scope.pageIndex > 0){
+			$scope.pageIndex--;
+			$scope.layers = $scope.scrapbook.getPage($scope.pageIndex).layers;
+		}
+	};
+
+	$scope.nextPage = function(){
+		if($scope.scrapbook.pages.length() - 1 > $scope.pageIndex){
+			$scope.pageIndex++;
+			$scope.layers = $scope.scrapbook.getPage($scope.pageIndex).layers;
+		}
+	};
+
 	$scope.moveToTop = function(layer){
-		$scope.scrapbook.layers.moveToTop(layer);
+		$scope.layers.moveToTop(layer);
 	};
 
 	$scope.removeLayer = function(layer){
-		$scope.scrapbook.layers.remove(layer);
+		$scope.layers.remove(layer);
 	};
 
 	$scope.addTextLayer = function(){
 		var layer = new Layer('text');
-		$scope.scrapbook.layers.push(layer);
-		$scope.scrapbook.layers.moveToTop(layer);
+		$scope.layers.push(layer);
+		$scope.layers.moveToTop(layer);
 	};
 
 	$scope.media = {};
 	$scope.addImageLayer = function(){
 		var image = $scope.media.images[0];
 		var layer = new Layer('image');
-		$scope.scrapbook.layers.push(layer);
-		$scope.scrapbook.layers.moveToTop(layer);
+		$scope.layers.push(layer);
+		$scope.layers.moveToTop(layer);
 		layer.uploadImage(image);
+
+		layer.on('change', function(){
+			if(!$scope.$$phase){
+				$scope.$apply('layers');
+			}
+		});
 	};
 
 	$scope.addAudioLayer = function(){
 		var music = $scope.media.musics[0];
 		var layer = new Layer('audio');
-		$scope.scrapbook.layers.push(layer);
-		$scope.scrapbook.layers.moveToTop(layer);
+		$scope.layers.push(layer);
+		$scope.layers.moveToTop(layer);
 		layer.uploadAudio(music);
+
+		layer.on('change', function(){
+			if(!$scope.$$phase){
+				$scope.$apply('layers');
+			}
+		});
+	};
+
+	$scope.editScrapbook = function(){
+		$scope.$parent.openView('editor', 'main');
 	};
 }

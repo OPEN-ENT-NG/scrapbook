@@ -1,6 +1,6 @@
 <div class="row" ng-controller="FolderController">
 	<div class="row">
-		<h1 class="four cell">Cahier multimédia</h1>
+		<h1 class="four cell"><i role="scrapbook"></i>Cahier multimédia</h1>
 		<nav class="contextual-buttons eight cell">
 			<div class="action-buttons">
 				<button ng-click="newScrapbook()">
@@ -23,13 +23,22 @@
 			<nav class="vertical">
 				<ul>
 					<li>
-						<a ng-class="{ selected: true }" ng-click="openView('table-list', 'list')">Mes cahiers</a>
+						<a ng-class="{ selected: currentFolder.name === 'myScrapbooks' }"
+						   ng-click="openMyScrapbooks()">
+							Mes cahiers
+						</a>
 					</li>
 					<li>
-						<a>Cahiers partagés avec moi</a>
+						<a ng-class="{ selected: currentFolder.name === 'sharedScrapbooks' }"
+						   ng-click="openSharedScrapbooks()">
+							Cahiers partagés avec moi
+						</a>
 					</li>
 					<li>
-						<a>Corbeille</a>
+						<a ng-class="{ selected: currentFolder.name === 'trash' }"
+						   ng-click="openTrash()">
+							Corbeille
+						</a>
 					</li>
 				</ul>
 			</nav>
@@ -43,6 +52,8 @@
 		<div class="toggle block-container">
 			<div class="row">
 				<button class="cell" ng-click="removeSelection()">Supprimer</button>
+				<button class="cell" ng-click="restore()" ng-if="currentFolder.name === 'trash'">Restaurer</button>
+				<button class="cell" ng-click="share()" ng-if="currentFolder.name === 'myScrapbooks'">Partager</button>
 			</div>
 		</div>
 	</section>

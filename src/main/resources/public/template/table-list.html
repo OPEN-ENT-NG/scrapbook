@@ -2,8 +2,9 @@
 	<thead>
 	<tr>
 		<th>
-			<input type="checkbox" />
+			<input type="checkbox" ng-model="select.all" ng-change="switchAll()" />
 		</th>
+		<th></th>
 		<th>
 			Titre
 		</th>
@@ -17,10 +18,17 @@
 	</thead>
 	<tbody>
 	<tr ng-repeat="scrapbook in scrapbooks.all" ng-class="{ checked: scrapbook.selected }">
-		<td><input type="checkbox" ng-model="scrapbook.selected" /></td>
+		<td class="action-cell"><input type="checkbox" ng-model="scrapbook.selected" /></td>
+		<td class="action-cell">
+			<div class="twelve cell">
+				<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined" />
+				<img class="twelve" ng-src="[[scrapbook.icon]]?thumbnail=20x20" ng-if="scrapbook.icon !== undefined" />
+				<i ng-if="scrapbook.shared.length > 0" role="shared"></i>
+			</div>
+		</td>
 		<td><a ng-click="openScrapbook(scrapbook)">[[scrapbook.title]]</a></td>
 		<td>[[scrapbook.ownerName]]</td>
-		<td>[[scrapbook.modified]]</td>
+		<td>[[longDate(scrapbook.modified)]]</td>
 	</tr>
 	</tbody>
 </table>

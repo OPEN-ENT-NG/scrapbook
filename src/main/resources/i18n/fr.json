@@ -1,3 +1,7 @@
 {
-	"scrapbook.title" : "Cahier MultiMédia"
+	"scrapbook.title" : "Cahier MultiMédia",
+	"workspace.comment": "Commenter",
+	"workspace.contrib": "Contribuer",
+	"workspace.read": "Consulter",
+	"scrapbook.saved": "Le cahier a été sauvegardé"
 }

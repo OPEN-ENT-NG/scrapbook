@@ -102,33 +102,55 @@ function FolderController($scope, $rootScope, model){
 	};
 }
 
-function ScrapbookController($scope, model){
+function ScrapbookController($scope, $rootScope, model){
 	$scope.scrapbook = model.myScrapbooks.scrapbooks.current;
-	$scope.pageIndex = 0;
+	$scope.display = {
+		pageIndex: 0
+	};
 
 	$scope.saveScrapbook = function(){
 		$scope.scrapbook.save();
 	};
 
-	$scope.createNewPage = function(){
-		$scope.pageIndex++;
-		var page = $scope.scrapbook.getPage($scope.pageIndex) || $scope.scrapbook.newPage();
+	$scope.createOrGetNextPage = function(){
+		$scope.display.pageIndex++;
+		var page = $scope.scrapbook.getPage($scope.display.pageIndex) || $scope.scrapbook.newPage();
 		$scope.layers = page.layers;
 	};
 
+	$scope.newPage = function(){
+		$scope.scrapbook.newPage();
+		$scope.goToIndex($scope.scrapbook.pages.length() - 1);
+	};
+
 	$scope.previousPage = function(){
-		if($scope.pageIndex > 0){
-			$scope.pageIndex--;
-			$scope.layers = $scope.scrapbook.getPage($scope.pageIndex).layers;
+		if($scope.display.pageIndex > 0){
+			$scope.display.pageIndex--;
+			$scope.layers = $scope.scrapbook.getPage($scope.display.pageIndex).layers;
 		}
 	};
 
 	$scope.nextPage = function(){
-		if($scope.scrapbook.pages.length() - 1 > $scope.pageIndex){
-			$scope.pageIndex++;
-			$scope.layers = $scope.scrapbook.getPage($scope.pageIndex).layers;
+		if($scope.scrapbook.pages.length() - 1 > $scope.display.pageIndex){
+			$scope.display.pageIndex++;
+			$scope.layers = $scope.scrapbook.getPage($scope.display.pageIndex).layers;
 		}
 	};
+
+	$scope.goToIndex = function(){
+		if($scope.display.pageIndex < 0){
+			$scope.display.pageIndex = 0;
+		}
+		if($scope.display.pageIndex >= $scope.scrapbook.pages.length()){
+			$scope.display.pageIndex = $scope.scrapbook.pages.length() - 1;
+		}
+		$scope.layers = $scope.scrapbook.getPage($scope.display.pageIndex).layers;
+	};
+
+	if($rootScope.pageIndex !== undefined){
+		$scope.display.pageIndex = $scope.$parent.pageIndex;
+		$scope.goToIndex();
+	}
 
 	$scope.moveToTop = function(layer){
 		$scope.layers.moveToTop(layer);
@@ -174,6 +196,12 @@ function ScrapbookController($scope, model){
 	};
 
 	$scope.editScrapbook = function(){
+		$rootScope.pageIndex = $scope.display.pageIndex;
 		$scope.$parent.openView('editor', 'main');
+	};
+
+	$scope.viewScrapbook = function(){
+		$rootScope.pageIndex = $scope.display.pageIndex;
+		$scope.$parent.openView('viewer', 'main');
 	};
 }

@@ -15,8 +15,9 @@ public class ScrapBookController extends Controller {
 		super(vertx, container, rm, securedActions);
 	}
 
-	 public void view(HttpServerRequest request) {
-		 renderView(request);
-	 }
+	@SecuredAction(value = "scrapbook")
+	public void view(HttpServerRequest request) {
+		renderView(request);
+	}
 
 }

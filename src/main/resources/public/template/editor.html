@@ -1,25 +1,24 @@
 <h1><i role="scrapbook"></i>Cahier multimédia</h1>
 
-<article ng-controller="ScrapbookController" class="reduce-block-six">
-	<nav class="buttons row">
-		<button ng-click="addTextLayer()">
-			<span translate content="text"></span>
-		</button>
-		<files-picker ng-model="media.images" ng-change="addImageLayer()">
-			<span translate content="image"></span>
-		</files-picker>
-		<files-picker ng-model="media.musics" ng-change="addAudioLayer()">
-			<span translate content="music"></span>
-		</files-picker>
-	</nav>
-	<section class="scrapbook" ng-class="{ cover: pageIndex === 0 }">
-		<div class="flip-left" ng-click="previousPage()">
-			<div class="left-arrow" ng-class="{ disabled: pageIndex < 1 }"></div>
+<article ng-controller="ScrapbookController" class="reduce-block-six twelve cell">
+	<nav class="scrapbook-buttons row">
+		<input type="button" ng-click="addTextLayer()" class="text" />
+		<files-picker ng-model="media.images" ng-change="addImageLayer()" class="image"></files-picker>
+		<files-picker ng-model="media.musics" ng-change="addAudioLayer()" class="sound"></files-picker>
+		<div class="scrapbook-pagination right-magnet cell">
+			<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 		</div>
-		<div class="flip-right" ng-click="createNewPage()">
+		<a class="right-magnet cell horizontal-spacing-twice" ng-click="duplicatePage()">Dupliquer la page</a>
+		<a class="right-magnet cell horizontal-spacing-twice" ng-click="newPage()">Ajouter une page</a>
+	</nav>
+	<section class="scrapbook" ng-class="{ cover: display.pageIndex === 0 }">
+		<div class="flip-left" ng-click="previousPage()">
+			<div class="left-arrow" ng-class="{ disabled: display.pageIndex < 1 }"></div>
+		</div>
+		<div class="flip-right" ng-click="createOrGetNextPage()">
 			<div class="right-arrow"></div>
 		</div>
-		<div class="cover" ng-if="pageIndex === 0" ng-class="{ disabled: pageIndex < scrapbook.pages.length }">
+		<div class="cover" ng-if="display.pageIndex === 0" ng-class="{ disabled: display.pageIndex < scrapbook.pages.length }">
 			<h1>[[scrapbook.title]]</h1>
 			<h2>[[scrapbook.subTitle]]</h2>
 			<img src="[[scrapbook.icon]]" />
@@ -47,6 +46,7 @@
 	</section>
 	<div class="row">
 		<button class="right-magnet" ng-click="saveScrapbook()">Sauvegarder</button>
+		<button class="right-magnet" ng-click="viewScrapbook()" class="right-magnet">Aperçu</button>
 		<button class="cancel right-magnet" ng-click="viewList()" class="right-magnet">Retour</button>
 	</div>
 	<div class="row"></div>

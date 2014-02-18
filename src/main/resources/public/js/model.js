@@ -118,6 +118,7 @@ Scrapbook.prototype.save = function(){
 	var form = new FormData();
 	form.append('blob', blob, content.title + '.json');
 	http().putFile('/workspace/document/' + this._id,  form);
+	notify.info('scrapbook.saved');
 };
 
 Scrapbook.prototype.create = function(){

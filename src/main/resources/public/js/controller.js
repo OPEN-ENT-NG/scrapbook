@@ -1,5 +1,6 @@
 function MainController($scope, model, date){
 	$scope.viewsContainers = {};
+
 	$scope.openView = function(view, name){
 		if(name === 'lightbox' && view === ''){
 			ui.hideLightbox()
@@ -30,17 +31,17 @@ function MainController($scope, model, date){
 
 function FolderController($scope, $rootScope, model){
 	$scope.scrapbooks = model.myScrapbooks.scrapbooks;
-	$scope.currentFolder = model.myScrapbooks;
+	$rootScope.currentFolder = model.myScrapbooks;
 
 	$scope.$parent.openView('table-list', 'list');
 
 	$scope.select = { all: false };
 	$scope.switchAll = function(){
 		if($scope.select.all){
-			$scope.currentFolder.scrapbooks.selectAll();
+			$rootScope.currentFolder.scrapbooks.selectAll();
 		}
 		else{
-			$scope.currentFolder.scrapbooks.deselectAll();
+			$rootScope.currentFolder.scrapbooks.deselectAll();
 		}
 	};
 
@@ -63,28 +64,28 @@ function FolderController($scope, $rootScope, model){
 	};
 
 	$scope.openMyScrapbooks = function(){
-		$scope.currentFolder = model.myScrapbooks;
+		$rootScope.currentFolder = model.myScrapbooks;
 		model.myScrapbooks.sync();
 		$scope.scrapbooks = model.myScrapbooks.scrapbooks;
 		$scope.$parent.openView('table-list', 'list');
 	};
 
 	$scope.openTrash = function(){
-		$scope.currentFolder = model.trash;
+		$rootScope.currentFolder = model.trash;
 		model.trash.sync();
 		$scope.scrapbooks = model.trash.scrapbooks;
 		$scope.$parent.openView('table-list', 'list');
 	};
 
 	$scope.openSharedScrapbooks = function(){
-		$scope.currentFolder = model.sharedScrapbooks;
+		$rootScope.currentFolder = model.sharedScrapbooks;
 		model.sharedScrapbooks.sync();
 		$scope.scrapbooks = model.sharedScrapbooks.scrapbooks;
 		$scope.$parent.openView('table-list', 'list');
 	};
 
 	$scope.removeSelection = function(){
-		$scope.currentFolder.scrapbooks.remove();
+		$rootScope.currentFolder.scrapbooks.remove();
 	};
 
 	$scope.share = function(){
@@ -93,7 +94,7 @@ function FolderController($scope, $rootScope, model){
 	};
 
 	$scope.openScrapbook = function(scrapbook){
-		$scope.currentFolder.scrapbooks.current = scrapbook;
+		$rootScope.currentFolder.scrapbooks.current = scrapbook;
 		$scope.openView('viewer', 'main');
 	};
 
@@ -103,7 +104,7 @@ function FolderController($scope, $rootScope, model){
 }
 
 function ScrapbookController($scope, $rootScope, model){
-	$scope.scrapbook = model.myScrapbooks.scrapbooks.current;
+	$scope.scrapbook = $rootScope.currentFolder.scrapbooks.current;
 	$scope.display = {
 		pageIndex: 0
 	};

@@ -21,7 +21,7 @@
 		<div class="cover" ng-if="display.pageIndex === 0" ng-class="{ disabled: display.pageIndex < scrapbook.pages.length }">
 			<h1>[[scrapbook.title]]</h1>
 			<h2>[[scrapbook.subTitle]]</h2>
-			<img src="[[scrapbook.icon]]" />
+			<img ng-src="[[scrapbook.icon]]" />
 		</div>
 		<div class="drawing-zone">
 			<div ng-repeat="layer in layers.all">

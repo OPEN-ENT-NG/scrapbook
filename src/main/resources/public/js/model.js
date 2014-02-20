@@ -15,7 +15,7 @@ Layer.prototype.upload = function(type, file){
 	var formData = new FormData();
 	formData.append('file', file);
 
-	http().postFile('/workspace/document?application=scrapbook&name=' + file.name,  formData, {
+	http().postFile('/workspace/document?application=scrapbook&protected=true&name=' + file.name,  formData, {
 			requestName: 'scrapbook-' + this.id
 		})
 		.done(function(e){
@@ -142,7 +142,7 @@ Scrapbook.prototype.create = function(){
 Scrapbook.prototype.setIcon = function(){
 	var form = new FormData();
 	form.append('file', this.image[0]);
-	http().postFile('/workspace/document?app=scrapbook&thumbnail=120x120&thumbnail=20x20', form).done(function(icon){
+	http().postFile('/workspace/document?app=scrapbook&thumbnail=120x120&thumbnail=20x20&protected=true', form).done(function(icon){
 		this.icon = '/workspace/document/' + icon._id;
 		model.myScrapbooks.scrapbooks.trigger('change');
 	}.bind(this));
@@ -153,6 +153,7 @@ function Folder(api){
 	this.updateData(api);
 
 	this.collection(Scrapbook, {
+		behaviours: 'workspace',
 		sync: function(){
 			http().get(api.get).done(function(data){
 				this.load(_.filter(data, function(doc){
@@ -179,7 +180,7 @@ model.build = function(){
 	this.makeModels([Folder]);
 	this.myScrapbooks = new Folder({
 		name: 'myScrapbooks',
-		get: '/workspace/documents/scrapbooks'
+		get: '/workspace/documents/scrapbooks?filter=owner'
 	});
 	this.sharedScrapbooks = new Folder({
 		name: 'sharedScrapbooks',

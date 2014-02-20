@@ -51,9 +51,15 @@
 	<section class="toggle-buttons" ng-class="{ hide: scrapbooks.selection().length === 0 }">
 		<div class="toggle block-container">
 			<div class="row">
-				<button class="cell" ng-click="removeSelection()">Supprimer</button>
-				<button class="cell" ng-click="restore()" ng-if="currentFolder.name === 'trash'">Restaurer</button>
-				<button class="cell" ng-click="share()" ng-if="currentFolder.name === 'myScrapbooks'">Partager</button>
+				<behaviour name="moveTrash" resource="scrapbooks.selection()">
+					<button class="cell" ng-click="removeSelection()">Supprimer</button>
+				</behaviour>
+				<behaviour name="moveTrash" resource="scrapbooks.selection()">
+					<button class="cell" ng-click="restore()" ng-if="currentFolder.name === 'trash'">Restaurer</button>
+				</behaviour>
+				<behaviour name="share" resource="scrapbooks.selection()">
+					<button class="cell" ng-click="share()" ng-if="currentFolder.name === 'myScrapbooks'">Partager</button>
+				</behaviour>
 			</div>
 		</div>
 	</section>

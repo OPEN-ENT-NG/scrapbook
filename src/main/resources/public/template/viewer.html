@@ -1,7 +1,7 @@
 <h1><i role="scrapbook"></i>Cahier multimédia</h1>
 
 <article ng-controller="ScrapbookController" class="reduce-block-six row">
-	<header>
+	<header class="infos-block">
 		<h2>[[scrapbook.title]]</h2>
 		<em>Le cahier de <a ng-href="/userbook/annuaire#/user-view/[[scrapbook.owner]]">[[scrapbook.ownerName]]</a>.
 			Publié le [[longDate(scrapbook.modified)]].</em>
@@ -38,7 +38,10 @@
 		</div>
 	</section>
 	<div class="row">
-		<button ng-click="editScrapbook()" class="right-magnet">Modifier</button>
+		<behaviour resource="scrapbook" name="edit">
+			<button ng-click="editScrapbook()" class="right-magnet">Modifier</button>
+		</behaviour>
+
 		<button ng-click="printScrapbook()" class="right-magnet">Imprimer</button>
 		<button class="cancel right-magnet" ng-click="viewList()">Retour</button>
 	</div>

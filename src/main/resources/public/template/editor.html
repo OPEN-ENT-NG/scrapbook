@@ -1,14 +1,21 @@
 <h1><i role="scrapbook"></i>Cahier multimédia</h1>
 
 <article ng-controller="ScrapbookController" class="reduce-block-six twelve cell">
-	<nav class="scrapbook-buttons row">
+	<nav class="scrapbook-buttons row" ng-if="display.pageIndex > 0">
 		<input type="button" ng-click="addTextLayer()" class="text" />
 		<files-picker ng-model="media.images" ng-change="addImageLayer()" class="image"></files-picker>
 		<files-picker ng-model="media.musics" ng-change="addAudioLayer()" class="sound"></files-picker>
 		<div class="scrapbook-pagination right-magnet cell">
 			<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 		</div>
-		<a class="right-magnet cell horizontal-spacing-twice" ng-click="duplicatePage()">Dupliquer la page</a>
+		<a class="right-magnet cell horizontal-spacing" ng-click="removePage()">Supprimer la page</a>
+		<a class="right-magnet cell horizontal-spacing" ng-click="duplicatePage()">Dupliquer la page</a>
+		<a class="right-magnet cell horizontal-spacing" ng-click="newPage()">Ajouter une page</a>
+	</nav>
+	<nav class="scrapbook-buttons row" ng-if="display.pageIndex === 0">
+		<div class="scrapbook-pagination right-magnet cell">
+			<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
+		</div>
 		<a class="right-magnet cell horizontal-spacing-twice" ng-click="newPage()">Ajouter une page</a>
 	</nav>
 	<section class="scrapbook" ng-class="{ cover: display.pageIndex === 0 }">

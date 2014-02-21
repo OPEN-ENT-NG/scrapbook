@@ -124,6 +124,11 @@ function ScrapbookController($scope, $rootScope, model){
 		$scope.goToIndex($scope.scrapbook.pages.length() - 1);
 	};
 
+	$scope.removePage = function(){
+		$scope.scrapbook.removePage($scope.display.pageIndex);
+		$scope.previousPage();
+	};
+
 	$scope.previousPage = function(){
 		if($scope.display.pageIndex > 0){
 			$scope.display.pageIndex--;
@@ -138,7 +143,10 @@ function ScrapbookController($scope, $rootScope, model){
 		}
 	};
 
-	$scope.goToIndex = function(){
+	$scope.goToIndex = function(index){
+		if(index !== undefined){
+			$scope.display.pageIndex = index;
+		}
 		if($scope.display.pageIndex < 0){
 			$scope.display.pageIndex = 0;
 		}

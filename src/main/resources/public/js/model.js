@@ -106,6 +106,10 @@ Scrapbook.prototype.newPage = function(){
 	return newPage;
 };
 
+Scrapbook.prototype.removePage = function(pageIndex){
+	this.pages.removeAt(pageIndex);
+};
+
 Scrapbook.prototype.save = function(){
 	//Scrapbook will be saved as blob in workspace
 	var content = {
@@ -142,7 +146,7 @@ Scrapbook.prototype.create = function(){
 Scrapbook.prototype.setIcon = function(){
 	var form = new FormData();
 	form.append('file', this.image[0]);
-	http().postFile('/workspace/document?app=scrapbook&thumbnail=120x120&thumbnail=20x20&protected=true', form).done(function(icon){
+	http().postFile('/workspace/document?application=scrapbook&protected=true&thumbnail=120x120&thumbnail=20x20', form).done(function(icon){
 		this.icon = '/workspace/document/' + icon._id;
 		model.myScrapbooks.scrapbooks.trigger('change');
 	}.bind(this));

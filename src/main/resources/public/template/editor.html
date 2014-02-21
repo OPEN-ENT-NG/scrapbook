@@ -1,7 +1,11 @@
 <nav class="scrapbook-buttons row" ng-if="display.pageIndex > 0">
-	<input type="button" ng-click="addTextLayer()" class="text" />
-	<files-picker ng-model="media.images" ng-change="addImageLayer()" class="image"></files-picker>
-	<files-picker ng-model="media.musics" ng-change="addAudioLayer()" class="sound"></files-picker>
+	<div class="toolbar">
+		<p class="cell">Ajouter du contenu</p>
+		<input type="button" ng-click="addTextLayer()" class="text" tooltip="Ajouter du texte" />
+		<files-picker ng-model="media.images" ng-change="addImageLayer()" class="image" tooltip="Ajouter une image"></files-picker>
+		<files-picker ng-model="media.musics" ng-change="addAudioLayer()" class="sound" tooltip="Ajouter du son"></files-picker>
+	</div>
+
 	<div class="scrapbook-pagination right-magnet cell">
 		<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 	</div>
@@ -34,12 +38,11 @@
 				<i role="close" ng-click="removeLayer(layer)"></i>
 				<text-editor ng-model="layer.media.src"></text-editor>
 			</placed-block>
-			<placed-block draggable resizable class="clip media" ng-if="layer.media.type === 'image'"
+			<placed-block draggable resizable class="media" ng-if="layer.media.type === 'image'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i role="close" ng-click="removeLayer(layer)"></i>
-				<div loading-panel="scrapbook-[[layer.id]]">
-					<img class="cell" ng-src="[[layer.media.src]]" ng-if="layer.media.src" />
-				</div>
+				<div loading-panel="scrapbook-[[layer.id]]" ng-if="!layer.media.src"></div>
+				<img class="cell" ng-src="[[layer.media.src]]" ng-if="layer.media.src" />
 			</placed-block>
 			<placed-block class="reduce-block-six media" draggable ng-if="layer.media.type === 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" loading-panel="scrapbook-[[layer.id]]">

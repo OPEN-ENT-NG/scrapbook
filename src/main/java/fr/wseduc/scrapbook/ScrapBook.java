@@ -12,6 +12,7 @@ public class ScrapBook extends Server {
 
 		ScrapBookController scrapBookController = new ScrapBookController(vertx, container, rm, securedActions);
 		scrapBookController.get("", "view");
+		scrapBookController.get("/print", "print");
 	}
 
 }

@@ -1,3 +1,13 @@
+routes.define(function($routeProvider){
+	$routeProvider
+		.when('/print-scrapbook/:scrapbookId', {
+			action: 'printScrapbook'
+		})
+		.otherwise({
+			action: 'includedView'
+		})
+});
+
 function MainController($scope, model, date){
 	$scope.viewsContainers = {};
 
@@ -35,10 +45,12 @@ function FolderController($scope, $rootScope, model){
 		$rootScope.currentFolder = model.myScrapbooks;
 		model.myScrapbooks.sync();
 	}
-	else if(model.me.workflow.workspace.documents.list){
-		$scope.scrapbooks = model.sharedScrapbooks.scrapbooks;
-		$rootScope.currentFolder = model.sharedScrapbooks;
-		model.sharedScrapbooks.sync();
+	else{
+		if(model.me.workflow.workspace.documents.list){
+			$scope.scrapbooks = model.sharedScrapbooks.scrapbooks;
+			$rootScope.currentFolder = model.sharedScrapbooks;
+			model.sharedScrapbooks.sync();
+		}
 	}
 
 	$scope.scrapbook = {};
@@ -120,16 +132,38 @@ function FolderController($scope, $rootScope, model){
 	};
 }
 
-function ScrapbookController($scope, $rootScope, model){
-	$scope.scrapbook = $rootScope.currentFolder.scrapbooks.current;
-	$scope.scrapbook.on('change', function(){
-		$scope.$apply('layers');
+function ScrapbookController($scope, $rootScope, route, model){
+	route({
+		printScrapbook: function(params){
+			$scope.scrapbook = new Scrapbook({ _id: params.scrapbookId });
+			$scope.scrapbook.on('pages.change', function(){
+				$scope.$apply('pages');
+				setTimeout(function(){
+					if(window.noPrint){
+						return;
+					}
+					window.noPrint = true;
+					window.print();
+				}, 300);
+			});
+
+		},
+		includedView: function(){
+
+		}
 	});
 
-	$scope.display = {
-		pageIndex: 0
-	};
-	$scope.$parent.openView('viewer', 'scrapbook');
+	if($rootScope.currentFolder){
+		$scope.scrapbook = $rootScope.currentFolder.scrapbooks.current;
+		$scope.scrapbook.on('change', function(){
+			$scope.$apply('layers');
+		});
+
+		$scope.display = {
+			pageIndex: 0
+		};
+		$scope.$parent.openView('viewer', 'scrapbook');
+	}
 
 	$scope.saveScrapbook = function(){
 		$scope.scrapbook.save();

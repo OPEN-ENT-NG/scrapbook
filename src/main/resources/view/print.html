@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html style="background: #fff">
+<head>
+	<title></title>
+	<script src="{{#infra}}js/loader.js{{/infra}}" type="text/javascript" id="context"></script>
+	<script src="/scrapbook/public/js/model.js" type="text/javascript"></script>
+	<script src="/scrapbook/public/js/controller.js" type="text/javascript"></script>
+</head>
+<body ng-controller="ScrapbookController" style="background: #fff">
+	<portal-styles></portal-styles>
+	<section class="scrapbook" ng-class="{ cover: $index === 0 }" ng-repeat="page in scrapbook.pages.all" style="page-break-after:always">
+		<div class="cover" ng-if="$index === 0">
+			<h1>[[scrapbook.title]]</h1>
+			<h2>[[scrapbook.subTitle]]</h2>
+			<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
+		</div>
+		<div class="drawing-zone" ng-if="$index > 0">
+			<div ng-repeat="layer in page.layers.all" class="cell">
+				<placed-block ng-if="layer.media.type !== 'audio'"
+							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+					<img ng-if="layer.media.type === 'image'" class="cell"
+						 ng-src="[[layer.media.src]]" />
+					<div ng-if="layer.media.type === 'text'" bind-html-unsafe="layer.media.src"></div>
+				</placed-block>
+				<placed-block class="reduce-block-six media" ng-if="layer.media.type === 'audio'"
+							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+					<audio ng-src="[[layer.media.src]]" controls />
+				</placed-block>
+			</div>
+			<div class="scrapbook-pagination">
+				[[$index]] / [[scrapbook.pages.length() - 1]]
+			</div>
+		</div>
+	</section>
+</body>
+</html>

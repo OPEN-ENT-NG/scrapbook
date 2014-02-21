@@ -87,11 +87,11 @@ function Scrapbook(data){
 	this.collection(Page, {});
 
 	if(data){
-		this.title = data.name.split('.json')[0];
 		http().get('/workspace/document/' + data._id).done(function(content){
 			this.updateData({
 				icon: content.icon,
-				subTitle: content.subTitle
+				subTitle: content.subTitle,
+				title: content.title
 			});
 
 			if(content.pages){

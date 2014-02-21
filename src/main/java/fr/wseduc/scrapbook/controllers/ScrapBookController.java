@@ -19,4 +19,7 @@ public class ScrapBookController extends Controller {
 		renderView(request);
 	}
 
+	public void print(HttpServerRequest request) {
+		renderView(request);
+	}
 }

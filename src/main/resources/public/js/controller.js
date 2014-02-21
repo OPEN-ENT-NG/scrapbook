@@ -30,8 +30,18 @@ function MainController($scope, model, date){
 }
 
 function FolderController($scope, $rootScope, model){
-	$scope.scrapbooks = model.myScrapbooks.scrapbooks;
-	$rootScope.currentFolder = model.myScrapbooks;
+	if(model.me.workflow.workspace.documents.create){
+		$scope.scrapbooks = model.myScrapbooks.scrapbooks;
+		$rootScope.currentFolder = model.myScrapbooks;
+		model.myScrapbooks.sync();
+	}
+	else if(model.me.workflow.workspace.documents.list){
+		$scope.scrapbooks = model.sharedScrapbooks.scrapbooks;
+		$rootScope.currentFolder = model.sharedScrapbooks;
+		model.sharedScrapbooks.sync();
+	}
+
+	$scope.scrapbook = {};
 
 	$scope.$parent.openView('table-list', 'list');
 
@@ -50,17 +60,24 @@ function FolderController($scope, $rootScope, model){
 	});
 
 	$scope.newScrapbook = function(){
-		$scope.$parent.openView('new-scrapbook', 'list');
-		$scope.scrapbooks.current = new Scrapbook();
+		$scope.$parent.openView('scrapbook-infos', 'list');
+		$scope.scrapbook = new Scrapbook();
+		$scope.scrapbook.on('change', function(){
+			$scope.$apply('scrapbook');
+		})
 	};
 
-	$scope.createScrapbook = function(){
-		$scope.scrapbooks.current.create();
+	$scope.saveInfos = function(){
+		$scope.scrapbook.create();
 		$scope.$parent.openView('table-list', 'list');
 	};
 
+	$scope.closeInfos = function(){
+		$scope.openView('table-list', 'list')
+	};
+
 	$scope.setIcon = function(){
-		$scope.scrapbooks.current.setIcon();
+		$scope.scrapbook.setIcon();
 	};
 
 	$scope.openMyScrapbooks = function(){
@@ -95,7 +112,7 @@ function FolderController($scope, $rootScope, model){
 
 	$scope.openScrapbook = function(scrapbook){
 		$rootScope.currentFolder.scrapbooks.current = scrapbook;
-		$scope.openView('viewer', 'main');
+		$scope.openView('scrapbook', 'main');
 	};
 
 	$scope.restore = function(){
@@ -105,9 +122,14 @@ function FolderController($scope, $rootScope, model){
 
 function ScrapbookController($scope, $rootScope, model){
 	$scope.scrapbook = $rootScope.currentFolder.scrapbooks.current;
+	$scope.scrapbook.on('change', function(){
+		$scope.$apply('layers');
+	});
+
 	$scope.display = {
 		pageIndex: 0
 	};
+	$scope.$parent.openView('viewer', 'scrapbook');
 
 	$scope.saveScrapbook = function(){
 		$scope.scrapbook.save();
@@ -153,6 +175,7 @@ function ScrapbookController($scope, $rootScope, model){
 		if($scope.display.pageIndex >= $scope.scrapbook.pages.length()){
 			$scope.display.pageIndex = $scope.scrapbook.pages.length() - 1;
 		}
+		$scope.display.pageIndex = parseInt($scope.display.pageIndex) || 0;
 		$scope.layers = $scope.scrapbook.getPage($scope.display.pageIndex).layers;
 	};
 
@@ -171,16 +194,14 @@ function ScrapbookController($scope, $rootScope, model){
 
 	$scope.addTextLayer = function(){
 		var layer = new Layer('text');
-		$scope.layers.push(layer);
-		$scope.layers.moveToTop(layer);
+		$scope.layers.addLayer(layer);
 	};
 
 	$scope.media = {};
 	$scope.addImageLayer = function(){
 		var image = $scope.media.images[0];
 		var layer = new Layer('image');
-		$scope.layers.push(layer);
-		$scope.layers.moveToTop(layer);
+		$scope.layers.addLayer(layer);
 		layer.uploadImage(image);
 
 		layer.on('change', function(){
@@ -193,8 +214,7 @@ function ScrapbookController($scope, $rootScope, model){
 	$scope.addAudioLayer = function(){
 		var music = $scope.media.musics[0];
 		var layer = new Layer('audio');
-		$scope.layers.push(layer);
-		$scope.layers.moveToTop(layer);
+		$scope.layers.addLayer(layer);
 		layer.uploadAudio(music);
 
 		layer.on('change', function(){
@@ -206,11 +226,24 @@ function ScrapbookController($scope, $rootScope, model){
 
 	$scope.editScrapbook = function(){
 		$rootScope.pageIndex = $scope.display.pageIndex;
-		$scope.$parent.openView('editor', 'main');
+		$scope.$parent.openView('editor', 'scrapbook');
 	};
 
 	$scope.viewScrapbook = function(){
 		$rootScope.pageIndex = $scope.display.pageIndex;
-		$scope.$parent.openView('viewer', 'main');
+		$scope.$parent.openView('viewer', 'scrapbook');
+	};
+
+	$scope.editInfos = function(){
+		$scope.openView('scrapbook-infos', 'scrapbook');
+	};
+
+	$scope.saveInfos = function(){
+		$scope.saveScrapbook();
+		$scope.openView('viewer', 'scrapbook');
+	};
+
+	$scope.closeInfos = function(){
+		$scope.openView('viewer', 'scrapbook');
 	};
 }

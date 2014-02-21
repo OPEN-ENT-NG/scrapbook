@@ -1,62 +1,60 @@
-<h1><i role="scrapbook"></i>Cahier multimédia</h1>
-
-<article ng-controller="ScrapbookController" class="reduce-block-six twelve cell">
-	<nav class="scrapbook-buttons row" ng-if="display.pageIndex > 0">
-		<input type="button" ng-click="addTextLayer()" class="text" />
-		<files-picker ng-model="media.images" ng-change="addImageLayer()" class="image"></files-picker>
-		<files-picker ng-model="media.musics" ng-change="addAudioLayer()" class="sound"></files-picker>
-		<div class="scrapbook-pagination right-magnet cell">
-			<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
-		</div>
-		<a class="right-magnet cell horizontal-spacing" ng-click="removePage()">Supprimer la page</a>
-		<a class="right-magnet cell horizontal-spacing" ng-click="duplicatePage()">Dupliquer la page</a>
-		<a class="right-magnet cell horizontal-spacing" ng-click="newPage()">Ajouter une page</a>
-	</nav>
-	<nav class="scrapbook-buttons row" ng-if="display.pageIndex === 0">
-		<div class="scrapbook-pagination right-magnet cell">
-			<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
-		</div>
-		<a class="right-magnet cell horizontal-spacing-twice" ng-click="newPage()">Ajouter une page</a>
-	</nav>
-	<section class="scrapbook" ng-class="{ cover: display.pageIndex === 0 }">
-		<div class="flip-left" ng-click="previousPage()">
-			<div class="left-arrow" ng-class="{ disabled: display.pageIndex < 1 }"></div>
-		</div>
-		<div class="flip-right" ng-click="createOrGetNextPage()">
-			<div class="right-arrow"></div>
-		</div>
-		<div class="cover" ng-if="display.pageIndex === 0" ng-class="{ disabled: display.pageIndex < scrapbook.pages.length }">
-			<h1>[[scrapbook.title]]</h1>
-			<h2>[[scrapbook.subTitle]]</h2>
-			<img ng-src="[[scrapbook.icon]]" />
-		</div>
-		<div class="drawing-zone">
-			<div ng-repeat="layer in layers.all">
-				<placed-block draggable resizable class="three cell clip media" ng-if="layer.media.type === 'text'"
-							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-					<i role="close" ng-click="removeLayer(layer)"></i>
-					<text-editor ng-model="layer.media.src"></text-editor>
-				</placed-block>
-				<placed-block draggable resizable class="three cell clip media" ng-if="layer.media.type === 'image'"
-							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-					<i role="close" ng-click="removeLayer(layer)"></i>
-					<img class="cell"
-						 ng-src="[[layer.media.src]]" />
-				</placed-block>
-				<placed-block class="three cell reduce-block-six media" draggable ng-if="layer.media.type === 'audio'"
-							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-					<i role="close" ng-click="removeLayer(layer)"></i>
-					<audio ng-src="[[layer.media.src]]" controls />
-				</placed-block>
-			</div>
-		</div>
-	</section>
-	<div class="row">
-		<button class="right-magnet" ng-click="saveScrapbook()">Sauvegarder</button>
-		<button class="right-magnet" ng-click="viewScrapbook()" class="right-magnet">Aperçu</button>
-		<button class="cancel right-magnet" ng-click="viewList()" class="right-magnet">Retour</button>
+<nav class="scrapbook-buttons row" ng-if="display.pageIndex > 0">
+	<input type="button" ng-click="addTextLayer()" class="text" />
+	<files-picker ng-model="media.images" ng-change="addImageLayer()" class="image"></files-picker>
+	<files-picker ng-model="media.musics" ng-change="addAudioLayer()" class="sound"></files-picker>
+	<div class="scrapbook-pagination right-magnet cell">
+		<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 	</div>
-	<div class="row"></div>
-</article>
+	<a class="right-magnet cell horizontal-spacing" ng-click="removePage()">Supprimer la page</a>
+	<a class="right-magnet cell horizontal-spacing" ng-click="duplicatePage()">Dupliquer la page</a>
+	<a class="right-magnet cell horizontal-spacing" ng-click="newPage()">Ajouter une page</a>
+</nav>
+<nav class="scrapbook-buttons row" ng-if="display.pageIndex === 0">
+	<div class="scrapbook-pagination right-magnet cell">
+		<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
+	</div>
+	<a class="right-magnet cell horizontal-spacing-twice" ng-click="newPage()">Ajouter une page</a>
+</nav>
+<section class="scrapbook" ng-class="{ cover: display.pageIndex === 0 }">
+	<div class="flip-left" ng-click="previousPage()">
+		<div class="left-arrow" ng-class="{ disabled: display.pageIndex < 1 }"></div>
+	</div>
+	<div class="flip-right" ng-click="createOrGetNextPage()">
+		<div class="right-arrow"></div>
+	</div>
+	<div class="cover" ng-if="display.pageIndex === 0" ng-class="{ disabled: display.pageIndex < scrapbook.pages.length }">
+		<h1>[[scrapbook.title]]</h1>
+		<h2>[[scrapbook.subTitle]]</h2>
+		<img ng-src="[[scrapbook.icon]]" />
+	</div>
+	<div class="drawing-zone">
+		<div ng-repeat="layer in layers.all">
+			<placed-block draggable resizable class="clip media" ng-if="layer.media.type === 'text'"
+						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+				<i role="close" ng-click="removeLayer(layer)"></i>
+				<text-editor ng-model="layer.media.src"></text-editor>
+			</placed-block>
+			<placed-block draggable resizable class="clip media" ng-if="layer.media.type === 'image'"
+						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+				<i role="close" ng-click="removeLayer(layer)"></i>
+				<div loading-panel="scrapbook-[[layer.id]]">
+					<img class="cell" ng-src="[[layer.media.src]]" ng-if="layer.media.src" />
+				</div>
+			</placed-block>
+			<placed-block class="reduce-block-six media" draggable ng-if="layer.media.type === 'audio'"
+						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" loading-panel="scrapbook-[[layer.id]]">
+				<i role="close" ng-click="removeLayer(layer)"></i>
+				<div loading-panel="scrapbook-[[layer.id]]">
+					<audio ng-src="[[layer.media.src]]" controls ng-if="layer.media.src" />
+				</div>
+			</placed-block>
+		</div>
+	</div>
+</section>
+<div class="row">
+	<button class="right-magnet" ng-click="saveScrapbook()">Sauvegarder</button>
+	<button class="right-magnet" ng-click="editInfos()">Options</button>
+	<button class="cancel right-magnet" ng-click="viewScrapbook()" class="right-magnet">Retour</button>
+</div>
 
 

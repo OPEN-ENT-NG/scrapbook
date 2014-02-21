@@ -15,17 +15,19 @@ Layer.prototype.upload = function(type, file){
 	var formData = new FormData();
 	formData.append('file', file);
 
-	http().postFile('/workspace/document?application=scrapbook&protected=true&name=' + file.name,  formData, {
+	setTimeout(function(){
+		http().postFile('/workspace/document?application=scrapbook&protected=true&name=' + file.name,  formData, {
 			requestName: 'scrapbook-' + this.id
 		})
-		.done(function(e){
-			this.updateData({
-				media: {
-					type: type,
-					src: '/workspace/document/' + e._id
-				}
-			});
-		}.bind(this))
+			.done(function(e){
+				this.updateData({
+					media: {
+						type: type,
+						src: '/workspace/document/' + e._id
+					}
+				});
+			}.bind(this))
+	}.bind(this), 20);
 };
 
 Layer.prototype.uploadImage = function(image){
@@ -50,6 +52,11 @@ function Page(data){
 				}
 			});
 			return layerIndex;
+		},
+		addLayer: function(layer){
+			layer.id = this.length();
+			this.push(layer);
+			this.moveToTop(layer);
 		}
 	});
 
@@ -146,9 +153,9 @@ Scrapbook.prototype.create = function(){
 Scrapbook.prototype.setIcon = function(){
 	var form = new FormData();
 	form.append('file', this.image[0]);
-	http().postFile('/workspace/document?application=scrapbook&protected=true&thumbnail=120x120&thumbnail=20x20', form).done(function(icon){
+	http().postFile('/workspace/document?application=scrapbook&protected=true&thumbnail=120x120&thumbnail=20x20', form, { requestName: 'loading-icon' }).done(function(icon){
 		this.icon = '/workspace/document/' + icon._id;
-		model.myScrapbooks.scrapbooks.trigger('change');
+		this.trigger('change');
 	}.bind(this));
 };
 
@@ -182,6 +189,8 @@ function Folder(api){
 
 model.build = function(){
 	this.makeModels([Folder]);
+	model.me.workflow.load('workspace');
+
 	this.myScrapbooks = new Folder({
 		name: 'myScrapbooks',
 		get: '/workspace/documents/scrapbooks?filter=owner'
@@ -203,6 +212,4 @@ model.build = function(){
 		model.myScrapbooks.sync();
 		model.sharedScrapbooks.sync();
 	};
-
-	this.myScrapbooks.sync();
 };

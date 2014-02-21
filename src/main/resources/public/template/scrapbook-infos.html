@@ -1,0 +1,31 @@
+<form ng-submit="saveInfos()" class="reduce-block-six">
+	<div class="row">
+		<div class="three cell height-three">
+			<div class="absolute clip">
+				<img skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined" />
+				<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon !== undefined" loading-panel="loading-icon" />
+			</div>
+		</div>
+		<div class="eight cell horizontal-spacing-twice">
+			<input type="text" class="twelve cell" required
+				   placeholder="Veuillez saisir le titre de votre cahier"
+				   ng-model="scrapbook.title" />
+			<input type="text" class="twelve cell"
+				   placeholder="Veuillez saisir le sous-titre de votre cahier"
+				   ng-model="scrapbook.subTitle" />
+			<files-picker
+					ng-model="scrapbook.image"
+					value="Changer l'image"
+					class="small button"
+					ng-change="setIcon()">
+			</files-picker>
+		</div>
+	</div>
+
+	<div class="cell bottom-locked twelve reduce-block-six">
+		<input type="submit" value="Enregistrer" class="right-magnet" />
+		<input type="button" class="cancel right-magnet" ng-click="closeInfos()" value="Annuler" />
+	</div>
+
+	<div class="row"></div>
+</form>

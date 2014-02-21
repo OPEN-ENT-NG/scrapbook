@@ -1,51 +1,49 @@
-<h1><i role="scrapbook"></i>Cahier multimédia</h1>
+<header class="infos-block">
+	<h2>[[scrapbook.title]]</h2>
+	<em>Le cahier de <a ng-href="/userbook/annuaire#/user-view/[[scrapbook.owner]]">[[scrapbook.ownerName]]</a>.
+		Publié le [[longDate(scrapbook.modified)]].</em>
+</header>
 
-<article ng-controller="ScrapbookController" class="reduce-block-six row">
-	<header class="infos-block">
-		<h2>[[scrapbook.title]]</h2>
-		<em>Le cahier de <a ng-href="/userbook/annuaire#/user-view/[[scrapbook.owner]]">[[scrapbook.ownerName]]</a>.
-			Publié le [[longDate(scrapbook.modified)]].</em>
-	</header>
-
-	<section class="scrapbook" ng-class="{ cover: display.pageIndex === 0 }">
-		<div class="flip-left" ng-click="previousPage()">
-			<div class="left-arrow" ng-class="{ disabled: display.pageIndex < 1 }"></div>
-		</div>
-		<div class="flip-right" ng-click="nextPage()">
-			<div class="right-arrow" ng-class="{ disabled: display.pageIndex === scrapbook.pages.length() - 1 }"></div>
-		</div>
-		<div class="cover" ng-if="display.pageIndex === 0" ng-class="{ disabled: display.pageIndex < scrapbook.pages.length() }">
-			<h1>[[scrapbook.title]]</h1>
-			<h2>[[scrapbook.subTitle]]</h2>
-			<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
-		</div>
-		<div class="drawing-zone" ng-if="display.pageIndex > 0">
-			<div ng-repeat="layer in layers.all" class="cell">
-				<placed-block class="three cell clip" ng-if="layer.media.type !== 'audio'"
-							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-					<img ng-if="layer.media.type === 'image'" class="cell"
-						 ng-src="[[layer.media.src]]" />
-					<div ng-if="layer.media.type === 'text'" bind-html-unsafe="layer.media.src"></div>
-				</placed-block>
-				<placed-block class="three cell reduce-block-six media" ng-if="layer.media.type === 'audio'"
-							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-					<audio ng-src="[[layer.media.src]]" controls />
-				</placed-block>
-			</div>
-			<div class="scrapbook-pagination">
-				<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
-			</div>
-		</div>
-	</section>
-	<div class="row">
-		<behaviour resource="scrapbook" name="edit">
-			<button ng-click="editScrapbook()" class="right-magnet">Modifier</button>
-		</behaviour>
-
-		<button ng-click="printScrapbook()" class="right-magnet">Imprimer</button>
-		<button class="cancel right-magnet" ng-click="viewList()">Retour</button>
+<section class="scrapbook" ng-class="{ cover: display.pageIndex === 0 }">
+	<div class="flip-left" ng-click="previousPage()">
+		<div class="left-arrow" ng-class="{ disabled: display.pageIndex < 1 }"></div>
 	</div>
-	<div class="row"></div>
-</article>
+	<div class="flip-right" ng-click="nextPage()">
+		<div class="right-arrow" ng-class="{ disabled: display.pageIndex === scrapbook.pages.length() - 1 }"></div>
+	</div>
+	<div class="cover" ng-if="display.pageIndex === 0" ng-class="{ disabled: display.pageIndex < scrapbook.pages.length() }">
+		<h1>[[scrapbook.title]]</h1>
+		<h2>[[scrapbook.subTitle]]</h2>
+		<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
+	</div>
+	<div class="drawing-zone" ng-if="display.pageIndex > 0">
+		<div ng-repeat="layer in layers.all" class="cell">
+			<placed-block class="clip" ng-if="layer.media.type !== 'audio'"
+						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+				<img ng-if="layer.media.type === 'image'" class="cell"
+					 ng-src="[[layer.media.src]]" />
+				<div ng-if="layer.media.type === 'text'" bind-html-unsafe="layer.media.src"></div>
+			</placed-block>
+			<placed-block class="reduce-block-six media" ng-if="layer.media.type === 'audio'"
+						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+				<audio ng-src="[[layer.media.src]]" controls />
+			</placed-block>
+		</div>
+		<div class="scrapbook-pagination">
+			<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
+		</div>
+	</div>
+</section>
+<div class="row">
+	<behaviour resource="scrapbook" name="edit">
+		<button ng-click="editScrapbook()" class="right-magnet">Modifier</button>
+		<button class="right-magnet" ng-click="editInfos()">Options</button>
+	</behaviour>
+
+
+	<button ng-click="printScrapbook()" class="right-magnet">Imprimer</button>
+	<button class="cancel right-magnet" ng-click="viewList()">Retour</button>
+</div>
+
 
 

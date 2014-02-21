@@ -3,7 +3,7 @@
 		<h1 class="four cell"><i role="scrapbook"></i>Cahier multimédia</h1>
 		<nav class="contextual-buttons eight cell">
 			<div class="action-buttons">
-				<button ng-click="newScrapbook()">
+				<button ng-click="newScrapbook()" workflow="workspace.documents.create">
 					<i role="add"></i><span translate content="create"></span>
 				</button>
 			</div>
@@ -22,19 +22,19 @@
 		<section class="four cell">
 			<nav class="vertical">
 				<ul>
-					<li>
+					<li workflow="workspace.documents.create">
 						<a ng-class="{ selected: currentFolder.name === 'myScrapbooks' }"
 						   ng-click="openMyScrapbooks()">
 							Mes cahiers
 						</a>
 					</li>
-					<li>
+					<li workflow="workspace.documents.list">
 						<a ng-class="{ selected: currentFolder.name === 'sharedScrapbooks' }"
 						   ng-click="openSharedScrapbooks()">
 							Cahiers partagés avec moi
 						</a>
 					</li>
-					<li>
+					<li workflow="workspace.documents.create">
 						<a ng-class="{ selected: currentFolder.name === 'trash' }"
 						   ng-click="openTrash()">
 							Corbeille
@@ -43,12 +43,12 @@
 				</ul>
 			</nav>
 		</section>
-		<section class="eight cell">
+		<section class="eight cell" workflow="workspace.documents.list">
 			<article ng-include="viewsContainers.list" class="row"></article>
 		</section>
 	</div>
 
-	<section class="toggle-buttons" ng-class="{ hide: scrapbooks.selection().length === 0 }">
+	<section class="toggle-buttons" ng-class="{ hide: scrapbooks.selection().length === 0 }" workflow="workspace.documents.list">
 		<div class="toggle block-container">
 			<div class="row">
 				<behaviour name="moveTrash" resource="scrapbooks.selection()">

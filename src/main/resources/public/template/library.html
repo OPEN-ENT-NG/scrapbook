@@ -60,6 +60,9 @@
 				<behaviour name="share" resource="scrapbooks.selection()">
 					<button class="cell" ng-click="share()" ng-if="currentFolder.name === 'myScrapbooks'">Partager</button>
 				</behaviour>
+				<behaviour name="copy" resource="scrapbooks.selection()">
+					<button class="cell" ng-click="copyInMyScrapbooks()" ng-if="currentFolder.name === 'sharedScrapbooks'">Copier dans mes cahiers</button>
+				</behaviour>
 			</div>
 		</div>
 	</section>

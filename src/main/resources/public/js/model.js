@@ -8,6 +8,9 @@ function Layer(type){
 			this.w = 330;
 		}
 	}
+	else if(typeof type === 'object'){
+		this.updateData(type);
+	}
 }
 
 Layer.prototype.upload = function(type, file){
@@ -113,6 +116,24 @@ Scrapbook.prototype.newPage = function(){
 	return newPage;
 };
 
+Scrapbook.prototype.duplicatePage = function(index){
+	var newPage = new Page();
+	this.pages.all[index].layers.forEach(function(layer){
+		newPage.layers.push(new Layer({
+			x: layer.x,
+			y: layer.y,
+			w: layer.w,
+			h: layer.h,
+			media:{
+				type: layer.media.type,
+				src: layer.media.src
+			}
+		}))
+	});
+	this.pages.push(newPage);
+	return newPage;
+}
+
 Scrapbook.prototype.removePage = function(pageIndex){
 	this.pages.removeAt(pageIndex);
 };
@@ -211,5 +232,11 @@ model.build = function(){
 		this.scrapbooks.removeSelection();
 		model.myScrapbooks.sync();
 		model.sharedScrapbooks.sync();
+	};
+
+	this.sharedScrapbooks.copyInMyScrapbooks = function(){
+		this.scrapbooks.request('post', '/workspace/documents/copy/:_id/scrapbooks', function(){
+			model.myScrapbooks.sync();
+		}.bind(this));
 	};
 };

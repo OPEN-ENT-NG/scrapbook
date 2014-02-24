@@ -42,7 +42,7 @@
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i role="close" ng-click="removeLayer(layer)"></i>
 				<div loading-panel="scrapbook-[[layer.id]]" ng-if="!layer.media.src"></div>
-				<img class="cell" ng-src="[[layer.media.src]]" ng-if="layer.media.src" />
+				<img class="cell" ng-src="[[layer.media.src]]" ng-if="layer.media.src" ng-class="{ extensible: layer.w }" />
 			</placed-block>
 			<placed-block class="reduce-block-six media" draggable ng-if="layer.media.type === 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" loading-panel="scrapbook-[[layer.id]]">

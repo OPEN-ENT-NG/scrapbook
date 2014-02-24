@@ -117,6 +117,10 @@ function FolderController($scope, $rootScope, model){
 		$rootScope.currentFolder.scrapbooks.remove();
 	};
 
+	$scope.copyInMyScrapbooks = function(){
+		model.sharedScrapbooks.copyInMyScrapbooks();
+	};
+
 	$scope.share = function(){
 		$rootScope.shared = $scope.currentFolder.scrapbooks.selection();
 		$scope.openView('share', 'lightbox');
@@ -177,6 +181,11 @@ function ScrapbookController($scope, $rootScope, route, model){
 
 	$scope.newPage = function(){
 		$scope.scrapbook.newPage();
+		$scope.goToIndex($scope.scrapbook.pages.length() - 1);
+	};
+
+	$scope.duplicatePage = function(){
+		$scope.scrapbook.duplicatePage($scope.display.pageIndex);
 		$scope.goToIndex($scope.scrapbook.pages.length() - 1);
 	};
 
@@ -259,6 +268,9 @@ function ScrapbookController($scope, $rootScope, route, model){
 	};
 
 	$scope.editScrapbook = function(){
+		if($scope.display.pageIndex === 0){
+			$scope.createOrGetNextPage();
+		}
 		$rootScope.pageIndex = $scope.display.pageIndex;
 		$scope.$parent.openView('editor', 'scrapbook');
 	};

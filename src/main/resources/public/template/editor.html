@@ -1,23 +1,23 @@
 <nav class="scrapbook-buttons row" ng-if="display.pageIndex > 0">
 	<div class="toolbar">
-		<p class="cell">Ajouter du contenu</p>
-		<input type="button" ng-click="addTextLayer()" class="text" tooltip="Ajouter du texte" />
-		<files-picker ng-model="media.images" ng-change="addImageLayer()" class="image" tooltip="Ajouter une image"></files-picker>
-		<files-picker ng-model="media.musics" ng-change="addAudioLayer()" class="sound" tooltip="Ajouter du son"></files-picker>
+		<p class="cell" translate key="scrapbook.addContent"></p>
+		<input type="button" ng-click="addTextLayer()" class="text" tooltip="scrapbook.addText" />
+		<files-picker ng-model="media.images" ng-change="addImageLayer()" class="image" tooltip="scrapbook.addImage"></files-picker>
+		<files-picker ng-model="media.musics" ng-change="addAudioLayer()" class="sound" tooltip="scrapbook.addSound"></files-picker>
 	</div>
 
 	<div class="scrapbook-pagination right-magnet cell">
 		<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 	</div>
-	<a class="right-magnet cell horizontal-spacing" ng-click="removePage()">Supprimer la page</a>
-	<a class="right-magnet cell horizontal-spacing" ng-click="duplicatePage()">Dupliquer la page</a>
-	<a class="right-magnet cell horizontal-spacing" ng-click="newPage()">Ajouter une page</a>
+	<a class="right-magnet cell horizontal-spacing" ng-click="removePage()" translate content="scrapbook.pages.remove"></a>
+	<a class="right-magnet cell horizontal-spacing" ng-click="duplicatePage()" translate content="scrapbook.pages.duplicate"></a>
+	<a class="right-magnet cell horizontal-spacing" ng-click="newPage()" translate content="scrapbook.pages.add"></a>
 </nav>
 <nav class="scrapbook-buttons row" ng-if="display.pageIndex === 0">
 	<div class="scrapbook-pagination right-magnet cell">
 		<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 	</div>
-	<a class="right-magnet cell horizontal-spacing-twice" ng-click="newPage()">Ajouter une page</a>
+	<a class="right-magnet cell horizontal-spacing-twice" ng-click="newPage()" translate content="scrapbook.pages.add"></a>
 </nav>
 <section class="scrapbook" ng-class="{ cover: display.pageIndex === 0 }">
 	<div class="flip-left" ng-click="previousPage()">
@@ -33,7 +33,7 @@
 	</div>
 	<div class="drawing-zone">
 		<div ng-repeat="layer in layers.all">
-			<placed-block draggable resizable class="clip media" ng-if="layer.media.type === 'text'"
+			<placed-block draggable resizable class="clip media adaptable" ng-if="layer.media.type === 'text'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i role="close" ng-click="removeLayer(layer)"></i>
 				<text-editor ng-model="layer.media.src"></text-editor>
@@ -55,9 +55,10 @@
 	</div>
 </section>
 <div class="row">
-	<button class="right-magnet" ng-click="saveScrapbook()">Sauvegarder</button>
-	<button class="right-magnet" ng-click="editInfos()">Options</button>
-	<button class="cancel right-magnet" ng-click="viewScrapbook()" class="right-magnet">Retour</button>
+	<button class="right-magnet" ng-click="saveScrapbook()" translate content="save"></button>
+	<button class="right-magnet" ng-click="editInfos()" translate content="options"></button>
+	<button class="right-magnet" ng-click="viewScrapbook()" translate content="show"></button>
+	<button class="cancel right-magnet" ng-click="viewScrapbook()" class="right-magnet" translate content="back"></button>
 </div>
 
 

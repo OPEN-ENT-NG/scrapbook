@@ -1,6 +1,6 @@
 <div class="row" ng-controller="FolderController">
 	<div class="row">
-		<h1 class="four cell"><i role="scrapbook"></i>Cahier multimédia</h1>
+		<h1 class="four cell"><i role="scrapbook"></i><span translate content="scrapbook.title"></span></h1>
 		<nav class="contextual-buttons eight cell">
 			<div class="action-buttons">
 				<button ng-click="newScrapbook()" workflow="workspace.documents.create">
@@ -24,20 +24,17 @@
 				<ul>
 					<li workflow="workspace.documents.create">
 						<a ng-class="{ selected: currentFolder.name === 'myScrapbooks' }"
-						   ng-click="openMyScrapbooks()">
-							Mes cahiers
+						   ng-click="openMyScrapbooks()" translate content="scrapbook.myScrapbooks">
 						</a>
 					</li>
 					<li workflow="workspace.documents.list">
 						<a ng-class="{ selected: currentFolder.name === 'sharedScrapbooks' }"
-						   ng-click="openSharedScrapbooks()">
-							Cahiers partagés avec moi
+						   ng-click="openSharedScrapbooks()" translate content="scrapbook.sharedScrapbooks">
 						</a>
 					</li>
 					<li workflow="workspace.documents.create">
 						<a ng-class="{ selected: currentFolder.name === 'trash' }"
-						   ng-click="openTrash()">
-							Corbeille
+						   ng-click="openTrash()" translate content="scrapbook.trash">
 						</a>
 					</li>
 				</ul>
@@ -52,16 +49,16 @@
 		<div class="toggle block-container">
 			<div class="row">
 				<behaviour name="moveTrash" resource="scrapbooks.selection()">
-					<button class="cell" ng-click="removeSelection()">Supprimer</button>
+					<button class="cell" ng-click="removeSelection()" translate content="remove"></button>
 				</behaviour>
 				<behaviour name="moveTrash" resource="scrapbooks.selection()">
-					<button class="cell" ng-click="restore()" ng-if="currentFolder.name === 'trash'">Restaurer</button>
+					<button class="cell" ng-click="restore()" ng-if="currentFolder.name === 'trash'" translate content="restore"></button>
 				</behaviour>
 				<behaviour name="share" resource="scrapbooks.selection()">
-					<button class="cell" ng-click="share()" ng-if="currentFolder.name === 'myScrapbooks'">Partager</button>
+					<button class="cell" ng-click="share()" ng-if="currentFolder.name === 'myScrapbooks'" translate content="share"></button>
 				</behaviour>
 				<behaviour name="copy" resource="scrapbooks.selection()">
-					<button class="cell" ng-click="copyInMyScrapbooks()" ng-if="currentFolder.name === 'sharedScrapbooks'">Copier dans mes cahiers</button>
+					<button class="cell" ng-click="copyInMyScrapbooks()" ng-if="currentFolder.name === 'sharedScrapbooks'" translate content="scrapbook.copy"></button>
 				</behaviour>
 			</div>
 		</div>

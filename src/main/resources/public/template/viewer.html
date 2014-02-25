@@ -1,7 +1,6 @@
 <header class="infos-block">
 	<h2>[[scrapbook.title]]</h2>
-	<em>Le cahier de <a ng-href="/userbook/annuaire#/user-view/[[scrapbook.owner]]">[[scrapbook.ownerName]]</a>.
-		Publié le [[longDate(scrapbook.modified)]].</em>
+	<em translate content="scrapbook.infos"></em>
 </header>
 
 <section class="scrapbook" ng-class="{ cover: display.pageIndex === 0 }">
@@ -20,11 +19,10 @@
 		<div ng-repeat="layer in layers.all" class="cell">
 			<placed-block ng-if="layer.media.type !== 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-				<img ng-if="layer.media.type === 'image'" class="cell"
-					 ng-src="[[layer.media.src]]" />
+				<img ng-if="layer.media.type === 'image'" class="cell" ng-src="[[layer.media.src]]" ng-class="{ extensible: layer.w }" />
 				<div ng-if="layer.media.type === 'text'" bind-html-unsafe="layer.media.src"></div>
 			</placed-block>
-			<placed-block class="reduce-block-six media" ng-if="layer.media.type === 'audio'"
+			<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<audio ng-src="[[layer.media.src]]" controls />
 			</placed-block>
@@ -36,12 +34,12 @@
 </section>
 <div class="row">
 	<behaviour resource="scrapbook" name="edit">
-		<button ng-click="editScrapbook()" class="right-magnet">Modifier</button>
-		<button class="right-magnet" ng-click="editInfos()">Options</button>
+		<button ng-click="editScrapbook()" class="right-magnet" translate content="edit"></button>
+		<button class="right-magnet" ng-click="editInfos()" translate content="options"></button>
 	</behaviour>
 
-	<a class="right-magnet button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank">Imprimer</a>
-	<button class="cancel right-magnet" ng-click="viewList()">Retour</button>
+	<a class="right-magnet button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print"></a>
+	<button class="cancel right-magnet" ng-click="viewList()" translate content="back"></button>
 </div>
 
 

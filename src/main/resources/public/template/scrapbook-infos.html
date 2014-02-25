@@ -7,15 +7,15 @@
 			</div>
 		</div>
 		<div class="eight cell horizontal-spacing-twice">
-			<input type="text" class="twelve cell" required
-				   placeholder="Veuillez saisir le titre de votre cahier"
+			<input type="text" class="twelve cell" required translate attr="placeholder"
+				   placeholder="scrapbook.placeholder.title"
 				   ng-model="scrapbook.title" />
-			<input type="text" class="twelve cell"
-				   placeholder="Veuillez saisir le sous-titre de votre cahier"
+			<input type="text" class="twelve cell" translate attr="placeholder"
+				   placeholder="scrapbook.placeholder.subtitle"
 				   ng-model="scrapbook.subTitle" />
 			<files-picker
-					ng-model="scrapbook.image"
-					value="Changer l'image"
+					ng-model="scrapbook.image" translate attr="value"
+					value="setImage"
 					class="small button"
 					ng-change="setIcon()">
 			</files-picker>
@@ -23,8 +23,8 @@
 	</div>
 
 	<div class="cell bottom-locked twelve reduce-block-six">
-		<input type="submit" value="Enregistrer" class="right-magnet" />
-		<input type="button" class="cancel right-magnet" ng-click="closeInfos()" value="Annuler" />
+		<input type="submit" value="save" class="right-magnet" translate attr="value" />
+		<input type="button" class="cancel right-magnet" ng-click="closeInfos()" value="cancel" translate attr="value" />
 	</div>
 
 	<div class="row"></div>

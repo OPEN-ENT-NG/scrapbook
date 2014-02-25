@@ -1,7 +1,25 @@
 {
-	"scrapbook.title" : "Cahier MultiMédia",
+	"scrapbook.title" : "Cahier Multimédia",
 	"workspace.comment": "Commenter",
 	"workspace.contrib": "Contribuer",
 	"workspace.read": "Consulter",
-	"scrapbook.saved": "Le cahier a été sauvegardé"
+	"scrapbook.saved": "Le cahier a été sauvegardé",
+	"scrapbook.myScrapbooks": "Mes cahiers",
+	"scrapbook.sharedScrapbooks": "Cahiers partagés avec moi",
+	"scrapbook.trash": "Corbeille",
+	"scrapbook.copy": "Copier dans mes cahiers",
+	"scrapbook.addContent": "Ajouter du contenu",
+	"scrapbook.addImage": "Ajouter une image",
+	"scrapbook.addText": "Ajouter du texte",
+	"scrapbook.addSound": "Ajouter du son",
+	"scrapbook.pages.remove": "Supprimer la page",
+	"scrapbook.pages.duplicate": "Dupliquer la page",
+	"scrapbook.pages.add": "Ajouter une page",
+	"scrapbook.placeholder.title": "Veuillez saisir le titre de votre cahier",
+	"scrapbook.placeholder.subtitle": "Veuillez saisir le sous-titre de votre cahier",
+	"title": "Titre",
+	"from": "De",
+	"date": "Date",
+	"show": "Afficher",
+	"scrapbook.infos": "Le cahier de <a ng-href=\"/directory/annuaire#/user-view/[[scrapbook.owner]]\">[[scrapbook.ownerName]]</a>. Publié le [[longDate(scrapbook.modified)]]."
 }

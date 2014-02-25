@@ -277,6 +277,7 @@ function ScrapbookController($scope, $rootScope, route, model){
 
 	$scope.viewScrapbook = function(){
 		$rootScope.pageIndex = $scope.display.pageIndex;
+		$scope.saveScrapbook();
 		$scope.$parent.openView('viewer', 'scrapbook');
 	};
 

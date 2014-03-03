@@ -2,7 +2,7 @@ apply from: "gradle/vertx.gradle"
 
 dependencies {
 	provided "fr.wseduc:processor:$processorVersion"
-	compile "edu.one.core:web-utils:$webUtilsVersion"
+	compile "fr.wseduc:web-utils:$webUtilsVersion"
 }
 
 javadoc {

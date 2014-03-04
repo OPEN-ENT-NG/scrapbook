@@ -1,6 +1,6 @@
 {
 	"main" : "fr.wseduc.scrapbook.ScrapBook",
-	"port" : 8020 ,
+	"port" : 8020,
 	"app-name" : "Cahier Multimédia",
 	"app-icon" : "scrap-book-large",
 	"mode": "dev",

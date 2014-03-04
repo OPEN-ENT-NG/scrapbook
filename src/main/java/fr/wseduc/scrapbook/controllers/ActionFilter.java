@@ -7,8 +7,6 @@ import fr.wseduc.webutils.security.SecureHttpServerRequest;
 import org.vertx.java.core.Handler;
 import org.vertx.java.core.Vertx;
 import org.vertx.java.core.buffer.Buffer;
-import org.vertx.java.core.http.HttpClient;
-import org.vertx.java.core.http.HttpClientRequest;
 import org.vertx.java.core.http.HttpClientResponse;
 import org.vertx.java.core.http.HttpServerRequest;
 import org.vertx.java.core.json.JsonArray;
@@ -73,13 +71,15 @@ public class ActionFilter implements Filter {
 
 	@Override
 	public void canAccess(final HttpServerRequest request, final Handler<Boolean> handler) {
+		request.pause();
 		vertx.createHttpClient().setHost("localhost").setPort(conf.getInteger("entcore.port", 80))
-				.get("/userbook/session", new Handler<HttpClientResponse>() {
+				.get("/auth/oauth2/userinfo", new Handler<HttpClientResponse>() {
 					@Override
 					public void handle(HttpClientResponse response) {
 						response.bodyHandler(new Handler<Buffer>() {
 							@Override
 							public void handle(Buffer body) {
+								request.resume();
 								JsonObject session = new JsonObject(body.toString());
 								if (session != null) {
 									userIsAuthorized(request, session, handler);

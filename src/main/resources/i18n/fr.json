@@ -21,5 +21,6 @@
 	"from": "De",
 	"date": "Date",
 	"show": "Afficher",
+	"print": "Imprimer",
 	"scrapbook.infos": "Le cahier de <a ng-href=\"/directory/annuaire#/user-view/[[scrapbook.owner]]\">[[scrapbook.ownerName]]</a>. Publié le [[longDate(scrapbook.modified)]]."
 }

@@ -290,6 +290,10 @@ function ScrapbookController($scope, $rootScope, route, model){
 		$scope.openView('viewer', 'scrapbook');
 	};
 
+	$scope.setIcon = function(){
+		$scope.scrapbook.setIcon();
+	};
+
 	$scope.closeInfos = function(){
 		$scope.openView('viewer', 'scrapbook');
 	};

@@ -17,6 +17,7 @@
 	"scrapbook.pages.add": "Ajouter une page",
 	"scrapbook.placeholder.title": "Veuillez saisir le titre de votre cahier",
 	"scrapbook.placeholder.subtitle": "Veuillez saisir le sous-titre de votre cahier",
+	"scrapbook.edit.properties": "Modifier les propriétés",
 	"title": "Titre",
 	"from": "De",
 	"date": "Date",
@@ -24,5 +25,6 @@
 	"print": "Imprimer",
 	"scrapbook.infos": "Le cahier de <a ng-href=\"/directory/annuaire#/user-view/[[scrapbook.owner]]\">[[scrapbook.ownerName]]</a>. Publié le [[longDate(scrapbook.modified)]].",
 	"unsetImage": "Supprimer l'image",
-	"scrapbook.title.missing": "Le cahier n'a pas de titre"
+	"scrapbook.title.missing": "Le cahier n'a pas de titre",
+	"confirmRemove": "Attention : si vous supprimez cette page, elle sera perdue et vous ne pourrez plus la récupérer. Confirmez-vous la suppression de cette page ?"
 }

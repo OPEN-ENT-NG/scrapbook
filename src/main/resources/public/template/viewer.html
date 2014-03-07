@@ -34,12 +34,13 @@
 </section>
 <div class="row">
 	<behaviour resource="scrapbook" name="edit">
+		<a class="cell bottom-locked" ng-click="editInfos()" translate content="scrapbook.edit.properties"></a>
 		<button ng-click="editScrapbook()" class="right-magnet" translate content="edit"></button>
-		<button class="right-magnet" ng-click="editInfos()" translate content="options"></button>
 	</behaviour>
 
 	<a class="right-magnet button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print"></a>
 	<button class="cancel right-magnet" ng-click="viewList()" translate content="back"></button>
+	<div class="row"></div>
 </div>
 
 

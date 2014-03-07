@@ -3,7 +3,7 @@
 		<h1 class="four cell" data-reload><a><i role="scrapbook"></i><span translate content="scrapbook.title"></span></a></h1>
 		<nav class="contextual-buttons eight cell">
 			<div class="action-buttons">
-				<button ng-click="newScrapbook()" workflow="workspace.documents.create">
+				<button ng-click="newScrapbook()" workflow="scrapbook.create">
 					<i role="add"></i><span translate content="create"></span>
 				</button>
 			</div>
@@ -22,7 +22,7 @@
 		<section class="four cell">
 			<nav class="vertical">
 				<ul>
-					<li workflow="workspace.documents.create">
+					<li workflow="scrapbook.create">
 						<a ng-class="{ selected: currentFolder.name === 'myScrapbooks' }"
 						   ng-click="openMyScrapbooks()" translate content="scrapbook.myScrapbooks">
 						</a>
@@ -32,7 +32,7 @@
 						   ng-click="openSharedScrapbooks()" translate content="scrapbook.sharedScrapbooks">
 						</a>
 					</li>
-					<li workflow="workspace.documents.create">
+					<li workflow="scrapbook.create">
 						<a ng-class="{ selected: currentFolder.name === 'trash' }"
 						   ng-click="openTrash()" translate content="scrapbook.trash">
 						</a>

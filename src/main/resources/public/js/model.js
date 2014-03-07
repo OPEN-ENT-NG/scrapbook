@@ -234,7 +234,7 @@ function Folder(api){
 
 model.build = function(){
 	this.makeModels([Folder]);
-	model.me.workflow.load('workspace');
+	model.me.workflow.load(['workspace', 'scrapbook']);
 
 	this.myScrapbooks = new Folder({
 		name: 'myScrapbooks',

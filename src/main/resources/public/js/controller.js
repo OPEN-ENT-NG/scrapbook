@@ -71,7 +71,7 @@ function MainController($scope, $rootScope, model, date, route){
 }
 
 function FolderController($scope, $rootScope, model, notify){
-	if(model.me.workflow.workspace.documents.create){
+	if(model.me.workflow.scrapbook.create){
 		$scope.scrapbooks = model.myScrapbooks.scrapbooks;
 		$rootScope.currentFolder = model.myScrapbooks;
 		if(!model.myScrapbooks.scrapbooks.length()){

@@ -25,4 +25,9 @@ public class ScrapBookController extends Controller {
 	public void print(HttpServerRequest request) {
 		renderView(request);
 	}
+
+	@SecuredAction("scrapbook.create")
+	public void create(HttpServerRequest request) {
+		renderView(request);
+	}
 }

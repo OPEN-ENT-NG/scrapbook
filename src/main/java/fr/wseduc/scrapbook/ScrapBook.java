@@ -14,6 +14,7 @@ public class ScrapBook extends Server {
 		ScrapBookController scrapBookController = new ScrapBookController(vertx, container, rm, securedActions);
 		scrapBookController.get("", "view");
 		scrapBookController.get("/print", "print");
+		scrapBookController.post("/create", "create");
 
 		SecurityHandler.addFilter(
 				new ActionFilter(scrapBookController.securedUriBinding(), container.config(), vertx)

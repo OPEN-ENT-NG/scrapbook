@@ -48,6 +48,9 @@
 	<section class="toggle-buttons" ng-class="{ hide: scrapbooks.selection().length === 0 }" workflow="workspace.documents.list">
 		<div class="toggle block-container">
 			<div class="row">
+				<behaviour name="edit" resource="scrapbooks.selection()">
+					<button class="cell" ng-click="editInfos()" translate content="edit" ng-if="scrapbooks.selection().length === 1"></button>
+				</behaviour>
 				<behaviour name="moveTrash" resource="scrapbooks.selection()">
 					<button class="cell" ng-click="removeSelection()" translate content="remove"></button>
 				</behaviour>

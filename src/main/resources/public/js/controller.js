@@ -97,12 +97,26 @@ function FolderController($scope, $rootScope, model, notify){
 		})
 	};
 
+	$scope.editInfos = function(){
+		$scope.$parent.openView('scrapbook-infos', 'list');
+		$scope.scrapbook = $rootScope.currentFolder.scrapbooks.selection()[0];
+		$scope.scrapbook.on('change', function(){
+			$scope.$apply('scrapbook');
+		});
+	};
+
 	$scope.saveInfos = function(){
 		if(!$scope.scrapbook.title){
 			notify.error('scrapbook.title.missing');
 			return;
 		}
-		$scope.scrapbook.create();
+		if($scope.scrapbook._id){
+			$scope.scrapbook.save();
+		}
+		else{
+			$scope.scrapbook.create();
+		}
+
 		$scope.$parent.openView('table-list', 'list');
 	};
 

@@ -15,13 +15,33 @@ function MainController($scope, $rootScope, model, date, route){
 	$scope.viewsContainers = {};
 	route({
 		viewScrapbook: function(params){
-			$scope.scrapbook = new Scrapbook({ _id: params.scrapbookId });
-			$scope.scrapbook.on('pages.change', function(){
-				$scope.$apply('pages');
-				$rootScope.currentFolder = model.sharedScrapbooks;
-				model.sharedScrapbooks.scrapbooks.current = $scope.scrapbook;
-				$scope.openView('scrapbook', 'main');
+			model.sharedScrapbooks.sync();
+			model.sharedScrapbooks.on('change', function(){
+				var scrapbook = model.sharedScrapbooks.scrapbooks.findWhere({ _id: params.scrapbookId });
+				if(!scrapbook){
+					model.myScrapbooks.sync();
+					$rootScope.currentFolder = model.myScrapbooks;
+					model.myScrapbooks.on('change', function(){
+						scrapbook = model.myScrapbooks.scrapbooks.findWhere({ _id: params.scrapbookId });
+						scrapbook.on('change', function(){
+							model.myScrapbooks.scrapbooks.current = scrapbook;
+							$scope.openView('scrapbook', 'main');
+							$scope.$apply('scrapbook');
+						});
+					});
+				}
+				else{
+					scrapbook.on('change', function(){
+						$rootScope.currentFolder = model.sharedScrapbooks;
+						model.sharedScrapbooks.scrapbooks.current = scrapbook;
+						$scope.openView('scrapbook', 'main');
+						$scope.$apply('scrapbook');
+					});
+				}
 			});
+		},
+		includedView: function(){
+			$scope.openView('library', 'main');
 		}
 	});
 
@@ -40,8 +60,6 @@ function MainController($scope, $rootScope, model, date, route){
 		var viewsPath = '/scrapbook/public/template/';
 		return $scope.viewsContainers[name] === viewsPath + view + '.html';
 	};
-
-	$scope.openView('library', 'main');
 
 	$scope.viewList = function(){
 		$scope.openView('library', 'main');

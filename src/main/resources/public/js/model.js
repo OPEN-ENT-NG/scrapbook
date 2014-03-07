@@ -201,6 +201,7 @@ Scrapbook.prototype.removeIcon = function(){
 function Folder(api){
 	this.makeModels([Scrapbook]);
 	this.updateData(api);
+	var folder = this;
 
 	this.collection(Scrapbook, {
 		behaviours: 'workspace',
@@ -213,6 +214,7 @@ function Folder(api){
 					}
 					return ok;
 				}));
+				folder.trigger('change');
 			}.bind(this))
 		},
 		remove: function(){

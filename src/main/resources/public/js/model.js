@@ -90,6 +90,10 @@ function Scrapbook(data){
 	this.collection(Page, {});
 
 	if(data){
+		if(!this.pageIndex){
+			this.pageIndex = 0;
+		}
+
 		http().get('/workspace/document/' + data._id).done(function(content){
 			this.updateData({
 				icon: content.icon,

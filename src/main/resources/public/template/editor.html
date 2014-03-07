@@ -1,4 +1,4 @@
-<nav class="scrapbook-buttons row" ng-if="display.pageIndex > 0">
+<nav class="scrapbook-buttons row" ng-if="scrapbook.pageIndex > 0">
 	<div class="toolbar">
 		<p class="cell" translate key="scrapbook.addContent"></p>
 		<input type="button" ng-click="addTextLayer()" class="text" tooltip="scrapbook.addText" />
@@ -7,26 +7,26 @@
 	</div>
 
 	<div class="scrapbook-pagination right-magnet cell">
-		<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
+		<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 	</div>
 	<a class="right-magnet cell horizontal-spacing" ng-click="removePage()" translate content="scrapbook.pages.remove"></a>
 	<a class="right-magnet cell horizontal-spacing" ng-click="duplicatePage()" translate content="scrapbook.pages.duplicate"></a>
 	<a class="right-magnet cell horizontal-spacing" ng-click="newPage()" translate content="scrapbook.pages.add"></a>
 </nav>
-<nav class="scrapbook-buttons row" ng-if="display.pageIndex === 0">
+<nav class="scrapbook-buttons row" ng-if="scrapbook.pageIndex === 0">
 	<div class="scrapbook-pagination right-magnet cell">
-		<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
+		<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 	</div>
 	<a class="right-magnet cell horizontal-spacing-twice" ng-click="newPage()" translate content="scrapbook.pages.add"></a>
 </nav>
-<section class="scrapbook" ng-class="{ cover: display.pageIndex === 0 }">
+<section class="scrapbook" ng-class="{ cover: scrapbook.pageIndex === 0 }">
 	<div class="flip-left" ng-click="previousPage()">
-		<div class="left-arrow" ng-class="{ disabled: display.pageIndex < 1 }"></div>
+		<div class="left-arrow" ng-class="{ disabled: scrapbook.pageIndex < 1 }"></div>
 	</div>
 	<div class="flip-right" ng-click="createOrGetNextPage()">
 		<div class="right-arrow"></div>
 	</div>
-	<div class="cover" ng-if="display.pageIndex === 0" ng-class="{ disabled: display.pageIndex < scrapbook.pages.length }">
+	<div class="cover" ng-if="scrapbook.pageIndex === 0" ng-class="{ disabled: scrapbook.pageIndex < scrapbook.pages.length }">
 		<h1>[[scrapbook.title]]</h1>
 		<h2>[[scrapbook.subTitle]]</h2>
 		<img ng-src="[[scrapbook.icon]]" />

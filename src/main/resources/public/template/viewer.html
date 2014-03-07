@@ -3,19 +3,19 @@
 	<em translate content="scrapbook.infos"></em>
 </header>
 
-<section class="scrapbook" ng-class="{ cover: display.pageIndex === 0 }">
+<section class="scrapbook" ng-class="{ cover: scrapbook.pageIndex === 0 }">
 	<div class="flip-left" ng-click="previousPage()">
-		<div class="left-arrow" ng-class="{ disabled: display.pageIndex < 1 }"></div>
+		<div class="left-arrow" ng-class="{ disabled: scrapbook.pageIndex < 1 }"></div>
 	</div>
 	<div class="flip-right" ng-click="nextPage()">
-		<div class="right-arrow" ng-class="{ disabled: display.pageIndex === scrapbook.pages.length() - 1 }"></div>
+		<div class="right-arrow" ng-class="{ disabled: scrapbook.pageIndex === scrapbook.pages.length() - 1 }"></div>
 	</div>
-	<div class="cover" ng-if="display.pageIndex === 0" ng-class="{ disabled: display.pageIndex < scrapbook.pages.all.length }">
+	<div class="cover" ng-if="scrapbook.pageIndex === 0" ng-class="{ disabled: scrapbook.pageIndex < scrapbook.pages.all.length }">
 		<h1>[[scrapbook.title]]</h1>
 		<h2>[[scrapbook.subTitle]]</h2>
 		<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
 	</div>
-	<div class="drawing-zone" ng-if="display.pageIndex > 0">
+	<div class="drawing-zone" ng-if="scrapbook.pageIndex > 0">
 		<div ng-repeat="layer in layers.all" class="cell">
 			<placed-block ng-if="layer.media.type !== 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
@@ -28,7 +28,7 @@
 			</placed-block>
 		</div>
 		<div class="scrapbook-pagination">
-			<input type="text" ng-model="display.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
+			<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 		</div>
 	</div>
 </section>

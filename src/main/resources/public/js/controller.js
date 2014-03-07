@@ -30,7 +30,6 @@ function MainController($scope, model, date){
 	$scope.openView('library', 'main');
 
 	$scope.viewList = function(){
-		model.myScrapbooks.scrapbooks.sync();
 		$scope.openView('library', 'main');
 	};
 
@@ -43,13 +42,18 @@ function FolderController($scope, $rootScope, model){
 	if(model.me.workflow.workspace.documents.create){
 		$scope.scrapbooks = model.myScrapbooks.scrapbooks;
 		$rootScope.currentFolder = model.myScrapbooks;
-		model.myScrapbooks.sync();
+		if(!model.myScrapbooks.scrapbooks.length()){
+			model.myScrapbooks.sync();
+		}
 	}
 	else{
 		if(model.me.workflow.workspace.documents.list){
 			$scope.scrapbooks = model.sharedScrapbooks.scrapbooks;
 			$rootScope.currentFolder = model.sharedScrapbooks;
-			model.sharedScrapbooks.sync();
+
+			if(!model.sharedScrapbooks.scrapbooks.length()){
+				model.sharedScrapbooks.sync();
+			}
 		}
 	}
 
@@ -94,7 +98,6 @@ function FolderController($scope, $rootScope, model){
 
 	$scope.openMyScrapbooks = function(){
 		$rootScope.currentFolder = model.myScrapbooks;
-		model.myScrapbooks.sync();
 		$scope.scrapbooks = model.myScrapbooks.scrapbooks;
 		$scope.$parent.openView('table-list', 'list');
 	};
@@ -159,13 +162,13 @@ function ScrapbookController($scope, $rootScope, route, model){
 
 	if($rootScope.currentFolder){
 		$scope.scrapbook = $rootScope.currentFolder.scrapbooks.current;
+		var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
+		$scope.layers = page.layers;
+
 		$scope.scrapbook.on('change', function(){
 			$scope.$apply('layers');
 		});
 
-		$scope.display = {
-			pageIndex: 0
-		};
 		$scope.$parent.openView('viewer', 'scrapbook');
 	}
 
@@ -174,8 +177,8 @@ function ScrapbookController($scope, $rootScope, route, model){
 	};
 
 	$scope.createOrGetNextPage = function(){
-		$scope.display.pageIndex++;
-		var page = $scope.scrapbook.getPage($scope.display.pageIndex) || $scope.scrapbook.newPage();
+		$scope.scrapbook.pageIndex++;
+		var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex) || $scope.scrapbook.newPage();
 		$scope.layers = page.layers;
 	};
 
@@ -185,45 +188,45 @@ function ScrapbookController($scope, $rootScope, route, model){
 	};
 
 	$scope.duplicatePage = function(){
-		$scope.scrapbook.duplicatePage($scope.display.pageIndex);
+		$scope.scrapbook.duplicatePage($scope.scrapbook.pageIndex);
 		$scope.goToIndex($scope.scrapbook.pages.length() - 1);
 	};
 
 	$scope.removePage = function(){
-		$scope.scrapbook.removePage($scope.display.pageIndex);
+		$scope.scrapbook.removePage($scope.scrapbook.pageIndex);
 		$scope.previousPage();
 	};
 
 	$scope.previousPage = function(){
-		if($scope.display.pageIndex > 0){
-			$scope.display.pageIndex--;
-			$scope.layers = $scope.scrapbook.getPage($scope.display.pageIndex).layers;
+		if($scope.scrapbook.pageIndex > 0){
+			$scope.scrapbook.pageIndex--;
+			$scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
 		}
 	};
 
 	$scope.nextPage = function(){
-		if($scope.scrapbook.pages.length() - 1 > $scope.display.pageIndex){
-			$scope.display.pageIndex++;
-			$scope.layers = $scope.scrapbook.getPage($scope.display.pageIndex).layers;
+		if($scope.scrapbook.pages.length() - 1 > $scope.scrapbook.pageIndex){
+			$scope.scrapbook.pageIndex++;
+			$scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
 		}
 	};
 
 	$scope.goToIndex = function(index){
 		if(index !== undefined){
-			$scope.display.pageIndex = index;
+			$scope.scrapbook.pageIndex = index;
 		}
-		if($scope.display.pageIndex < 0){
-			$scope.display.pageIndex = 0;
+		if($scope.scrapbook.pageIndex < 0){
+			$scope.scrapbook.pageIndex = 0;
 		}
-		if($scope.display.pageIndex >= $scope.scrapbook.pages.length()){
-			$scope.display.pageIndex = $scope.scrapbook.pages.length() - 1;
+		if($scope.scrapbook.pageIndex >= $scope.scrapbook.pages.length()){
+			$scope.scrapbook.pageIndex = $scope.scrapbook.pages.length() - 1;
 		}
-		$scope.display.pageIndex = parseInt($scope.display.pageIndex) || 0;
-		$scope.layers = $scope.scrapbook.getPage($scope.display.pageIndex).layers;
+		$scope.scrapbook.pageIndex = parseInt($scope.scrapbook.pageIndex) || 0;
+		$scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
 	};
 
 	if($rootScope.pageIndex !== undefined){
-		$scope.display.pageIndex = $scope.$parent.pageIndex;
+		$scope.scrapbook.pageIndex = $scope.$parent.pageIndex;
 		$scope.goToIndex();
 	}
 
@@ -268,15 +271,15 @@ function ScrapbookController($scope, $rootScope, route, model){
 	};
 
 	$scope.editScrapbook = function(){
-		if($scope.display.pageIndex === 0){
+		if($scope.scrapbook.pageIndex === 0){
 			$scope.createOrGetNextPage();
 		}
-		$rootScope.pageIndex = $scope.display.pageIndex;
+		$rootScope.pageIndex = $scope.scrapbook.pageIndex;
 		$scope.$parent.openView('editor', 'scrapbook');
 	};
 
 	$scope.viewScrapbook = function(){
-		$rootScope.pageIndex = $scope.display.pageIndex;
+		$rootScope.pageIndex = $scope.scrapbook.pageIndex;
 		$scope.saveScrapbook();
 		$scope.$parent.openView('viewer', 'scrapbook');
 	};

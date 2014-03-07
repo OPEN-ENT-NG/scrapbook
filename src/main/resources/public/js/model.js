@@ -99,7 +99,11 @@ function Scrapbook(data){
 				icon: content.icon,
 				subTitle: content.subTitle,
 				title: content.title,
-				loaded: true
+				loaded: true,
+				modified: content.modified || this.modified,
+				owner: content.owner || this.owner,
+				ownerName: content.ownerName || this.ownerName,
+				_id: content._id || this._id
 			});
 
 			if(content.pages){
@@ -149,7 +153,11 @@ Scrapbook.prototype.save = function(){
 		title: this.title,
 		subTitle: this.subTitle,
 		icon: this.icon,
-		pages: this.pages.all
+		pages: this.pages.all,
+		modified: this.modified,
+		owner: this.owner,
+		ownerName: this.ownerName,
+		_id: this._id
 	};
 	var blob = new Blob([JSON.stringify(content)], { type: 'application/json', icon: content.icon });
 	var form = new FormData();

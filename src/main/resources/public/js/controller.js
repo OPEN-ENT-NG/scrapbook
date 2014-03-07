@@ -3,13 +3,27 @@ routes.define(function($routeProvider){
 		.when('/print-scrapbook/:scrapbookId', {
 			action: 'printScrapbook'
 		})
+		.when('/view-scrapbook/:scrapbookId', {
+			action: 'viewScrapbook'
+		})
 		.otherwise({
 			action: 'includedView'
 		})
 });
 
-function MainController($scope, model, date){
+function MainController($scope, $rootScope, model, date, route){
 	$scope.viewsContainers = {};
+	route({
+		viewScrapbook: function(params){
+			$scope.scrapbook = new Scrapbook({ _id: params.scrapbookId });
+			$scope.scrapbook.on('pages.change', function(){
+				$scope.$apply('pages');
+				$rootScope.currentFolder = model.sharedScrapbooks;
+				model.sharedScrapbooks.scrapbooks.current = $scope.scrapbook;
+				$scope.openView('scrapbook', 'main');
+			});
+		}
+	});
 
 	$scope.openView = function(view, name){
 		if(name === 'lightbox' && view === ''){
@@ -193,8 +207,12 @@ function ScrapbookController($scope, $rootScope, route, model){
 	};
 
 	$scope.removePage = function(){
-		$scope.scrapbook.removePage($scope.scrapbook.pageIndex);
-		$scope.previousPage();
+		$scope.openView('confirmRemove', 'lightbox');
+		$rootScope.confirm = function(){
+			$scope.scrapbook.removePage($scope.scrapbook.pageIndex);
+			$scope.previousPage();
+			$scope.openView('', 'lightbox');
+		}
 	};
 
 	$scope.previousPage = function(){

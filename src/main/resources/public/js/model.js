@@ -94,7 +94,8 @@ function Scrapbook(data){
 			this.updateData({
 				icon: content.icon,
 				subTitle: content.subTitle,
-				title: content.title
+				title: content.title,
+				loaded: true
 			});
 
 			if(content.pages){

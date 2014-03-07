@@ -15,7 +15,7 @@
 		<td class="action-cell"><input type="checkbox" ng-model="scrapbook.selected" /></td>
 		<td class="action-cell">
 			<div class="twelve cell">
-				<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined" />
+				<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined && scrapbook.loaded" />
 				<img class="twelve" ng-src="[[scrapbook.icon]]?thumbnail=20x20" ng-if="scrapbook.icon !== undefined" />
 				<i ng-if="scrapbook.shared.length > 0 && currentFolder.name !== 'trash'" role="shared"></i>
 			</div>

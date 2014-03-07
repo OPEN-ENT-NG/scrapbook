@@ -3,7 +3,7 @@
 	<div ng-repeat="scrapbook in scrapbooks.all" class="element reduce-block-six">
 		<div class="img-container" ng-click="openScrapbook(scrapbook)">
 			<div>
-				<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined" />
+				<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined && scrapbook.loaded" />
 				<img class="twelve" ng-src="[[scrapbook.icon]]?thumbnail=120x120" ng-if="scrapbook.icon !== undefined" />
 			</div>
 

@@ -22,5 +22,7 @@
 	"date": "Date",
 	"show": "Afficher",
 	"print": "Imprimer",
-	"scrapbook.infos": "Le cahier de <a ng-href=\"/directory/annuaire#/user-view/[[scrapbook.owner]]\">[[scrapbook.ownerName]]</a>. Publié le [[longDate(scrapbook.modified)]]."
+	"scrapbook.infos": "Le cahier de <a ng-href=\"/directory/annuaire#/user-view/[[scrapbook.owner]]\">[[scrapbook.ownerName]]</a>. Publié le [[longDate(scrapbook.modified)]].",
+	"unsetImage": "Supprimer l'image",
+	"scrapbook.title.missing": "Le cahier n'a pas de titre"
 }

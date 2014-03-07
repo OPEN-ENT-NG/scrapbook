@@ -2,8 +2,8 @@
 	<div class="row">
 		<div class="three cell height-three">
 			<div class="absolute clip">
-				<img skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined" />
-				<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon !== undefined" loading-panel="loading-icon" />
+				<img skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined" class="file-selector" for="icon" />
+				<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon !== undefined" loading-panel="loading-icon" class="file-selector" for="icon" />
 			</div>
 		</div>
 		<div class="eight cell horizontal-spacing-twice">
@@ -17,8 +17,9 @@
 					ng-model="scrapbook.image" translate attr="value"
 					value="setImage"
 					class="small button"
-					ng-change="setIcon()">
+					ng-change="setIcon()" id="icon">
 			</files-picker>
+			<input type="button" class="small button" translate attr="value" value="unsetImage" ng-click="removeIcon()"></button>
 		</div>
 	</div>
 

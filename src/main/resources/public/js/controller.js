@@ -52,7 +52,7 @@ function MainController($scope, $rootScope, model, date, route){
 	};
 }
 
-function FolderController($scope, $rootScope, model){
+function FolderController($scope, $rootScope, model, notify){
 	if(model.me.workflow.workspace.documents.create){
 		$scope.scrapbooks = model.myScrapbooks.scrapbooks;
 		$rootScope.currentFolder = model.myScrapbooks;
@@ -98,6 +98,10 @@ function FolderController($scope, $rootScope, model){
 	};
 
 	$scope.saveInfos = function(){
+		if(!$scope.scrapbook.title){
+			notify.error('scrapbook.title.missing');
+			return;
+		}
 		$scope.scrapbook.create();
 		$scope.$parent.openView('table-list', 'list');
 	};
@@ -307,12 +311,20 @@ function ScrapbookController($scope, $rootScope, route, model){
 	};
 
 	$scope.saveInfos = function(){
+		if(!$scope.scrapbook.title){
+			notify.error('scrapbook.title.missing');
+			return;
+		}
 		$scope.saveScrapbook();
 		$scope.openView('viewer', 'scrapbook');
 	};
 
 	$scope.setIcon = function(){
 		$scope.scrapbook.setIcon();
+	};
+
+	$scope.removeIcon = function(){
+		$scope.scrapbook.removeIcon();
 	};
 
 	$scope.closeInfos = function(){

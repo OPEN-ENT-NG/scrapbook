@@ -193,6 +193,11 @@ Scrapbook.prototype.setIcon = function(){
 	}.bind(this));
 };
 
+Scrapbook.prototype.removeIcon = function(){
+	this.icon = undefined;
+	this.trigger('change');
+};
+
 function Folder(api){
 	this.makeModels([Scrapbook]);
 	this.updateData(api);

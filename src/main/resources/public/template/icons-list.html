@@ -10,7 +10,7 @@
 		</div>
 		<input type="checkbox" ng-model="scrapbook.selected" />
 		<a ng-click="openScrapbook(scrapbook)" class="medium-text">
-			<i ng-if="scrapbook.shared.length > 0" role="shared" class="inline"></i>
+			<i ng-if="scrapbook.shared.length > 0 && currentFolder.name !== 'trash'" role="shared" class="inline"></i>
 			[[scrapbook.title]]
 		</a>
 		<a href="/userbook/annuaire#[[scrapbook.owner]]"><strong class="small-text">[[scrapbook.ownerName]]</strong></a>

@@ -17,7 +17,7 @@
 			<div class="twelve cell">
 				<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined" />
 				<img class="twelve" ng-src="[[scrapbook.icon]]?thumbnail=20x20" ng-if="scrapbook.icon !== undefined" />
-				<i ng-if="scrapbook.shared.length > 0" role="shared"></i>
+				<i ng-if="scrapbook.shared.length > 0 && currentFolder.name !== 'trash'" role="shared"></i>
 			</div>
 		</td>
 		<td><a ng-click="openScrapbook(scrapbook)">[[scrapbook.title]]</a></td>

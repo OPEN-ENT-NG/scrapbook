@@ -189,7 +189,11 @@ function Folder(api){
 		sync: function(){
 			http().get(api.get).done(function(data){
 				this.load(_.filter(data, function(doc){
-					return doc.metadata['content-type'] === 'application/json';
+					var ok = doc.metadata['content-type'] === 'application/json';
+					if(api.name === 'sharedScrapbooks'){
+						return ok && doc.folder !== 'Trash';
+					}
+					return ok;
 				}));
 			}.bind(this))
 		},

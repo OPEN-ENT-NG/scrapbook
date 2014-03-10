@@ -89,6 +89,10 @@ function FolderController($scope, $rootScope, model, notify){
 		}
 	}
 
+	$rootScope.$on('share-updated', function(){
+		model.myScrapbooks.sync();
+	});
+
 	$scope.scrapbook = {};
 
 	$scope.$parent.openView('table-list', 'list');

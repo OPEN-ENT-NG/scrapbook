@@ -146,6 +146,10 @@ function FolderController($scope, $rootScope, model, notify){
 		$scope.scrapbook.setIcon();
 	};
 
+	$scope.removeIcon = function(){
+		$scope.scrapbook.removeIcon();
+	};
+
 	$scope.openMyScrapbooks = function(){
 		$rootScope.currentFolder = model.myScrapbooks;
 		$scope.scrapbooks = model.myScrapbooks.scrapbooks;

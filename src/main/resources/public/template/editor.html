@@ -4,6 +4,7 @@
 		<input type="button" ng-click="addTextLayer()" class="text" tooltip="scrapbook.addText" />
 		<files-picker ng-model="media.images" ng-change="addImageLayer()" class="image" tooltip="scrapbook.addImage"></files-picker>
 		<files-picker ng-model="media.musics" ng-change="addAudioLayer()" class="sound" tooltip="scrapbook.addSound"></files-picker>
+		<input type="button" ng-click="openVideoDialog()" class="video" tooltip="scrapbook.addVideo" />
 	</div>
 
 	<div class="scrapbook-pagination right-magnet cell">
@@ -37,6 +38,12 @@
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i role="close" ng-click="removeLayer(layer)"></i>
 				<text-editor ng-model="layer.media.src"></text-editor>
+			</placed-block>
+			<placed-block draggable resizable class="clip media adaptable" ng-if="layer.media.type === 'video'"
+						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+				<i role="close" ng-click="removeLayer(layer)"></i>
+				<div bind-html-unsafe="layer.media.src"></div>
+				<div class="absolute"></div>
 			</placed-block>
 			<placed-block draggable resizable class="media" ng-if="layer.media.type === 'image'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">

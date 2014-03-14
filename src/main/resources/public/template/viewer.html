@@ -20,7 +20,7 @@
 			<placed-block ng-if="layer.media.type !== 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<img ng-if="layer.media.type === 'image'" class="cell" ng-src="[[layer.media.src]]" ng-class="{ extensible: layer.w }" />
-				<div ng-if="layer.media.type === 'text'" bind-html-unsafe="layer.media.src"></div>
+				<div ng-if="layer.media.type === 'text' || layer.media.type === 'video'" bind-html-unsafe="layer.media.src"></div>
 			</placed-block>
 			<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">

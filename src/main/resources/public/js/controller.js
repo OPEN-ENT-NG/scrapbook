@@ -251,7 +251,7 @@ function ScrapbookController($scope, $rootScope, route, model){
 	};
 
 	$scope.removePage = function(){
-		$scope.openView('confirmRemove', 'lightbox');
+		$scope.openView('confirm-remove', 'lightbox');
 		$rootScope.confirm = function(){
 			$scope.scrapbook.removePage($scope.scrapbook.pageIndex);
 			$scope.previousPage();
@@ -317,6 +317,16 @@ function ScrapbookController($scope, $rootScope, route, model){
 				$scope.$apply('layers');
 			}
 		});
+	};
+
+	$scope.openVideoDialog = function(){
+		$scope.openView('video-layer', 'lightbox');
+		$rootScope.confirm = function(videoSource){
+			$scope.openView('', 'lightbox');
+			var layer = new Layer('video');
+			layer.media.src = videoSource;
+			$scope.layers.addLayer(layer);
+		}
 	};
 
 	$scope.addAudioLayer = function(){

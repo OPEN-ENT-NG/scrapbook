@@ -7,6 +7,7 @@ import fr.wseduc.webutils.security.SecureHttpServerRequest;
 import org.vertx.java.core.Handler;
 import org.vertx.java.core.Vertx;
 import org.vertx.java.core.buffer.Buffer;
+import org.vertx.java.core.http.HttpClient;
 import org.vertx.java.core.http.HttpClientResponse;
 import org.vertx.java.core.http.HttpServerRequest;
 import org.vertx.java.core.json.JsonArray;
@@ -30,6 +31,7 @@ public class ActionFilter implements Filter {
 	private final JsonObject conf;
 	private final ResourcesProvider provider;
 	private final boolean oauthEnabled;
+	private final HttpClient httpClient;
 
 	public ActionFilter(Set<Binding> bindings, JsonObject conf, Vertx vertx, ResourcesProvider provider, boolean oauthEnabled) {
 		this.bindings = bindings;
@@ -37,6 +39,10 @@ public class ActionFilter implements Filter {
 		this.vertx = vertx;
 		this.provider = provider;
 		this.oauthEnabled = oauthEnabled;
+		this.httpClient = vertx.createHttpClient()
+				.setHost("localhost")
+				.setPort(conf.getInteger("entcore.port", 80))
+				.setMaxPoolSize(16);
 	}
 
 	public ActionFilter(Set<Binding> bindings, JsonObject conf, Vertx vertx, ResourcesProvider provider) {
@@ -59,6 +65,10 @@ public class ActionFilter implements Filter {
 		this.vertx = vertx;
 		this.provider = provider;
 		this.oauthEnabled = oauthEnabled;
+		this.httpClient = vertx.createHttpClient()
+				.setHost("localhost")
+				.setPort(conf.getInteger("entcore.port", 80))
+				.setMaxPoolSize(16);
 	}
 
 	public ActionFilter(List<Set<Binding>> bindings, JsonObject conf, Vertx vertx, ResourcesProvider provider) {
@@ -72,27 +82,26 @@ public class ActionFilter implements Filter {
 	@Override
 	public void canAccess(final HttpServerRequest request, final Handler<Boolean> handler) {
 		request.pause();
-		vertx.createHttpClient().setHost("localhost").setPort(conf.getInteger("entcore.port", 80))
-				.get("/auth/oauth2/userinfo", new Handler<HttpClientResponse>() {
+		httpClient.get("/auth/oauth2/userinfo", new Handler<HttpClientResponse>() {
+			@Override
+			public void handle(HttpClientResponse response) {
+				response.bodyHandler(new Handler<Buffer>() {
 					@Override
-					public void handle(HttpClientResponse response) {
-						response.bodyHandler(new Handler<Buffer>() {
-							@Override
-							public void handle(Buffer body) {
-								request.resume();
-								JsonObject session = new JsonObject(body.toString());
-								if (session != null) {
-									userIsAuthorized(request, session, handler);
-								} else if (oauthEnabled && request instanceof SecureHttpServerRequest &&
-										((SecureHttpServerRequest) request).getAttribute("client_id") != null) {
-									clientIsAuthorizedByScope((SecureHttpServerRequest) request, handler);
-								} else {
-									handler.handle(false);
-								}
-							}
-						});
+					public void handle(Buffer body) {
+						request.resume();
+						JsonObject session = new JsonObject(body.toString());
+						if (session != null) {
+							userIsAuthorized(request, session, handler);
+						} else if (oauthEnabled && request instanceof SecureHttpServerRequest &&
+								((SecureHttpServerRequest) request).getAttribute("client_id") != null) {
+							clientIsAuthorizedByScope((SecureHttpServerRequest) request, handler);
+						} else {
+							handler.handle(false);
+						}
 					}
-				})
+				});
+			}
+		})
 				.putHeader("Cookie", request.headers().get("Cookie"))
 				.end();
 	}

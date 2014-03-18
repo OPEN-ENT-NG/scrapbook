@@ -45,7 +45,7 @@ function MainController($scope, $rootScope, model, date, route){
 		}
 	});
 
-	$scope.openView = function(name, view){
+	$scope.openView = function(view, name){
 		if(name === 'lightbox' && view === ''){
 			ui.hideLightbox();
 			$scope.viewsContainers.lightbox = 'empty';

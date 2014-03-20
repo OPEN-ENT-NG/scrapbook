@@ -327,6 +327,7 @@ function ScrapbookController($scope, $rootScope, route, model){
 		$rootScope.confirm = function(videoSource){
 			$scope.openView('', 'lightbox');
 			var layer = new Layer('video');
+			videoSource = videoSource.replace('http://', 'https://');
 			if(videoSource.indexOf('youtube') !== -1){
 				var sourceSplit = videoSource.split('" frame');
 				sourceSplit[0] += '?wmode=transparent';

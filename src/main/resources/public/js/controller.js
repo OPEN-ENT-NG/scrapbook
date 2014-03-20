@@ -181,6 +181,7 @@ function FolderController($scope, $rootScope, model, notify){
 	};
 
 	$scope.copyInMyScrapbooks = function(){
+		notify.info('copy.done');
 		model.sharedScrapbooks.copyInMyScrapbooks();
 	};
 
@@ -354,7 +355,6 @@ function ScrapbookController($scope, $rootScope, route, model){
 
 	$scope.viewScrapbook = function(){
 		$rootScope.pageIndex = $scope.scrapbook.pageIndex;
-		$scope.saveScrapbook();
 		$scope.$parent.openView('viewer', 'scrapbook');
 	};
 

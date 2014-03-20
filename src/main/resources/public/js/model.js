@@ -259,8 +259,11 @@ model.build = function(){
 	};
 
 	this.sharedScrapbooks.copyInMyScrapbooks = function(){
-		this.scrapbooks.request('post', '/workspace/documents/copy/:_id/scrapbooks', function(){
-			model.myScrapbooks.sync();
+		notify.info('')
+		this.scrapbooks.request('post', '/workspace/documents/copy/:_id', function(newBook){
+			http().put('/workspace/documents/move/' + newBook._id + '/scrapbooks').done(function(){
+				model.myScrapbooks.sync();
+			}.bind(this));
 		}.bind(this));
 	};
 };

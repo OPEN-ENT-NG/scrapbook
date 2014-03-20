@@ -30,5 +30,6 @@
 	"confirmRemove": "Attention : si vous supprimez cette page, elle sera perdue et vous ne pourrez plus la récupérer. Confirmez-vous la suppression de cette page ?",
 	"video": "Ajouter une vidéo",
 	"video.embed": "Code à intégrer de la vidéo",
-	"add": "Ajouter"
+	"add": "Ajouter",
+	"copy.done": "Le cahier a été copié"
 }

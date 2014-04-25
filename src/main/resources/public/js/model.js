@@ -184,15 +184,6 @@ Scrapbook.prototype.create = function(){
 	}.bind(this));
 };
 
-Scrapbook.prototype.setIcon = function(){
-	var form = new FormData();
-	form.append('file', this.image[0]);
-	http().postFile('/workspace/document?application=scrapbook&protected=true&thumbnail=120x120&thumbnail=20x20', form, { requestName: 'loading-icon' }).done(function(icon){
-		this.icon = '/workspace/document/' + icon._id;
-		this.trigger('change');
-	}.bind(this));
-};
-
 Scrapbook.prototype.removeIcon = function(){
 	this.icon = undefined;
 	this.trigger('change');

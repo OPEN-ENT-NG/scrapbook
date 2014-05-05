@@ -2,7 +2,7 @@
 	<div class="row">
 		<div class="three cell height-three">
 			<div class="absolute clip">
-				<image-select ng-model="scrapbook.icon" default="/img/illustrations/scrapbook-default.png"></image-select>
+				<image-select ng-model="scrapbook.icon" default="/scrapbook/public/img/scrapbook-default.png"></image-select>
 			</div>
 		</div>
 		<div class="eight cell horizontal-spacing-twice">
@@ -12,7 +12,7 @@
 			<input type="text" class="twelve cell" translate attr="placeholder"
 				   placeholder="scrapbook.placeholder.subtitle"
 				   ng-model="scrapbook.subTitle" />
-			<media-select ng-model="scrapbook.icon" label="setImage"></media-select>
+			<media-select ng-model="scrapbook.icon" label="setImage" class="small button cell" file-format="'img'"></media-select>
 			<input type="button" class="small button" translate attr="value" value="unsetImage" ng-click="removeIcon()"></button>
 
 		</div>

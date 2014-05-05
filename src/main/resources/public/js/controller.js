@@ -310,16 +310,10 @@ function ScrapbookController($scope, $rootScope, route, model){
 
 	$scope.media = {};
 	$scope.addImageLayer = function(){
-		var image = $scope.media.images[0];
+		var image = $scope.media.image;
 		var layer = new Layer('image');
+		layer.media.src = image;
 		$scope.layers.addLayer(layer);
-		layer.uploadImage(image);
-
-		layer.on('change', function(){
-			if(!$scope.$$phase){
-				$scope.$apply('layers');
-			}
-		});
 	};
 
 	$scope.openVideoDialog = function(){
@@ -339,16 +333,10 @@ function ScrapbookController($scope, $rootScope, route, model){
 	};
 
 	$scope.addAudioLayer = function(){
-		var music = $scope.media.musics[0];
+		var music = $scope.media.music;
 		var layer = new Layer('audio');
+		layer.media.src = music;
 		$scope.layers.addLayer(layer);
-		layer.uploadAudio(music);
-
-		layer.on('change', function(){
-			if(!$scope.$$phase){
-				$scope.$apply('layers');
-			}
-		});
 	};
 
 	$scope.editScrapbook = function(){

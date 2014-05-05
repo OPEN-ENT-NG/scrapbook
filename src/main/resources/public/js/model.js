@@ -13,34 +13,6 @@ function Layer(type){
 	}
 }
 
-Layer.prototype.upload = function(type, file){
-	this.media.type = type;
-	var formData = new FormData();
-	formData.append('file', file);
-
-	setTimeout(function(){
-		http().postFile('/workspace/document?application=scrapbook&protected=true&name=' + file.name,  formData, {
-			requestName: 'scrapbook-' + this.id
-		})
-			.done(function(e){
-				this.updateData({
-					media: {
-						type: type,
-						src: '/workspace/document/' + e._id
-					}
-				});
-			}.bind(this))
-	}.bind(this), 20);
-};
-
-Layer.prototype.uploadImage = function(image){
-	this.upload('image', image);
-};
-
-Layer.prototype.uploadAudio = function(file){
-	this.upload('audio', file);
-};
-
 function Page(data){
 	this.makeModels([Layer])
 	this.collection(Layer, {

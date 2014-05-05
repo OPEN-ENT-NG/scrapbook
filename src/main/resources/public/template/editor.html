@@ -2,8 +2,8 @@
 	<div class="toolbar">
 		<p class="cell" translate key="scrapbook.addContent"></p>
 		<input type="button" ng-click="addTextLayer()" class="text" tooltip="scrapbook.addText" />
-		<files-picker ng-model="media.images" ng-change="addImageLayer()" class="image" tooltip="scrapbook.addImage"></files-picker>
-		<files-picker ng-model="media.musics" ng-change="addAudioLayer()" class="sound" tooltip="scrapbook.addSound"></files-picker>
+		<media-select ng-model="media.image" ng-change="addImageLayer()" class="image cell" tooltip="scrapbook.addImage" file-format="'img'"></media-select>
+		<media-select ng-model="media.music" ng-change="addAudioLayer()" class="sound cell" tooltip="scrapbook.addSound" file-format="'audio'"></media-select>
 		<input type="button" ng-click="openVideoDialog()" class="video" tooltip="scrapbook.addVideo" />
 	</div>
 

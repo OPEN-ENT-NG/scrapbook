@@ -9,6 +9,9 @@ function Layer(type){
 		}
 	}
 	else if(typeof type === 'object'){
+		if(!type.z){
+			type.z = 0;
+		}
 		this.updateData(type);
 	}
 }

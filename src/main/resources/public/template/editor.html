@@ -42,7 +42,7 @@
 			<placed-block draggable resizable class="clip media adaptable" ng-if="layer.media.type === 'video'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i role="close" ng-click="removeLayer(layer)"></i>
-				<div bind-html-unsafe="layer.media.src"></div>
+				<div bind-html="layer.media.src"></div>
 				<div class="absolute"></div>
 			</placed-block>
 			<placed-block draggable resizable class="media" ng-if="layer.media.type === 'image'"

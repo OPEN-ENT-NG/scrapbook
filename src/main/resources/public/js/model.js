@@ -17,7 +17,7 @@ function Layer(type){
 }
 
 function Page(data){
-	this.makeModels([Layer])
+	this.makeModels([Layer]);
 	this.collection(Layer, {
 		moveToTop: function(layer){
 			layer.z = this.nextLayerIndex();

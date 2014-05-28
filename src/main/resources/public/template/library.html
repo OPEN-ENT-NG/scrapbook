@@ -1,17 +1,17 @@
 <div class="row" ng-controller="FolderController">
 	<div class="row">
-		<h1 class="four cell" data-reload><a><i role="scrapbook"></i><span translate content="scrapbook.title"></span></a></h1>
+		<h1 class="four cell" data-reload><a><i class="scrapbook"></i><span translate content="scrapbook.title"></span></a></h1>
 		<nav class="contextual-buttons eight cell">
 			<div class="action-buttons">
 				<button ng-click="newScrapbook()" workflow="scrapbook.create">
-					<i role="add"></i><span translate content="create"></span>
+					<i class="add"></i><span translate content="create"></span>
 				</button>
 			</div>
 			<div class="display-buttons">
-				<i role="show-list"
+				<i class="show-list"
 				   ng-class="{ selected: containsView('list', 'table-list') }"
 				   ng-click="openView('table-list', 'list')"></i>
-				<i role="show-icons"
+				<i class="show-icons"
 				   ng-class="{ selected: containsView('list', 'icons-list') }"
 				   ng-click="openView('icons-list', 'list')"></i>
 			</div>

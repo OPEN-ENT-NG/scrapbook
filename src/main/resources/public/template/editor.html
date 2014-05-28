@@ -36,24 +36,24 @@
 		<div ng-repeat="layer in layers.all">
 			<placed-block draggable resizable class="clip media adaptable" ng-if="layer.media.type === 'text'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-				<i role="close" ng-click="removeLayer(layer)"></i>
+				<i class="close" ng-click="removeLayer(layer)"></i>
 				<text-editor ng-model="layer.media.src"></text-editor>
 			</placed-block>
 			<placed-block draggable resizable class="clip media adaptable" ng-if="layer.media.type === 'video'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-				<i role="close" ng-click="removeLayer(layer)"></i>
+				<i class="close" ng-click="removeLayer(layer)"></i>
 				<div bind-html="layer.media.src"></div>
 				<div class="absolute"></div>
 			</placed-block>
 			<placed-block draggable resizable class="media" ng-if="layer.media.type === 'image'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-				<i role="close" ng-click="removeLayer(layer)"></i>
+				<i class="close" ng-click="removeLayer(layer)"></i>
 				<div loading-panel="scrapbook-[[layer.id]]" ng-if="!layer.media.src"></div>
 				<img class="cell" ng-src="[[layer.media.src]]" ng-if="layer.media.src" ng-class="{ extensible: layer.w }" />
 			</placed-block>
 			<placed-block class="reduce-block-six media" draggable ng-if="layer.media.type === 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" loading-panel="scrapbook-[[layer.id]]">
-				<i role="close" ng-click="removeLayer(layer)"></i>
+				<i class="close" ng-click="removeLayer(layer)"></i>
 				<div loading-panel="scrapbook-[[layer.id]]">
 					<audio ng-src="[[layer.media.src]]" controls ng-if="layer.media.src" />
 				</div>

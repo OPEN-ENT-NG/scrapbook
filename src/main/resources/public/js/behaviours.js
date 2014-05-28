@@ -4,7 +4,7 @@ var scrapbookBehaviours = {
 		print: 'fr.wseduc.scrapbook.controllers.ScrapBookController|print',
 		create: 'fr.wseduc.scrapbook.controllers.ScrapBookController|create'
 	}
-}
+};
 
 Behaviours.register('scrapbook', {
 	workflow: function(){

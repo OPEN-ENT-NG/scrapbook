@@ -20,5 +20,35 @@ Behaviours.register('scrapbook', {
 		}
 
 		return workflow;
+	},
+	loadResources: function(callback){
+		http().get('/workspace/documents/scrapbooks').done(function(scrapbooks){
+			this.resources = _.map(scrapbooks, function(scrapbook){
+				scrapbook.thumbnail = '/img/illustrations/scrapbook-default.png';
+				return {
+					title: scrapbook.name.split('.json')[0],
+					owner: {
+						name: scrapbook.ownerName,
+						userId: scrapbook.owner
+					},
+					icon: scrapbook.thumbnail,
+					path: '/scrapbook#/view-scrapbook/' + scrapbook._id,
+					_id: scrapbook._id
+				};
+			});
+			var n = this.resources.length;
+			this.resources.forEach(function(scrapbook){
+				http().get('/workspace/document/' + scrapbook._id).done(function(data){
+					n --;
+					var d = JSON.parse(data);
+					if(d.icon){
+						scrapbook.thumbnail = d.icon;
+					}
+					if(n === 0){
+						callback(this.resources);
+					}
+				});
+			});
+		}.bind(this));
 	}
 });

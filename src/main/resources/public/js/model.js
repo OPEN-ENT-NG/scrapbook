@@ -17,7 +17,6 @@ function Layer(type){
 }
 
 function Page(data){
-	this.makeModels([Layer]);
 	this.collection(Layer, {
 		moveToTop: function(layer){
 			layer.z = this.nextLayerIndex();
@@ -61,7 +60,6 @@ Page.prototype.toJSON = function(){
 };
 
 function Scrapbook(data){
-	this.makeModels([Page]);
 	this.collection(Page, {});
 
 	if(data){
@@ -165,7 +163,6 @@ Scrapbook.prototype.removeIcon = function(){
 };
 
 function Folder(api){
-	this.makeModels([Scrapbook]);
 	this.updateData(api);
 	var folder = this;
 
@@ -199,7 +196,7 @@ function Folder(api){
 
 
 model.build = function(){
-	this.makeModels([Folder]);
+	this.makeModels([Folder, Page, Scrapbook, Layer]);
 	model.me.workflow.load(['workspace', 'scrapbook']);
 
 	this.myScrapbooks = new Folder({

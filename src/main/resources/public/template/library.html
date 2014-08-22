@@ -49,24 +49,21 @@
 		<div class="toggle block-container">
 			<div class="row">
 				<behaviour name="edit" resource="scrapbooks.selection()">
-					<button class="cell" ng-click="editInfos()" translate content="edit" ng-if="scrapbooks.selection().length === 1"></button>
-				</behaviour>
-				<behaviour name="moveTrash" resource="scrapbooks.selection()">
-					<button class="cell" ng-click="removeSelection()" translate content="remove"></button>
-				</behaviour>
-				<behaviour name="moveTrash" resource="scrapbooks.selection()">
-					<button class="cell" ng-click="restore()" ng-if="currentFolder.name === 'trash'" translate content="restore"></button>
+					<button class="cell" ng-click="editInfos()" translate content="edit" ng-if="scrapbooks.selection().length === 1 && currentFolder.name !== 'trash'"></button>
 				</behaviour>
 				<behaviour name="share" resource="scrapbooks.selection()">
 					<button class="cell" ng-click="share()" ng-if="currentFolder.name === 'myScrapbooks'" translate content="share"></button>
 				</behaviour>
+				<behaviour name="moveTrash" resource="scrapbooks.selection()">
+					<button class="cell" ng-click="restore()" ng-if="currentFolder.name === 'trash'" translate content="restore"></button>
+				</behaviour>
 				<behaviour name="copy" resource="scrapbooks.selection()">
 					<button class="cell" ng-click="copyInMyScrapbooks()" ng-if="currentFolder.name === 'sharedScrapbooks'" translate content="scrapbook.copy"></button>
+				</behaviour>
+				<behaviour name="moveTrash" resource="scrapbooks.selection()">
+					<button class="cell" ng-click="removeSelection()" translate content="remove"></button>
 				</behaviour>
 			</div>
 		</div>
 	</section>
 </div>
-
-
-

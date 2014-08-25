@@ -1,5 +1,5 @@
 {
-	"main" : "fr.wseduc.scrapbook.ScrapBook",
+	"main" : "fr.wseduc.scrapbook.Scrapbook",
 	"port" : 8020,
 	"app-name" : "Cahier Multimédia",
 	"app-address" : "/scrapbook",

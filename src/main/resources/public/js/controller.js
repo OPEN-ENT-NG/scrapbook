@@ -81,7 +81,7 @@ function FolderController($scope, $rootScope, model, notify){
 		}
 	}
 	else{
-		if(model.me.workflow.workspace.documents.list){
+		if(model.me.workflow.scrapbook.documents.list){
 			$scope.scrapbooks = model.sharedScrapbooks.scrapbooks;
 			$rootScope.currentFolder = model.sharedScrapbooks;
 

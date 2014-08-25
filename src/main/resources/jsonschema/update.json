@@ -1,0 +1,31 @@
+{
+	"$schema": "http://json-schema.org/draft-04/schema#",
+  	"type": "object",
+	"additionalProperties": false,
+	"properties": {
+		"title"		: 	{ "type": "string" },
+		"subtitle"	: 	{ "type": "string" },
+		"icon"		: 	{ "type": "string" },
+		"pages": {
+			"type" : "array",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"properties": {
+					"x" : { "type": "integer" },
+				 	"y" : { "type": "integer" },
+				 	"w" : { "type": "integer" },
+				 	"h" : { "type": "integer" },
+				 	"media": {
+				 		"type": "object",
+				 		"additionalProperties": false,
+				 		"properties": {
+				 			"type" : { "type": "string" },
+				 			"src"  : { "type": "string" }
+				 		}
+				 	}
+				}
+			}
+		}  
+	}
+}

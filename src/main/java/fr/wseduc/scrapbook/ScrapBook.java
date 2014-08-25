@@ -1,24 +1,20 @@
 package fr.wseduc.scrapbook;
 
-import fr.wseduc.scrapbook.controllers.ScrapBookController;
-import fr.wseduc.webutils.Server;
-import fr.wseduc.webutils.request.filter.SecurityHandler;
-import org.entcore.common.http.filter.HttpActionFilter;
+import fr.wseduc.scrapbook.controllers.ScrapbookController;
+import org.entcore.common.http.BaseServer;
+import org.entcore.common.http.filter.ShareAndOwner;
+import org.entcore.common.mongodb.MongoDbConf;
 
-public class ScrapBook extends Server {
+public class Scrapbook extends BaseServer {
+	
+	public final static String SCRAPBOOK_COLLECTION = "scrapbook";
 
 	@Override
 	public void start() {
 		super.start();
-
-		ScrapBookController scrapBookController = new ScrapBookController(vertx, container, rm, securedActions);
-		scrapBookController.get("", "view");
-		scrapBookController.get("/print", "print");
-		scrapBookController.post("/create", "create");
-
-		SecurityHandler.addFilter(
-				new HttpActionFilter(scrapBookController.securedUriBinding(), container.config(), vertx)
-		);
+		addController(new ScrapbookController(SCRAPBOOK_COLLECTION));
+		MongoDbConf.getInstance().setCollection(SCRAPBOOK_COLLECTION);
+		setDefaultResourceFilter(new ShareAndOwner());
 	}
 
 }

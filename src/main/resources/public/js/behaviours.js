@@ -1,54 +1,51 @@
-var scrapbookBehaviours = {
-	workflow: {
-		view: 'fr.wseduc.scrapbook.controllers.ScrapBookController|view',
-		print: 'fr.wseduc.scrapbook.controllers.ScrapBookController|print',
-		create: 'fr.wseduc.scrapbook.controllers.ScrapBookController|create'
+var scrapbookResources = {
+	read: {
+		right: "fr-wseduc-scrapbook-controllers-ScrapbookController|getScrapbook"
+	},
+	contrib: {
+		right: "fr-wseduc-scrapbook-controllers-ScrapbookController|updateScrapbook"
+	},
+	manager: {
+		right: "fr-wseduc-scrapbook-controllers-ScrapbookController|addRights",
 	}
-};
+}
 
 Behaviours.register('scrapbook', {
-	workflow: function(){
-		var workflow = { };
-		var documentsWorkflow = scrapbookBehaviours.workflow;
-		for(var prop in documentsWorkflow){
-			if(model.me.hasWorkflow(documentsWorkflow[prop])){
-				workflow[prop] = true;
-				if(prop === 'create'){
-					workflow[prop] = workflow[prop] && model.me.hasWorkflow('org.entcore.workspace.service.WorkspaceService|addDocument');
+	rights: {
+		workflow: {
+			view: 'fr.wseduc.scrapbook.controllers.ScrapbookController|view',
+			create: 'fr.wseduc.scrapbook.controllers.ScrapbookController|createScrapbook',
+			print: 'fr.wseduc.scrapbook.controllers.ScrapBookController|print',
+		}
+	},
+	dependencies: {
+		workflow: {
+			create: 'org.entcore.workspace.service.WorkspaceService|addDocument'
+		}
+	},
+	resource: function(resource){
+		if(!resource.myRights){
+			resource.myRights = {};
+		}
+
+		for(var behaviour in scrapbookResources){
+			if(model.me.hasRight(resource, scrapbookResources[behaviour]) || model.me.userId === resource.owner.userId){
+				if(resource.myRights[behaviour] !== undefined){
+					resource.myRights[behaviour] = resource.myRights[behaviour] && scrapbookResources[behaviour];
+				}
+				else{
+					resource.myRights[behaviour] = scrapbookResources[behaviour];
 				}
 			}
 		}
 
-		return workflow;
+		if(model.me.userId === resource.owner){
+			resource.myRights.share = scrapbookResources[behaviour];
+		}
+
+		return resource;
 	},
-	loadResources: function(callback){
-		http().get('/workspace/documents/scrapbooks').done(function(scrapbooks){
-			this.resources = _.map(scrapbooks, function(scrapbook){
-				scrapbook.thumbnail = '/img/illustrations/scrapbook-default.png';
-				return {
-					title: scrapbook.name.split('.json')[0],
-					owner: {
-						name: scrapbook.ownerName,
-						userId: scrapbook.owner
-					},
-					icon: scrapbook.thumbnail,
-					path: '/scrapbook#/view-scrapbook/' + scrapbook._id,
-					_id: scrapbook._id
-				};
-			});
-			var n = this.resources.length;
-			this.resources.forEach(function(scrapbook){
-				http().get('/workspace/document/' + scrapbook._id).done(function(data){
-					n --;
-					var d = JSON.parse(data);
-					if(d.icon){
-						scrapbook.thumbnail = d.icon;
-					}
-					if(n === 0){
-						callback(this.resources);
-					}
-				});
-			});
-		}.bind(this));
+	resourceRights: function(){
+		return ['read', 'contrib', 'manager']
 	}
 });

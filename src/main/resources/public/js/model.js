@@ -67,7 +67,7 @@ function Scrapbook(data){
 			this.pageIndex = 0;
 		}
 
-		http().get('/workspace/document/' + data._id).done(function(content){
+		http().get('/scrapbook/get/' + data._id).done(function(content){
 			this.updateData({
 				icon: content.icon,
 				subTitle: content.subTitle,
@@ -121,39 +121,26 @@ Scrapbook.prototype.removePage = function(pageIndex){
 };
 
 Scrapbook.prototype.save = function(){
-	//Scrapbook will be saved as blob in workspace
 	var content = {
 		title: this.title,
 		subTitle: this.subTitle,
 		icon: this.icon,
 		pages: this.pages.all,
-		modified: this.modified,
-		owner: this.owner,
-		ownerName: this.ownerName,
 		_id: this._id
 	};
-	var blob = new Blob([JSON.stringify(content)], { type: 'application/json', icon: content.icon });
-	var form = new FormData();
-	form.append('blob', blob, content.title + '.json');
-	http().putFile('/workspace/document/' + this._id,  form);
+	http().putJson('/scrapbook/' + this._id, content);
 	notify.info('scrapbook.saved');
 };
 
 Scrapbook.prototype.create = function(){
-	//Scrapbook will be saved as blob in workspace
 	var content = {
 		title: this.title,
 		subTitle: this.subTitle,
-		icon: this.icon,
-		pages: [{ layers:[] }]
+		icon: this.icon
 	};
-	var blob = new Blob([JSON.stringify(content)], { type: 'application/json', icon: content.icon });
-	var form = new FormData();
-	form.append('blob', blob, content.title + '.json');
-	http().postFile('/workspace/document',  form).done(function(e){
-		http().put('/workspace/documents/move/' + e._id + '/scrapbooks').done(function(){
-			model.myScrapbooks.sync();
-		}.bind(this));
+
+	http().postJson('/scrapbook', content).done(function(){
+		model.myScrapbooks.sync();
 	}.bind(this));
 };
 
@@ -167,26 +154,20 @@ function Folder(api){
 	var folder = this;
 
 	this.collection(Scrapbook, {
-		behaviours: 'workspace',
+		behaviours: 'scrapbook',
 		sync: function(){
 			http().get(api.get).done(function(data){
-				this.load(_.filter(data, function(doc){
-					var ok = doc.metadata['content-type'] === 'application/json';
-					if(api.name === 'sharedScrapbooks'){
-						return ok && doc.folder !== 'Trash';
-					}
-					return ok;
-				}));
+				this.load(data);
 				folder.trigger('change');
 			}.bind(this))
 		},
 		remove: function(){
 			this.selection().forEach(function(scrapbook){
 				if(api.name === 'trash'){
-					http().delete('/workspace/document/' + scrapbook._id);
+					http().delete('/scrapbook/' + scrapbook._id);
 				}
 				else{
-					http().put('/workspace/document/trash/' + scrapbook._id);
+					http().put('/scrapbook/' + scrapbook._id + '/trash');
 				}
 			});
 			this.removeSelection();
@@ -197,24 +178,24 @@ function Folder(api){
 
 model.build = function(){
 	this.makeModels([Folder, Page, Scrapbook, Layer]);
-	model.me.workflow.load(['workspace', 'scrapbook']);
+	model.me.workflow.load(['scrapbook']);
 
 	this.myScrapbooks = new Folder({
 		name: 'myScrapbooks',
-		get: '/workspace/documents/scrapbooks?filter=owner'
+		get: '/scrapbook/list/listOwner'
 	});
 	this.sharedScrapbooks = new Folder({
 		name: 'sharedScrapbooks',
-		get: '/workspace/documents?filter=shared'
+		get: '/scrapbook/list/listShared'
 	});
 	this.trash = new Folder({
 		name: 'trash',
-		get: '/workspace/documents/Trash?filter=owner'
+		get: '/scrapbook/list/listTrashed'
 	});
 
 	this.trash.restore = function(){
 		this.scrapbooks.selection().forEach(function(scrapbook){
-			http().put('/workspace/restore/document/' + scrapbook._id);
+			http().put('/scrapbook/' + scrapbook._id + '/recover');
 		});
 		this.scrapbooks.removeSelection();
 		model.myScrapbooks.sync();
@@ -223,10 +204,13 @@ model.build = function(){
 
 	this.sharedScrapbooks.copyInMyScrapbooks = function(){
 		notify.info('')
+		var scrapbookClone = new Scrapbook({"_id" : ":_id"});
+		/*
 		this.scrapbooks.request('post', '/workspace/documents/copy/:_id', function(newBook){
 			http().put('/workspace/documents/move/' + newBook._id + '/scrapbooks').done(function(){
 				model.myScrapbooks.sync();
 			}.bind(this));
 		}.bind(this));
+		*/
 	};
 };

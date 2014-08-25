@@ -23,6 +23,10 @@ function MainController($scope, $rootScope, model, date, route){
 					$rootScope.currentFolder = model.myScrapbooks;
 					model.myScrapbooks.on('change', function(){
 						scrapbook = model.myScrapbooks.scrapbooks.findWhere({ _id: params.scrapbookId });
+						if(!scrapbook){
+							$scope.openView('notfound', 'main');
+							return;
+						}
 						scrapbook.on('change', function(){
 							model.myScrapbooks.scrapbooks.current = scrapbook;
 							$scope.openView('scrapbook', 'main');

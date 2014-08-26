@@ -21,7 +21,7 @@ function MainController($scope, $rootScope, model, date, route){
 				if(!scrapbook){
 					model.myScrapbooks.sync();
 					$rootScope.currentFolder = model.myScrapbooks;
-					model.myScrapbooks.on('change', function(){
+					model.myScrapbooks.one('change', function(){
 						scrapbook = model.myScrapbooks.scrapbooks.findWhere({ _id: params.scrapbookId });
 						if(!scrapbook){
 							$scope.openView('notfound', 'main');

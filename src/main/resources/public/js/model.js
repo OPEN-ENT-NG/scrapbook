@@ -202,13 +202,28 @@ model.build = function(){
 
 	this.sharedScrapbooks.copyInMyScrapbooks = function(){
 		notify.info('')
-		var scrapbookClone = new Scrapbook({"_id" : ":_id"});
-		/*
-		this.scrapbooks.request('post', '/workspace/documents/copy/:_id', function(newBook){
-			http().put('/workspace/documents/move/' + newBook._id + '/scrapbooks').done(function(){
-				model.myScrapbooks.sync();
-			}.bind(this));
-		}.bind(this));
-		*/
+        this.scrapbooks._selection.forEach(function(item){
+            http().get('/scrapbook/get/' + item._id).done(function(content){
+                var postObj = {
+                    title: content.title,
+                    subTitle: content.subTitle,
+                    icon: content.icon
+                }
+
+                http().postJson('/scrapbook', postObj).done(function(reply){
+                    var scrapbookCopy = new Scrapbook();
+                    scrapbookCopy.title = content.title;
+                    scrapbookCopy.subTitle = content.subTitle;
+                    scrapbookCopy.icon = content.icon;
+                    scrapbookCopy.pages.load(content.pages);
+                    scrapbookCopy._id = reply._id;
+                    
+                    scrapbookCopy.save();
+                    model.myScrapbooks.sync();
+                }.bind(this));
+
+
+            });
+        });
 	};
 };

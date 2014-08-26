@@ -176,7 +176,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@Put("/share/json/:id")
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void addRights(final HttpServerRequest request) {
-		super.shareJsonSubmit(request, null, false);
+		super.shareJsonSubmit(request, "notify-share.html", false);
 	}
 	
 	/**

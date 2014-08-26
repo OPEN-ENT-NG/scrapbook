@@ -217,7 +217,7 @@ model.build = function(){
                     scrapbookCopy.icon = content.icon;
                     scrapbookCopy.pages.load(content.pages);
                     scrapbookCopy._id = reply._id;
-                    
+
                     scrapbookCopy.save();
                     model.myScrapbooks.sync();
                 }.bind(this));

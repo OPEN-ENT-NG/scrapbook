@@ -36,6 +36,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	public void createScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler) {
 		data.putNumber("trashed", 0);
 		data.putArray("pages", new JsonArray().addObject(new JsonObject().putArray("layers", new JsonArray())));
+		data.putString("name", data.getString("title"));
 		super.create(data, user, handler);
 	}
 
@@ -77,6 +78,8 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	public void updateScrapbook(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
 		String icon = data.getString("icon");
 		data.putString("icon", icon == null ? "" : icon);
+		if(data.containsField("title"))
+			data.putString("name", data.getString("title"));
 		super.update(id, data, handler);
 	}
 

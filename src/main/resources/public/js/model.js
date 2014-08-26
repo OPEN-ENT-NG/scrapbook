@@ -75,7 +75,6 @@ function Scrapbook(data){
 				loaded: true,
 				modified: content.modified || this.modified,
 				owner: content.owner || this.owner,
-				ownerName: content.ownerName || this.ownerName,
 				_id: content._id || this._id
 			});
 
@@ -125,8 +124,7 @@ Scrapbook.prototype.save = function(){
 		title: this.title,
 		subTitle: this.subTitle,
 		icon: this.icon,
-		pages: this.pages.all,
-		_id: this._id
+		pages: this.pages.all
 	};
 	http().putJson('/scrapbook/' + this._id, content);
 	notify.info('scrapbook.saved');

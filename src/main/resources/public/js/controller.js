@@ -23,6 +23,10 @@ function MainController($scope, $rootScope, model, date, route){
 					$rootScope.currentFolder = model.myScrapbooks;
 					model.myScrapbooks.on('change', function(){
 						scrapbook = model.myScrapbooks.scrapbooks.findWhere({ _id: params.scrapbookId });
+						if(!scrapbook){
+							$scope.openView('notfound', 'main');
+							return;
+						}
 						scrapbook.on('change', function(){
 							model.myScrapbooks.scrapbooks.current = scrapbook;
 							$scope.openView('scrapbook', 'main');
@@ -67,8 +71,8 @@ function MainController($scope, $rootScope, model, date, route){
 		$scope.openView('library', 'main');
 	};
 
-	$scope.longDate = function(dateStr){
-		return moment(dateStr.split(' ')[0]).format('DD MMMM YYYY');
+	$rootScope.longDate = function(dateStr){
+		return date.create(dateStr.split(' ')[0]).format('DD MMMM YYYY')
 	};
 }
 

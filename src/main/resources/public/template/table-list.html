@@ -16,14 +16,14 @@
 			<td class="action-cell"><input type="checkbox" ng-model="scrapbook.selected" /></td>
 			<td class="action-cell">
 				<div class="twelve cell">
-					<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined && scrapbook.loaded" />
-					<img class="twelve" ng-src="[[scrapbook.icon]]?thumbnail=20x20" ng-if="scrapbook.icon !== undefined" />
+					<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="(scrapbook.icon === undefined || scrapbook.icon.trim().length === 0) && scrapbook.loaded" />
+					<img class="twelve" ng-src="[[scrapbook.icon]]?thumbnail=20x20" ng-if="scrapbook.icon !== undefined && scrapbook.icon.trim().length !== 0" />
 					<i ng-if="scrapbook.shared.length > 0 && currentFolder.name !== 'trash'" class="shared"></i>
 				</div>
 			</td>
 			<td><a ng-click="openScrapbook(scrapbook)">[[scrapbook.title]]</a></td>
-			<td><a href="/userbook/annuaire#[[scrapbook.owner]]">[[scrapbook.ownerName]]</a></td>
-			<td>[[longDate(scrapbook.modified)]]</td>
+			<td><a href="/userbook/annuaire#[[scrapbook.owner]]">[[scrapbook.owner.displayName]]</a></td>
+			<td>[[$root.longDate(scrapbook.modified.$date)]]</td>
 		</tr>
 		</tbody>
 	</table>

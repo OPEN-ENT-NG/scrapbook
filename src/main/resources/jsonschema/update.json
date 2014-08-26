@@ -4,26 +4,35 @@
 	"additionalProperties": false,
 	"properties": {
 		"title"		: 	{ "type": "string" },
-		"subtitle"	: 	{ "type": "string" },
+		"subTitle"	: 	{ "type": "string" },
 		"icon"		: 	{ "type": "string" },
 		"pages": {
 			"type" : "array",
-			"items": {
+			"items" : {
 				"type": "object",
 				"additionalProperties": false,
-				"properties": {
-					"x" : { "type": "integer" },
-				 	"y" : { "type": "integer" },
-				 	"w" : { "type": "integer" },
-				 	"h" : { "type": "integer" },
-				 	"media": {
-				 		"type": "object",
-				 		"additionalProperties": false,
-				 		"properties": {
-				 			"type" : { "type": "string" },
-				 			"src"  : { "type": "string" }
-				 		}
-				 	}
+				"properties":{
+					"layers" : {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"x" : { "type": "integer" },
+							 	"y" : { "type": "integer" },
+							 	"w" : { "type": "integer" },
+							 	"h" : { "type": "integer" },
+							 	"media": {
+							 		"type": "object",
+							 		"additionalProperties": false,
+							 		"properties": {
+							 			"type" : { "type": "string" },
+							 			"src"  : { "type": "string" }
+							 		}
+							 	}
+							}
+						}
+					}
 				}
 			}
 		}  

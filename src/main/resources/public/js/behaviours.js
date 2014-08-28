@@ -6,7 +6,7 @@ var scrapbookResources = {
 		right: "fr-wseduc-scrapbook-controllers-ScrapbookController|updateScrapbook"
 	},
 	manager: {
-		right: "fr-wseduc-scrapbook-controllers-ScrapbookController|addRights",
+		right: "fr-wseduc-scrapbook-controllers-ScrapbookController|addRights"
 	}
 }
 
@@ -15,14 +15,10 @@ Behaviours.register('scrapbook', {
 		workflow: {
 			view: 'fr.wseduc.scrapbook.controllers.ScrapbookController|view',
 			create: 'fr.wseduc.scrapbook.controllers.ScrapbookController|createScrapbook',
-			print: 'fr.wseduc.scrapbook.controllers.ScrapBookController|print',
+			print: 'fr.wseduc.scrapbook.controllers.ScrapBookController|print'
 		}
 	},
-	dependencies: {
-		workflow: {
-			create: 'org.entcore.workspace.service.WorkspaceService|addDocument'
-		}
-	},
+	dependencies: {},
 	resource: function(resource){
 		if(!resource.myRights){
 			resource.myRights = {};
@@ -47,5 +43,20 @@ Behaviours.register('scrapbook', {
 	},
 	resourceRights: function(){
 		return ['read', 'contrib', 'manager']
+	},
+	loadResources: function(callback){
+		http().get('/scrapbook/list/listOwner').done(function(scrapbooks){
+			this.resources = _.map(scrapbooks, function(scrapbook){
+				scrapbook.icon = scrapbook.icon || '/img/illustrations/scrapbook-default.png';
+				return {
+					title: scrapbook.name,
+					owner: scrapbook.owner,
+					icon: scrapbook.icon,
+					path: '/scrapbook#/view-scrapbook/' + scrapbook._id,
+					_id: scrapbook._id
+				};
+			});
+			callback(this.resources);
+		}.bind(this));
 	}
 });

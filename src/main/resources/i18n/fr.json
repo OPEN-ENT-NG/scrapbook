@@ -31,5 +31,17 @@
 	"video": "Ajouter une vidéo",
 	"video.embed": "Au préalable, votre vidéo doit être enregistrée sur une plateforme de partage (Youtube, Vimeo, ScolaWebTV, etc.). Pour l'insérer ici, copiez le le lien de partage \"embed\" et collez-le ci-dessous.",
 	"add": "Ajouter",
-	"copy.done": "Le cahier a été copié"
+	"copy.done": "Le cahier a été copié",
+	"group.Teacher"						: "Tous les enseignants du groupe {0}.",
+	"group.Personnel"					: "Tous les personnels du groupe {0}.",
+	"group.Student"						: "Tous les élèves du groupe {0}.",
+	"group.Relative"					: "Tous les parents du groupe {0}.",
+	"group.school.Teacher"				: "Tous les enseignants de l'{0}.",
+	"group.school.Personnel"			: "Tous les personnels de l'{0}.",
+	"group.school.Student"				: "Tous les élèves de l'{0}.",
+	"group.school.Relative"				: "Tous les parents de l'{0}.",
+	"group.class.Teacher"				: "Tous les enseignants de la classe {0}.",
+	"group.class.Personnel"				: "Tous les personnels de la classe {0}.",
+	"group.class.Student"				: "Tous les élèves de la classe {0}.",
+	"group.class.Relative"				: "Tous les parents de la classe {0}."
 }

@@ -25,5 +25,17 @@
 	"scrapbook.infos": "<a ng-href=\"/directory/annuaire#/user-view/[[scrapbook.owner]]\">[[scrapbook.owner.displayName]]</a>'s scrapbook. Published on [[$root.longDate(scrapbook.modified.$date)]].",
 	"unsetImage": "Remove image",
 	"scrapbook.title.missing": "Title is missing",
-	"confirmRemove": "Do you really want to remove this page?"
+	"confirmRemove": "Do you really want to remove this page?",
+	"group.Teacher"						: "Teachers from group {0}.",
+	"group.Personnel"					: "Personnel from group {0}.",
+	"group.Student"						: "Students from group {0}.",
+	"group.Relative"					: "Parents from group {0}.",
+	"group.school.Teacher"				: "Teachers from the {0}.",
+	"group.school.Personnel"			: "Personnel from the {0}.",
+	"group.school.Student"				: "Students from the {0}.",
+	"group.school.Relative"				: "Parents from the {0}.",
+	"group.class.Teacher"				: "Theachers from class {0}.",
+	"group.class.Personnel"				: "Personnel from class {0}.",
+	"group.class.Student"				: "Students from class {0}.",
+	"group.class.Relative"				: "Parents from class {0}."
 }

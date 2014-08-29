@@ -27,10 +27,10 @@ public class Main {
 		}
 	}
 	
-	public static DBObject reformat(String content, GridFSDBFile file, boolean trash){
+	public static DBObject reformat(String content, DBObject document, GridFSDBFile file, boolean trash){
 		DBObject insert_object = (DBObject) JSON.parse(content);
-		String ownerId   = (String) insert_object.get("owner");
-		String ownerName = (String) insert_object.get("ownerName");
+		String ownerId   = (String) document.get("owner");
+		String ownerName = (String) document.get("ownerName");
 		if(trash)
 			insert_object.put("trashed", 1);
 		else
@@ -71,10 +71,10 @@ public class Main {
 		
 		try {
 			while(result_not_trashed.hasNext()) {
-				final DBObject result_item = result_not_trashed.next();
+				final DBObject document = result_not_trashed.next();
 				final BasicDBObject query_file = new BasicDBObject();
 				
-				query_file.put("_id", result_item.get("file"));
+				query_file.put("_id", document.get("file"));
 				GridFSDBFile file = gridfs.findOne(query_file);
 				
 				BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()));
@@ -83,7 +83,7 @@ public class Main {
 				try {
 					while((line = reader.readLine()) != null) 
 						builder.append(line);
-					scraps.insert(reformat(builder.toString(), file, false));
+					scraps.insert(reformat(builder.toString(), document, file, false));
 				} catch (IOException e) {
 					e.printStackTrace();
 				} finally {
@@ -96,10 +96,10 @@ public class Main {
 		
 		try {
 			while(result_trashed.hasNext()) {
-				final DBObject result_item = result_trashed.next();
+				final DBObject document = result_trashed.next();
 				final BasicDBObject query_file = new BasicDBObject();
 				
-				query_file.put("_id", result_item.get("file"));
+				query_file.put("_id", document.get("file"));
 				GridFSDBFile file = gridfs.findOne(query_file);
 				
 				BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()));
@@ -108,7 +108,7 @@ public class Main {
 				try {
 					while((line = reader.readLine()) != null) 
 						builder.append(line);
-					scraps.insert(reformat(builder.toString(), file, true));
+					scraps.insert(reformat(builder.toString(), document, file, true));
 				} catch (IOException e) {
 					e.printStackTrace();
 				} finally {
@@ -122,8 +122,8 @@ public class Main {
 		System.out.println("Deleting old scrapbooks ...");
 		
 		//Deleting old records
-		docs.remove(query_trashed);
-		docs.remove(query_not_trashed);
+		//docs.remove(query_trashed);
+		//docs.remove(query_not_trashed);
 		
 	}
 }

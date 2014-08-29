@@ -122,8 +122,8 @@ public class Main {
 		System.out.println("Deleting old scrapbooks ...");
 		
 		//Deleting old records
-		//docs.remove(query_trashed);
-		//docs.remove(query_not_trashed);
+		docs.remove(query_trashed);
+		docs.remove(query_not_trashed);
 		
 	}
 }

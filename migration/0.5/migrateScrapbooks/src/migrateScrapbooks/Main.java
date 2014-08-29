@@ -3,6 +3,7 @@ package migrateScrapbooks;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.UUID;
 
 import com.mongodb.BasicDBObject;
 import com.mongodb.DB;
@@ -39,7 +40,8 @@ public class Main {
 		insert_object.put("name", insert_object.get("title"));
 		insert_object.put("owner", JSON.parse("{ 'userId': '"+ownerId+"', 'displayName': '"+ownerName+"' }"));
 		insert_object.put("modified", file.get("uploadDate"));
-		System.out.println(insert_object);
+		insert_object.put("_id", UUID.randomUUID().toString() );
+		System.out.println("Formatting scrapbook ["+insert_object.get("title")+"] (owner : "+ownerName+") ...");
 		return insert_object;
 	}
 	

@@ -1,8 +1,8 @@
 {
 	"scrapbook.title" : "Scrapbook",
-	"workspace.comment": "Comment",
-	"workspace.contrib": "Contribute",
-	"workspace.read": "Read",
+	"scrapbook.manager": "Manage",
+	"scrapbook.contrib": "Contribute",
+	"scrapbook.read": "Read",
 	"scrapbook.saved": "Your scrapbook has been saved",
 	"scrapbook.myScrapbooks": "My scrapbooks",
 	"scrapbook.sharedScrapbooks": "Shared scrapbooks",

@@ -31,6 +31,9 @@ public class Main {
 		DBObject insert_object = (DBObject) JSON.parse(content);
 		String ownerId   = (String) document.get("owner");
 		String ownerName = (String) document.get("ownerName");
+		DBObject owner = new BasicDBObject();
+		owner.put("userId", ownerId);
+		owner.put("displayName", ownerName);
 		if(trash)
 			insert_object.put("trashed", 1);
 		else
@@ -38,7 +41,7 @@ public class Main {
 		insert_object.removeField("owner");
 		insert_object.removeField("ownerName");
 		insert_object.put("name", insert_object.get("title"));
-		insert_object.put("owner", JSON.parse("{ 'userId': '"+ownerId+"', 'displayName': '"+ownerName+"' }"));
+		insert_object.put("owner", owner);
 		insert_object.put("modified", file.get("uploadDate"));
 		insert_object.put("_id", UUID.randomUUID().toString() );
 		System.out.println("Formatting scrapbook ["+insert_object.get("title")+"] (owner : "+ownerName+") ...");

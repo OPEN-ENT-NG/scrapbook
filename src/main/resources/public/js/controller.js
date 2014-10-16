@@ -318,6 +318,23 @@ function ScrapbookController($scope, $rootScope, route, model){
 		$scope.layers.addLayer(layer);
 	};
 
+	$scope.addBackgroundImage = function(){
+		var image = $scope.media.background
+		$scope.scrapbook.getPage($scope.scrapbook.pageIndex).background = image
+	}
+
+	$scope.deleteBackgroundImage = function(){
+		delete $scope.scrapbook.getPage($scope.scrapbook.pageIndex).background
+	}
+
+	$scope.hasBackgroundImage = function(){
+		return $scope.scrapbook.getPage($scope.scrapbook.pageIndex).background
+	}
+
+	$scope.getBackgroundImageUrl = function(){
+		return $scope.scrapbook.getPage($scope.scrapbook.pageIndex).background ? "url("+$scope.scrapbook.getPage($scope.scrapbook.pageIndex).background+")" : "none"
+	}
+
 	$scope.openVideoDialog = function(){
 		$scope.openView('video-layer', 'lightbox');
 		$rootScope.confirm = function(videoSource){

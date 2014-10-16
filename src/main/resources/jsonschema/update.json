@@ -12,6 +12,7 @@
 				"type": "object",
 				"additionalProperties": false,
 				"properties":{
+					"background" : { "type": "string" },
 					"layers" : {
 						"type": "array",
 						"items": {
@@ -35,6 +36,6 @@
 					}
 				}
 			}
-		}  
+		}
 	}
 }

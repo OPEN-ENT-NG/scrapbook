@@ -15,7 +15,7 @@
 		<h2>[[scrapbook.subTitle]]</h2>
 		<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
 	</div>
-	<div class="drawing-zone" ng-if="scrapbook.pageIndex > 0">
+	<div class="drawing-zone" ng-if="scrapbook.pageIndex > 0" ng-style="{ 'background-image' : getBackgroundImageUrl() }">
 		<div ng-repeat="layer in layers.all">
 			<placed-block ng-if="layer.media.type !== 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">

@@ -7,6 +7,7 @@
 		<input type="button" ng-click="openVideoDialog()" class="video" tooltip="scrapbook.addVideo" />
 		<media-select ng-model="media.background" ng-change="addBackgroundImage()" class="image-background cell" tooltip="scrapbook.addBackgroundImage" file-format="'img'"></media-select>
 		<input type="button" ng-click="deleteBackgroundImage()" class="image-background-delete" tooltip="scrapbook.removeBackgroundImage" />
+		<color-select ng-model="scrapbook.getPage(scrapbook.pageIndex).backgroundColor" tooltip="scrapbook.addBackgroundColor"></color-select>
 	</div>
 
 	<div class="scrapbook-pagination right-magnet cell">
@@ -34,7 +35,7 @@
 		<h2>[[scrapbook.subTitle]]</h2>
 		<img ng-src="[[scrapbook.icon]]" />
 	</div>
-	<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }">
+	<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()">
 		<div ng-repeat="layer in layers.all">
 			<placed-block draggable resizable class="clip media adaptable" ng-if="layer.media.type === 'text'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">

@@ -13,6 +13,7 @@
 				"additionalProperties": false,
 				"properties":{
 					"background" : { "type": "string" },
+					"backgroundColor" : { "type": "string" },
 					"layers" : {
 						"type": "array",
 						"items": {

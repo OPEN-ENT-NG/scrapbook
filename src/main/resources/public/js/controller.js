@@ -335,6 +335,10 @@ function ScrapbookController($scope, $rootScope, route, model){
 		return $scope.scrapbook.getPage($scope.scrapbook.pageIndex).background ? "url("+$scope.scrapbook.getPage($scope.scrapbook.pageIndex).background+")" : "none"
 	}
 
+	$scope.getBackgroundColor = function(){
+		return $scope.scrapbook.getPage($scope.scrapbook.pageIndex).backgroundColor ? $scope.scrapbook.getPage($scope.scrapbook.pageIndex).backgroundColor.toString() : ""
+	}
+
 	$scope.openVideoDialog = function(){
 		$scope.openView('video-layer', 'lightbox');
 		$rootScope.confirm = function(videoSource){

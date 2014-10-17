@@ -45,6 +45,7 @@ function Page(data){
 Page.prototype.toJSON = function(){
 	return {
 		background: this.background,
+		backgroundColor: this.backgroundColor,
 		layers: _.map(this.layers.all, function(layer){
 			return {
 				x: layer.x,
@@ -113,6 +114,7 @@ Scrapbook.prototype.duplicatePage = function(index){
 		}))
 	});
 	newPage.background = this.pages.all[index].background ? this.pages.all[index].background : undefined
+	newPage.backgroundColor = this.pages.all[index].backgroundColor ? this.pages.all[index].backgroundColor : undefined
 	this.pages.push(newPage);
 	return newPage;
 }

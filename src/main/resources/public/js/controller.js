@@ -99,7 +99,7 @@ function FolderController($scope, $rootScope, model, notify){
 
 	$scope.scrapbook = {};
 
-	$scope.$parent.openView('table-list', 'list');
+	$scope.$parent.openView('icons-list', 'list');
 
 	$scope.select = { all: false };
 	$scope.switchAll = function(){
@@ -143,11 +143,11 @@ function FolderController($scope, $rootScope, model, notify){
 			$scope.scrapbook.create();
 		}
 
-		$scope.$parent.openView('table-list', 'list');
+		$scope.$parent.openView('icons-list', 'list');
 	};
 
 	$scope.closeInfos = function(){
-		$scope.openView('table-list', 'list')
+		$scope.openView('icons-list', 'list')
 	};
 
 	$scope.setIcon = function(){
@@ -161,21 +161,21 @@ function FolderController($scope, $rootScope, model, notify){
 	$scope.openMyScrapbooks = function(){
 		$rootScope.currentFolder = model.myScrapbooks;
 		$scope.scrapbooks = model.myScrapbooks.scrapbooks;
-		$scope.$parent.openView('table-list', 'list');
+		$scope.$parent.openView('icons-list', 'list');
 	};
 
 	$scope.openTrash = function(){
 		$rootScope.currentFolder = model.trash;
 		model.trash.sync();
 		$scope.scrapbooks = model.trash.scrapbooks;
-		$scope.$parent.openView('table-list', 'list');
+		$scope.$parent.openView('icons-list', 'list');
 	};
 
 	$scope.openSharedScrapbooks = function(){
 		$rootScope.currentFolder = model.sharedScrapbooks;
 		model.sharedScrapbooks.sync();
 		$scope.scrapbooks = model.sharedScrapbooks.scrapbooks;
-		$scope.$parent.openView('table-list', 'list');
+		$scope.$parent.openView('icons-list', 'list');
 	};
 
 	$scope.removeSelection = function(){

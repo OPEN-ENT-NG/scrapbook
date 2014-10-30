@@ -214,7 +214,7 @@ function ScrapbookController($scope, $rootScope, route, model){
 					}
 					window.noPrint = true;
 					window.print();
-				}, 300);
+				}, 500);
 			});
 
 		},
@@ -331,12 +331,16 @@ function ScrapbookController($scope, $rootScope, route, model){
 		return $scope.scrapbook.getPage($scope.scrapbook.pageIndex).background
 	}
 
-	$scope.getBackgroundImageUrl = function(){
-		return $scope.scrapbook.getPage($scope.scrapbook.pageIndex).background ? "url("+$scope.scrapbook.getPage($scope.scrapbook.pageIndex).background+")" : "none"
+	$scope.getBackgroundImageUrl = function(page_nb){
+		if(typeof page_nb === 'undefined')
+			page_nb = $scope.scrapbook.pageIndex
+		return $scope.scrapbook.getPage(page_nb).background ? "url("+$scope.scrapbook.getPage(page_nb).background+")" : "none"
 	}
 
-	$scope.getBackgroundColor = function(){
-		return $scope.scrapbook.getPage($scope.scrapbook.pageIndex).backgroundColor ? $scope.scrapbook.getPage($scope.scrapbook.pageIndex).backgroundColor.toString() : ""
+	$scope.getBackgroundColor = function(page_nb){
+		if(typeof page_nb === 'undefined')
+			page_nb = $scope.scrapbook.pageIndex
+		return $scope.scrapbook.getPage(page_nb).backgroundColor ? $scope.scrapbook.getPage(page_nb).backgroundColor.toString() : ""
 	}
 
 	$scope.openVideoDialog = function(){

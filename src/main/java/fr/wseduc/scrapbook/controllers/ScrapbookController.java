@@ -6,6 +6,7 @@ import fr.wseduc.rs.Delete;
 import fr.wseduc.rs.Get;
 import fr.wseduc.rs.Post;
 import fr.wseduc.rs.Put;
+import fr.wseduc.scrapbook.Scrapbook;
 import fr.wseduc.scrapbook.services.ScrapbookService;
 import fr.wseduc.scrapbook.services.ScrapbookServiceMongoImpl;
 import fr.wseduc.security.ActionType;
@@ -13,6 +14,8 @@ import fr.wseduc.security.SecuredAction;
 import fr.wseduc.webutils.Either;
 import fr.wseduc.webutils.request.RequestUtils;
 
+import org.entcore.common.events.EventStore;
+import org.entcore.common.events.EventStoreFactory;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
@@ -25,6 +28,8 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	
 	//Computation service
 	private final ScrapbookService scrapbookService;
+	private EventStore eventStore;
+	private enum ScrapbookEvent { ACCESS }
 		
 	//Permissions
 	private static final String 
@@ -38,6 +43,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	public ScrapbookController(String collection) {
 		super(collection);
 		scrapbookService = new ScrapbookServiceMongoImpl(collection);
+		eventStore = EventStoreFactory.getFactory().getEventStore(Scrapbook.class.getSimpleName());
 	}
 
 	//BASIC VIEWS
@@ -45,6 +51,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@SecuredAction(read_only)
 	public void view(HttpServerRequest request) {
 		renderView(request);
+		eventStore.createAndStoreEvent(ScrapbookEvent.ACCESS.name(), request);
 	}
 
 	@Get("/print")

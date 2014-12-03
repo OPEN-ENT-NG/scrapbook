@@ -1,8 +1,8 @@
 {
 	"scrapbook.title" : "Cahier multimédia",
-	"scrapbook.manager": "Gestion",
-	"scrapbook.contrib": "Contribution",
-	"scrapbook.read": "Consultation",
+	"scrapbook.manager": "Gérer",
+	"scrapbook.contrib": "Contribuer",
+	"scrapbook.read": "Consulter",
 	"scrapbook.saved": "Le cahier a été sauvegardé",
 	"scrapbook.myScrapbooks": "Mes cahiers",
 	"scrapbook.sharedScrapbooks": "Cahiers partagés avec moi",

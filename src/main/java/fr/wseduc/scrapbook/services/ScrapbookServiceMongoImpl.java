@@ -15,10 +15,11 @@ import com.mongodb.QueryBuilder;
 
 import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.mongodb.MongoQueryBuilder;
+import fr.wseduc.mongodb.MongoUpdateBuilder;
 import fr.wseduc.webutils.Either;
 
 /**
- * MongoDB implementation of the scrapbook REST service. 
+ * MongoDB implementation of the scrapbook REST service.
  * Methods are self-explanatory. (CRUD)
  */
 public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements ScrapbookService {
@@ -31,7 +32,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		this.collection = collection;
 		this.mongo = MongoDb.getInstance();
 	}
-	
+
 	@Override
 	public void createScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler) {
 		data.putNumber("trashed", 0);
@@ -46,9 +47,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	}
 
 	@Override
-	public void listScrapbooks(UserInfos user, String folder, Handler<Either<String, JsonArray>> handler) {		
+	public void listScrapbooks(UserInfos user, String folder, Handler<Either<String, JsonArray>> handler) {
 		QueryBuilder query = new QueryBuilder();
-		
+
 		switch(folder) {
 			case "listOwner":
 				query = QueryBuilder.start("owner.userId").is(user.getUserId()).and(QueryBuilder.start("trashed").is(0).get());
@@ -56,7 +57,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 			case "listShared":
 				List<DBObject> groups = new ArrayList<>();
 				groups.add(QueryBuilder.start("userId").is(user.getUserId()).get());
-				for (String gpId : user.getProfilGroupsIds()) {
+				for (String gpId : user.getGroupsIds()) {
 					groups.add(QueryBuilder.start("groupId").is(gpId).get());
 				}
 				query = QueryBuilder.start("shared").elemMatch(new QueryBuilder().or(groups.toArray(new DBObject[groups.size()])).get());
@@ -65,7 +66,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 				query = QueryBuilder.start("owner.userId").is(user.getUserId()).and(QueryBuilder.start("trashed").is(1).get());
 				break;
 		}
-		
+
 		JsonObject projection = new JsonObject();
 		projection.putNumber("pages", 0);
 
@@ -90,9 +91,13 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	@Override
 	public void trashScrapbook(String id, Handler<Either<String, JsonObject>> handler) {
-		JsonObject data = new JsonObject();
-		data.putNumber("trashed", 1);
-		super.update(id, data, handler);
+		QueryBuilder query = QueryBuilder.start("_id").is(id);
+		MongoUpdateBuilder modifier = new MongoUpdateBuilder();
+		modifier.set("trashed", 1)
+				.set("modified", MongoDb.now())
+				.unset("shared");
+
+		mongo.update(collection, MongoQueryBuilder.build(query), modifier.build(), MongoDbResult.validActionResultHandler(handler));
 	}
 
 	@Override

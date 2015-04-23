@@ -1,0 +1,17 @@
+    {
+      "name": "fr.wseduc~scrap-book~0.7-SNAPSHOT",
+      "config": {
+        "main" : "fr.wseduc.scrapbook.ScrapBook",
+        "port" : 8020,
+        "app-name" : "Cahier Multimédia",
+        "app-address" : "/scrapbook",
+        "app-icon" : "scrap-book-large",
+        "app-displayName": "scrapbook",
+        "ssl" : $ssl,
+        "integration-mode" : "HTTP",
+        "app-registry.port" : 8012,
+        "auto-redeploy": false,
+        "mode" : "${mode}",
+        "entcore.port" : 8009
+      }
+    }

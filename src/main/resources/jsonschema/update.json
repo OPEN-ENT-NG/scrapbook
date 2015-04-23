@@ -24,6 +24,7 @@
 							 	"y" : { "type": "number" },
 							 	"w" : { "type": "number" },
 							 	"h" : { "type": "number" },
+							    "z" : { "type": "number" },
 							 	"media": {
 							 		"type": "object",
 							 		"additionalProperties": false,

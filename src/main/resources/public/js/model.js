@@ -52,6 +52,7 @@ Page.prototype.toJSON = function(){
 				y: layer.y,
 				w: layer.w,
 				h: layer.h,
+				z: layer.z,
 				media:{
 					type: layer.media.type,
 					src: layer.media.src

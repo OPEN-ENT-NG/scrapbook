@@ -225,10 +225,10 @@ function ScrapbookController($scope, $rootScope, route, model){
 
 	if($rootScope.currentFolder){
 		$scope.scrapbook = $rootScope.currentFolder.scrapbooks.current;
-		var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
-		$scope.layers = page.layers;
 
 		$scope.scrapbook.on('change', function(){
+			var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
+			$scope.layers = page.layers;
 			$scope.$apply('layers');
 		});
 

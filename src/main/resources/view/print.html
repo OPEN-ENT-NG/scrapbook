@@ -16,7 +16,7 @@
 			<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
 		</div>
 		<div class="drawing-zone" ng-if="$index > 0" ng-style="{ 'background-image' : getBackgroundImageUrl($index) }" ng-class="getBackgroundColor($index)">
-			<div ng-repeat="layer in page.layers.all" class="cell">
+			<div ng-repeat="layer in page.layers.all">
 				<placed-block ng-if="layer.media.type !== 'audio'"
 							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 					<img ng-if="layer.media.type === 'image'" class="cell"

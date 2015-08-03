@@ -40,12 +40,12 @@
 				</ul>
 			</nav>
 		</section>
-		<section class="eight cell" workflow="workspace.documents.list">
+		<section class="eight cell" workflow="workspace.list">
 			<div ng-include="viewsContainers.list" class="row"></div>
 		</section>
 	</div>
 
-	<section class="toggle-buttons" ng-class="{ hide: scrapbooks.selection().length === 0 }" workflow="workspace.documents.list">
+	<section class="toggle-buttons" ng-class="{ hide: scrapbooks.selection().length === 0 }" workflow="workspace.list">
 		<div class="toggle block-container">
 			<div class="row">
 				<behaviour name="manager" resource="scrapbooks.selection()">

@@ -72,7 +72,7 @@ function MainController($scope, $rootScope, model, date, route){
 	};
 
 	$rootScope.longDate = function(dateStr){
-		return date.create(dateStr.split(' ')[0]).format('DD MMMM YYYY')
+		return date.create(dateStr).format('DD MMMM YYYY')
 	};
 }
 

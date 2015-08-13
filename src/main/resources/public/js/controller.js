@@ -13,6 +13,7 @@ routes.define(function($routeProvider){
 
 function MainController($scope, $rootScope, model, date, route){
 	$scope.viewsContainers = {};
+	$scope.display = {};
 	route({
 		viewScrapbook: function(params){
 			model.sharedScrapbooks.sync();
@@ -51,12 +52,12 @@ function MainController($scope, $rootScope, model, date, route){
 
 	$scope.openView = function(view, name){
 		if(name === 'lightbox' && view === ''){
-			ui.hideLightbox();
+			$scope.display.lightbox = false;
 			$scope.viewsContainers.lightbox = 'empty';
 			return;
 		}
 		else if(name === 'lightbox'){
-			ui.showLightbox();
+			$scope.display.lightbox = true;
 		}
 		var viewsPath = '/scrapbook/public/template/';
 		$scope.viewsContainers[name] = viewsPath + view + '.html';

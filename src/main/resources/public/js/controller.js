@@ -232,6 +232,9 @@ function ScrapbookController($scope, $rootScope, route, model){
 			$scope.layers = page.layers;
 			$scope.$apply('layers');
 		});
+		if($scope.scrapbook.pages){
+			$scope.scrapbook.trigger('change');
+		}
 
 		$scope.$parent.openView('viewer', 'scrapbook');
 	}

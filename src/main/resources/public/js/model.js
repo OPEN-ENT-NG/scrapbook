@@ -46,6 +46,7 @@ Page.prototype.toJSON = function(){
 	return {
 		background: this.background,
 		backgroundColor: this.backgroundColor,
+		index: this.index,
 		layers: _.map(this.layers.all, function(layer){
 			return {
 				x: layer.x,
@@ -89,9 +90,7 @@ function Scrapbook(data){
 }
 
 Scrapbook.prototype.getPage = function(pageIndex){
-	if(this.pages.all[pageIndex]){
-		return this.pages.all[pageIndex];
-	}
+	return this.pages.findWhere({ index: pageIndex - 1 }) || this.pages.all[pageIndex];
 };
 
 Scrapbook.prototype.newPage = function(){

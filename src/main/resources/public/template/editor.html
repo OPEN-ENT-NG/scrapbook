@@ -1,6 +1,36 @@
+<lightbox show="display.orderPages" on-close="display.orderPages = false" class="scrapbook-thumbnails">
+	<h2><i18n>scrapbook.pages.organize</i18n></h2>
+	<ul sortable-list ng-if="display.orderPages">
+		<li ng-repeat="page in scrapbook.pages.rest(1) | orderBy:'index'" sortable-element ng-model="page.index" ng-change="goToIndex(scrapbook.pageIndex)">
+			<section class="scrapbook">
+				<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()">
+					<div ng-repeat="layer in page.layers.all">
+						<placed-block class="clip adaptable" ng-if="layer.media.type === 'text'"
+									  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+							<div bind-html="layer.media.src"></div>
+						</placed-block>
+						<placed-block class="clip adaptable" ng-if="layer.media.type === 'video'"
+									  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+							<img skin-src="../img/illustrations/video.png" />
+						</placed-block>
+						<placed-block ng-if="layer.media.type === 'image'"
+									  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+							<img class="cell" ng-src="[[layer.media.src]]?thumbnail=50x50" ng-if="layer.media.src" ng-class="{ extensible: layer.w }" />
+						</placed-block>
+						<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
+									  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+							<img skin-src="../img/illustrations/audio.png" />
+						</placed-block>
+					</div>
+				</div>
+			</section>
+		</li>
+	</ul>
+</lightbox>
+
 <nav class="scrapbook-buttons row" ng-if="scrapbook.pageIndex > 0">
 	<div class="toolbar">
-		<p class="cell" translate key="scrapbook.addContent"></p>
+		<p class="cell"><i18n>scrapbook.addContent</i18n></p>
 		<input type="button" ng-click="addTextLayer()" class="text" tooltip="scrapbook.addText" />
 		<media-select ng-model="media.image" ng-change="addImageLayer()" class="image cell" tooltip="scrapbook.addImage" file-format="'img'"></media-select>
 		<media-select ng-model="media.music" ng-change="addAudioLayer()" class="sound cell" tooltip="scrapbook.addSound" file-format="'audio'"></media-select>
@@ -13,9 +43,12 @@
 	<div class="scrapbook-pagination right-magnet cell">
 		<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 	</div>
-	<a class="right-magnet cell horizontal-spacing" ng-click="removePage()" translate content="scrapbook.pages.remove"></a>
-	<a class="right-magnet cell horizontal-spacing" ng-click="duplicatePage()" translate content="scrapbook.pages.duplicate"></a>
-	<a class="right-magnet cell horizontal-spacing" ng-click="newPage()" translate content="scrapbook.pages.add"></a>
+	<plus>
+		<button ng-click="removePage()"><i18n>scrapbook.pages.remove</i18n></button>
+		<button ng-click="duplicatePage()"><i18n>scrapbook.pages.duplicate</i18n></button>
+		<button ng-click="newPage()"><i18n>scrapbook.pages.add</i18n></button>
+		<button ng-click="display.orderPages = true"><i18n>scrapbook.pages.organize</i18n></button>
+	</plus>
 </nav>
 <nav class="scrapbook-buttons row" ng-if="scrapbook.pageIndex === 0">
 	<div class="scrapbook-pagination right-magnet cell">

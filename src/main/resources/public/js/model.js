@@ -71,21 +71,28 @@ function Scrapbook(data){
 			this.pageIndex = 0;
 		}
 
-		http().get('/scrapbook/get/' + data._id).done(function(content){
-			this.updateData({
-				icon: content.icon,
-				subTitle: content.subTitle,
-				title: content.title,
-				loaded: true,
-				modified: content.modified || this.modified,
-				owner: content.owner || this.owner,
-				_id: content._id || this._id
-			});
+		if(data._id){
+			http().get('/scrapbook/get/' + data._id).done(function(content){
+				this.updateData({
+					icon: content.icon,
+					subTitle: content.subTitle,
+					title: content.title,
+					loaded: true,
+					modified: content.modified || this.modified,
+					owner: content.owner || this.owner,
+					_id: content._id || this._id
+				});
 
-			if(content.pages){
-				this.pages.load(content.pages);
+				if(content.pages){
+					this.pages.load(content.pages);
+				}
+			}.bind(this))
+		}
+		else{
+			if(data.pages){
+				this.pages.load(data.pages);
 			}
-		}.bind(this))
+		}
 	}
 }
 
@@ -206,6 +213,7 @@ model.build = function(){
 	var copyScrapbooks = function(){
 		this.scrapbooks.selection().forEach(function(item){
 			http().get('/scrapbook/get/' + item._id).done(function(content){
+				content._id = undefined;
 				content.title = content.title + lang.translate('copy.title');
 				var postObj = {
 					title: content.title,

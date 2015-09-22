@@ -49,19 +49,22 @@
 		<div class="toggle block-container">
 			<div class="row">
 				<behaviour name="manager" resource="scrapbooks.selection()">
-					<button class="cell" ng-click="editInfos()" translate content="edit" ng-if="scrapbooks.selection().length === 1 && currentFolder.name !== 'trash'"></button>
+					<button class="cell" ng-click="editInfos()" ng-if="scrapbooks.selection().length === 1 && currentFolder.name !== 'trash'"><i18n>edit</i18n></button>
 				</behaviour>
 				<behaviour name="manager" resource="scrapbooks.selection()">
-					<button class="cell" ng-click="share()" ng-if="currentFolder.name !== 'trash'" translate content="share"></button>
+					<button class="cell" ng-click="share()" ng-if="currentFolder.name !== 'trash'"><i18n>share</i18n></button>
 				</behaviour>
 				<behaviour name="manager" resource="scrapbooks.selection()">
-					<button class="cell" ng-click="restore()" ng-if="currentFolder.name === 'trash'" translate content="restore"></button>
+					<button class="cell" ng-click="restore()" ng-if="currentFolder.name === 'trash'"><i18n>restore</i18n></button>
 				</behaviour>
 				<behaviour name="read" resource="scrapbooks.selection()">
-					<button class="cell" ng-click="copyInMyScrapbooks()" ng-if="currentFolder.name === 'sharedScrapbooks'" translate content="scrapbook.copy" workflow="scrapbook.create"></button>
+					<button class="cell" ng-click="copyInMyScrapbooks()" workflow="scrapbook.create" ng-if="currentFolder.name === 'sharedScrapbooks'"><i18n>scrapbook.copy</i18n></button>
+				</behaviour>
+				<behaviour name="read" resource="scrapbooks.selection()">
+					<button class="cell" ng-click="copyInMyScrapbooks()" workflow="scrapbook.create" ng-if="currentFolder.name === 'myScrapbooks'"><i18n>scrapbook.duplicate</i18n></button>
 				</behaviour>
 				<behaviour name="manager" resource="scrapbooks.selection()">
-					<button class="cell" ng-click="removeSelection()" translate content="remove"></button>
+					<button class="cell" ng-click="removeSelection()"><i18n>remove</i18n></button>
 				</behaviour>
 			</div>
 		</div>

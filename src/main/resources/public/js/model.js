@@ -177,7 +177,6 @@ function Folder(api){
 	});
 }
 
-
 model.build = function(){
 	this.makeModels([Folder, Page, Scrapbook, Layer]);
 	model.me.workflow.load(['scrapbook']);
@@ -204,30 +203,26 @@ model.build = function(){
 		model.sharedScrapbooks.sync();
 	};
 
-	this.sharedScrapbooks.copyInMyScrapbooks = function(){
-		notify.info('')
-        this.scrapbooks._selection.forEach(function(item){
-            http().get('/scrapbook/get/' + item._id).done(function(content){
-                var postObj = {
-                    title: content.title,
-                    subTitle: content.subTitle,
-                    icon: content.icon
-                }
+	var copyScrapbooks = function(){
+		this.scrapbooks.selection().forEach(function(item){
+			http().get('/scrapbook/get/' + item._id).done(function(content){
+				content.title = content.title + lang.translate('copy.title');
+				var postObj = {
+					title: content.title,
+					subTitle: content.subTitle,
+					icon: content.icon
+				};
 
-                http().postJson('/scrapbook', postObj).done(function(reply){
-                    var scrapbookCopy = new Scrapbook();
-                    scrapbookCopy.title = content.title;
-                    scrapbookCopy.subTitle = content.subTitle;
-                    scrapbookCopy.icon = content.icon;
-                    scrapbookCopy.pages.load(content.pages);
-                    scrapbookCopy._id = reply._id;
-
-                    scrapbookCopy.save();
-                    model.myScrapbooks.sync();
-                }.bind(this));
-
-
-            });
-        });
+				http().postJson('/scrapbook', postObj).done(function(reply){
+					var scrapbookCopy = new Scrapbook(content);
+					scrapbookCopy._id = reply._id;
+					scrapbookCopy.save();
+					model.myScrapbooks.sync();
+				}.bind(this));
+			});
+		});
 	};
+
+	this.sharedScrapbooks.copyInMyScrapbooks = copyScrapbooks;
+	this.myScrapbooks.copyInMyScrapbooks = copyScrapbooks;
 };

@@ -185,7 +185,7 @@ function FolderController($scope, $rootScope, model, notify){
 
 	$scope.copyInMyScrapbooks = function(){
 		notify.info('copy.done');
-		model.sharedScrapbooks.copyInMyScrapbooks();
+		$rootScope.currentFolder.copyInMyScrapbooks();
 	};
 
 	$scope.share = function(){

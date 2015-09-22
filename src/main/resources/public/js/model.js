@@ -95,7 +95,7 @@ Scrapbook.prototype.getPage = function(pageIndex){
 
 Scrapbook.prototype.newPage = function(){
 	var newPage = new Page();
-	this.pages.push(newPage);
+	this.pages.splice(this.pageIndex + 1, 0, newPage);
 	return newPage;
 };
 

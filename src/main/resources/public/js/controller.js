@@ -251,7 +251,7 @@ function ScrapbookController($scope, $rootScope, route, model){
 
 	$scope.newPage = function(){
 		$scope.scrapbook.newPage();
-		$scope.goToIndex($scope.scrapbook.pages.length() - 1);
+		$scope.nextPage();
 	};
 
 	$scope.duplicatePage = function(){

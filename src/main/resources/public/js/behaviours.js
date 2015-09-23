@@ -8,14 +8,15 @@ var scrapbookResources = {
 	manager: {
 		right: "fr-wseduc-scrapbook-controllers-ScrapbookController|addRights"
 	}
-}
+};
 
 Behaviours.register('scrapbook', {
 	rights: {
 		workflow: {
 			view: 'fr.wseduc.scrapbook.controllers.ScrapbookController|view',
 			create: 'fr.wseduc.scrapbook.controllers.ScrapbookController|createScrapbook',
-			print: 'fr.wseduc.scrapbook.controllers.ScrapBookController|print'
+			print: 'fr.wseduc.scrapbook.controllers.ScrapBookController|print',
+			createFolder: "fr.wseduc.scrapbook.controllers.FolderController|add"
 		}
 	},
 	dependencies: {},

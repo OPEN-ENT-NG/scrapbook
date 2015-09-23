@@ -124,21 +124,33 @@ Scrapbook.prototype.duplicatePage = function(index){
 	newPage.backgroundColor = this.pages.all[index].backgroundColor ? this.pages.all[index].backgroundColor : undefined
 	this.pages.push(newPage);
 	return newPage;
-}
+};
 
 Scrapbook.prototype.removePage = function(pageIndex){
 	this.pages.removeAt(pageIndex);
 };
 
-Scrapbook.prototype.save = function(){
+Scrapbook.prototype.save = function(cb){
 	var content = {
 		title: this.title,
 		subTitle: this.subTitle,
 		icon: this.icon,
-		pages: this.pages.all
+		pages: this.pages.all,
+		userFolderId: this.userFolderId
 	};
-	http().putJson('/scrapbook/' + this._id, content);
+	http().putJson('/scrapbook/' + this._id, content).done(function(){
+		if(typeof cb === 'function'){
+			cb();
+		}
+	});
 	notify.info('scrapbook.saved');
+};
+
+Scrapbook.prototype.trash = function(){
+	http().put('/scrapbook/' + this._id + '/trash').done(function(){
+		model.myScrapbooks.scrapbooks.sync();
+		model.trash.scrapbooks.sync();
+	});
 };
 
 Scrapbook.prototype.create = function(){
@@ -160,16 +172,10 @@ Scrapbook.prototype.removeIcon = function(){
 
 function Folder(api){
 	this.updateData(api);
-	var folder = this;
 
 	this.collection(Scrapbook, {
 		behaviours: 'scrapbook',
-		sync: function(){
-			http().get(api.get).done(function(data){
-				this.load(data);
-				folder.trigger('change');
-			}.bind(this))
-		},
+		sync: api.get,
 		remove: function(){
 			this.selection().forEach(function(scrapbook){
 				if(api.name === 'trash'){
@@ -184,8 +190,22 @@ function Folder(api){
 	});
 }
 
+function UserFolder(){}
+
+UserFolder.prototype.api = {
+	post: '/scrapbook/folder',
+	put: '/scrapbook/folder/:_id',
+	delete: '/scrapbook/folder/:_id'
+};
+
+UserFolder.prototype.toJSON = function(){
+	return {
+		title: this.title
+	}
+};
+
 model.build = function(){
-	this.makeModels([Folder, Page, Scrapbook, Layer]);
+	this.makeModels([Folder, Page, Scrapbook, Layer, UserFolder]);
 	model.me.workflow.load(['scrapbook']);
 
 	this.myScrapbooks = new Folder({
@@ -233,4 +253,12 @@ model.build = function(){
 
 	this.sharedScrapbooks.copyInMyScrapbooks = copyScrapbooks;
 	this.myScrapbooks.copyInMyScrapbooks = copyScrapbooks;
+	this.myScrapbooks.collection(UserFolder, {
+		sync: '/scrapbook/folder/list/all'
+	});
+	this.myScrapbooks.scrapbooks.inUserFolder = function(userFolder){
+		return this.filter(function(scrapbook){
+			return (!userFolder && !scrapbook.userFolderId) || (userFolder && userFolder._id === scrapbook.userFolderId);
+		});
+	};
 };

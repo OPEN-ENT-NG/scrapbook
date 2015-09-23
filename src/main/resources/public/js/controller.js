@@ -78,15 +78,25 @@ function MainController($scope, $rootScope, model, date, route){
 }
 
 function FolderController($scope, $rootScope, model, notify){
+	$scope.userFolder = new UserFolder();
+	$scope.create = {
+		userFolder: new UserFolder()
+	};
+	$scope.myScrapbooks = model.myScrapbooks;
+
 	if(model.me.workflow.scrapbook.create){
-		$scope.scrapbooks = model.myScrapbooks.scrapbooks;
+		$scope.scrapbooks = model.myScrapbooks.scrapbooks.inUserFolder();
 		$rootScope.currentFolder = model.myScrapbooks;
 		if(!model.myScrapbooks.scrapbooks.length()){
 			model.myScrapbooks.sync();
+			model.myScrapbooks.userFolders.sync();
+			model.myScrapbooks.scrapbooks.on('sync', function(){
+				$scope.scrapbooks = model.myScrapbooks.scrapbooks.inUserFolder($scope.currentUserFolder);
+			});
 		}
 	}
 	else{
-		$scope.scrapbooks = model.sharedScrapbooks.scrapbooks;
+		$scope.scrapbooks = model.sharedScrapbooks.scrapbooks.all;
 		$rootScope.currentFolder = model.sharedScrapbooks;
 	}
 
@@ -103,6 +113,15 @@ function FolderController($scope, $rootScope, model, notify){
 	$scope.$parent.openView('icons-list', 'list');
 
 	$scope.select = { all: false };
+
+	$scope.createUserFolder = function(){
+		$scope.display.createFolder = false;
+		$scope.create.userFolder.save();
+		model.myScrapbooks.userFolders.push($scope.create.userFolder);
+		$scope.currentUserFolder = $scope.create.userFolder;
+		$scope.create.userFolder = new UserFolder();
+	};
+
 	$scope.switchAll = function(){
 		if($scope.select.all){
 			$rootScope.currentFolder.scrapbooks.selectAll();
@@ -159,23 +178,24 @@ function FolderController($scope, $rootScope, model, notify){
 		$scope.scrapbook.removeIcon();
 	};
 
-	$scope.openMyScrapbooks = function(){
+	$scope.openMyScrapbooks = function(userFolder){
 		$rootScope.currentFolder = model.myScrapbooks;
-		$scope.scrapbooks = model.myScrapbooks.scrapbooks;
+		$scope.currentUserFolder = userFolder;
+		$scope.scrapbooks = model.myScrapbooks.scrapbooks.inUserFolder(userFolder);
 		$scope.$parent.openView('icons-list', 'list');
 	};
 
 	$scope.openTrash = function(){
 		$rootScope.currentFolder = model.trash;
 		model.trash.sync();
-		$scope.scrapbooks = model.trash.scrapbooks;
+		$scope.scrapbooks = model.trash.scrapbooks.all;
 		$scope.$parent.openView('icons-list', 'list');
 	};
 
 	$scope.openSharedScrapbooks = function(){
 		$rootScope.currentFolder = model.sharedScrapbooks;
 		model.sharedScrapbooks.sync();
-		$scope.scrapbooks = model.sharedScrapbooks.scrapbooks;
+		$scope.scrapbooks = model.sharedScrapbooks.scrapbooks.all;
 		$scope.$parent.openView('icons-list', 'list');
 	};
 
@@ -186,6 +206,32 @@ function FolderController($scope, $rootScope, model, notify){
 	$scope.copyInMyScrapbooks = function(){
 		notify.info('copy.done');
 		$rootScope.currentFolder.copyInMyScrapbooks();
+	};
+
+	$scope.moveScrapbooks = function(destination){
+		$scope.myScrapbooks.scrapbooks.selection().forEach(function(scrapbook){
+			scrapbook.userFolderId = destination._id;
+			scrapbook.save();
+		});
+		$scope.scrapbooks = model.myScrapbooks.scrapbooks.inUserFolder($scope.currentUserFolder);
+		$scope.display.moveScrapbooks = false;
+	};
+
+	$scope.drag = function(item, $originalEvent){
+		$originalEvent.dataTransfer.setData('Text', JSON.stringify(item));
+	};
+
+	$scope.dropTo = function(folder, $originalEvent){
+		var scrapbook = new Scrapbook(JSON.parse($originalEvent.dataTransfer.getData('Text')));
+		scrapbook.userFolderId = folder._id;
+		scrapbook.save(function(){
+			model.myScrapbooks.scrapbooks.sync();
+		});
+	};
+
+	$scope.dropToTrash = function($originalEvent){
+		var scrapbook = new Scrapbook(JSON.parse($originalEvent.dataTransfer.getData('Text')));
+		scrapbook.trash();
 	};
 
 	$scope.share = function(){

@@ -12,7 +12,7 @@
 		</tr>
 		</thead>
 		<tbody>
-		<tr ng-repeat="scrapbook in scrapbooks.all" ng-class="{ checked: scrapbook.selected }">
+		<tr ng-repeat="scrapbook in scrapbooks" ng-class="{ checked: scrapbook.selected }" dragstart="drag(scrapbook, $originalEvent)">
 			<td class="icon"><input type="checkbox" ng-model="scrapbook.selected" /></td>
 			<td class="icon">
 				<div class="twelve cell">

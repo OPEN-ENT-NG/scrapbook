@@ -59,5 +59,8 @@
     "copy.page.help": "Sélectionnez le cahier dans lequel la page sera copiée.",
     "unsetImage": "Supprimer l'image",
     "video": "Ajouter une vidéo",
+    "create.folder": "Créer un dossier",
+    "folder.title": "Titre du dossier",
+    "move": "Déplacer",
     "video.embed": "Au préalable, votre vidéo doit être enregistrée sur une plateforme de partage (Youtube, Vimeo, ScolaWebTV, etc.). Pour l'insérer ici, copiez le le lien de partage \"embed\" et collez-le ci-dessous."
 }

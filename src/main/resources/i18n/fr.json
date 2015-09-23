@@ -54,6 +54,9 @@
     "show": "Afficher",
     "title": "Titre",
     "copy.title": " - Copie",
+    "copy.page.done": "La copie est faite",
+    "copy.page": "Copier la page",
+    "copy.page.help": "Sélectionnez le cahier dans lequel la page sera copiée.",
     "unsetImage": "Supprimer l'image",
     "video": "Ajouter une vidéo",
     "video.embed": "Au préalable, votre vidéo doit être enregistrée sur une plateforme de partage (Youtube, Vimeo, ScolaWebTV, etc.). Pour l'insérer ici, copiez le le lien de partage \"embed\" et collez-le ci-dessous."

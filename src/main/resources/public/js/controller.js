@@ -88,10 +88,10 @@ function FolderController($scope, $rootScope, model, notify){
 	else{
 		$scope.scrapbooks = model.sharedScrapbooks.scrapbooks;
 		$rootScope.currentFolder = model.sharedScrapbooks;
+	}
 
-		if(!model.sharedScrapbooks.scrapbooks.length()){
-			model.sharedScrapbooks.sync();
-		}
+	if(!model.sharedScrapbooks.scrapbooks.length()){
+		model.sharedScrapbooks.sync();
 	}
 
 	$rootScope.$on('share-updated', function(){
@@ -224,6 +224,12 @@ function ScrapbookController($scope, $rootScope, route, model){
 		}
 	});
 
+	$scope.writeableScrapbooks = model.myScrapbooks.scrapbooks.all.concat(
+		model.sharedScrapbooks.scrapbooks.find(function(scrapbook){
+			return scrapbook.myRights.contrib;
+		})
+	);
+
 	if($rootScope.currentFolder){
 		$scope.scrapbook = $rootScope.currentFolder.scrapbooks.current;
 
@@ -247,6 +253,13 @@ function ScrapbookController($scope, $rootScope, route, model){
 		$scope.scrapbook.pageIndex++;
 		var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex) || $scope.scrapbook.newPage();
 		$scope.layers = page.layers;
+	};
+
+	$scope.copyPageIn = function(scrapbook){
+		notify.info('copy.page.done');
+		scrapbook.pages.push($scope.scrapbook.getPage($scope.scrapbook.pageIndex));
+		scrapbook.save();
+		$scope.display.copyPage = false;
 	};
 
 	$scope.newPage = function(){

@@ -1,3 +1,15 @@
+<lightbox show="display.copyPage" on-close="display.copyPage = false">
+	<h2><i18n>copy.page</i18n></h2>
+	<p class="info"><i18n>copy.page.help</i18n></p>
+	<ul class="illustrated-list">
+		<li ng-repeat="scrapbook in writeableScrapbooks" ng-click="copyPageIn(scrapbook)">
+			<img skin-src="/img/illustrations/scrapbook-default.png" ng-if="(scrapbook.icon === undefined || scrapbook.icon.trim().length === 0) && scrapbook.loaded" />
+			<img ng-src="[[scrapbook.icon]]?thumbnail=120x120" ng-if="scrapbook.icon !== undefined && scrapbook.icon.trim().length > 0" />
+			[[scrapbook.title]]
+		</li>
+	</ul>
+</lightbox>
+
 <lightbox show="display.orderPages" on-close="display.orderPages = false" class="scrapbook-thumbnails">
 	<h2><i18n>scrapbook.pages.organize</i18n></h2>
 	<ul sortable-list ng-if="display.orderPages">
@@ -98,11 +110,13 @@
 	</div>
 </section>
 <div class="row">
-	<behaviour resource="scrapbook" name="manager">
-		<a class="cell bottom-locked" ng-click="editInfos()" translate content="scrapbook.edit.properties"></a>
-	</behaviour>
-	<button class="right-magnet" ng-click="saveScrapbook()" translate content="save"></button>
-	<button class="right-magnet" ng-click="viewScrapbook()" translate content="show"></button>
-	<button class="cancel right-magnet" ng-click="viewScrapbook()" class="right-magnet" translate content="back"></button>
-	<div class="row"></div>
+	<plus class="right-magnet">
+		<behaviour resource="scrapbook" name="manager">
+			<button ng-click="editInfos()"><i18n>scrapbook.edit.properties</i18n></button>
+		</behaviour>
+		<button ng-click="display.copyPage = true" ng-if="scrapbook.pageIndex > 0"><i18n>copy.page</i18n></button>
+		<button ng-click="viewScrapbook()"><i18n>show</i18n></button>
+	</plus>
+	<button class="right-magnet" ng-click="saveScrapbook()"><i18n>save</i18n></button>
+	<button class="cancel right-magnet" ng-click="viewScrapbook()"><i18n>back</i18n></button>
 </div>

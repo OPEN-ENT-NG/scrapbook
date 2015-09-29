@@ -27,7 +27,7 @@
 						</placed-block>
 						<placed-block ng-if="layer.media.type === 'image'"
 									  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-							<img class="cell" ng-src="[[layer.media.src]]?thumbnail=50x50" ng-if="layer.media.src" ng-class="{ extensible: layer.w }" />
+							<img class="cell" ng-src="[[layer.media.src]]?thumbnail=50x50" ng-if="layer.media.src" />
 						</placed-block>
 						<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
 									  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
@@ -96,8 +96,9 @@
 			<placed-block draggable resizable class="media" ng-if="layer.media.type === 'image'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i class="close" ng-click="removeLayer(layer)"></i>
-				<div loading-panel="scrapbook-[[layer.id]]" ng-if="!layer.media.src"></div>
-				<img class="cell" ng-src="[[layer.media.src]]" ng-if="layer.media.src" ng-class="{ extensible: layer.w }" />
+				<div class="image-container">
+					<img ng-src="[[layer.media.src]]" ng-if="layer.media.src" />
+				</div>
 			</placed-block>
 			<placed-block class="reduce-block-six media" draggable ng-if="layer.media.type === 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" loading-panel="scrapbook-[[layer.id]]">

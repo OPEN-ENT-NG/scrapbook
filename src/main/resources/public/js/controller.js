@@ -394,16 +394,22 @@ function ScrapbookController($scope, $rootScope, route, model){
 		return $scope.scrapbook.getPage($scope.scrapbook.pageIndex).background
 	}
 
-	$scope.getBackgroundImageUrl = function(page_nb){
-		if(typeof page_nb === 'undefined')
-			page_nb = $scope.scrapbook.pageIndex
-		return $scope.scrapbook.getPage(page_nb).background ? "url("+$scope.scrapbook.getPage(page_nb).background+")" : "none"
+	$scope.getBackgroundImageUrl = function(page){
+		if(page instanceof Page){
+			return page.background ? "url(" + page.background + ")" : "none";
+		}
+		if(typeof page === 'undefined')
+			page = $scope.scrapbook.pageIndex;
+		return $scope.scrapbook.getPage(page).background ? "url("+$scope.scrapbook.getPage(page).background+")" : "none";
 	}
 
-	$scope.getBackgroundColor = function(page_nb){
+	$scope.getBackgroundColor = function(page){
+		if(page instanceof Page){
+			return page.backgroundColor ? page.backgroundColor.toString() : ""
+		}
 		if(typeof page_nb === 'undefined')
-			page_nb = $scope.scrapbook.pageIndex
-		return $scope.scrapbook.getPage(page_nb).backgroundColor ? $scope.scrapbook.getPage(page_nb).backgroundColor.toString() : ""
+			page = $scope.scrapbook.pageIndex;
+		return $scope.scrapbook.getPage(page).backgroundColor ? $scope.scrapbook.getPage(page).backgroundColor.toString() : "";
 	}
 
 	$scope.openVideoDialog = function(){

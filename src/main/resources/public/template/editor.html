@@ -15,7 +15,7 @@
 	<ul sortable-list ng-if="display.orderPages">
 		<li ng-repeat="page in scrapbook.pages.rest(1) | orderBy:'index'" sortable-element ng-model="page.index" ng-change="goToIndex(scrapbook.pageIndex)">
 			<section class="scrapbook">
-				<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()">
+				<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl(page) }" ng-class="getBackgroundColor(page)">
 					<div ng-repeat="layer in page.layers.all">
 						<placed-block class="clip adaptable" ng-if="layer.media.type === 'text'"
 									  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">

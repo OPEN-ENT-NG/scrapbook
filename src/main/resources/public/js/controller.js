@@ -271,7 +271,7 @@ function ScrapbookController($scope, $rootScope, route, model){
 	});
 
 	$scope.writeableScrapbooks = model.myScrapbooks.scrapbooks.all.concat(
-		model.sharedScrapbooks.scrapbooks.find(function(scrapbook){
+		model.sharedScrapbooks.scrapbooks.filter(function(scrapbook){
 			return scrapbook.myRights.contrib;
 		})
 	);
@@ -301,10 +301,13 @@ function ScrapbookController($scope, $rootScope, route, model){
 		$scope.layers = page.layers;
 	};
 
-	$scope.copyPageIn = function(scrapbook){
+	$scope.copyPageIn = function(){
 		notify.info('copy.page.done');
-		scrapbook.pages.push($scope.scrapbook.getPage($scope.scrapbook.pageIndex));
-		scrapbook.save();
+		_.where($scope.writeableScrapbooks, { selected: true }).forEach(function(scrapbook){
+			scrapbook.pages.push($scope.scrapbook.getPage($scope.scrapbook.pageIndex));
+			scrapbook.save(false, false);
+		});
+
 		$scope.display.copyPage = false;
 	};
 

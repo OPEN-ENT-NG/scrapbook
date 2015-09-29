@@ -130,7 +130,7 @@ Scrapbook.prototype.removePage = function(pageIndex){
 	this.pages.removeAt(pageIndex);
 };
 
-Scrapbook.prototype.save = function(cb){
+Scrapbook.prototype.save = function(cb, sendNotification){
 	var content = {
 		title: this.title,
 		subTitle: this.subTitle,
@@ -143,7 +143,10 @@ Scrapbook.prototype.save = function(cb){
 			cb();
 		}
 	});
-	notify.info('scrapbook.saved');
+	if(sendNotification){
+		notify.info('scrapbook.saved');
+	}
+
 };
 
 Scrapbook.prototype.trash = function(){

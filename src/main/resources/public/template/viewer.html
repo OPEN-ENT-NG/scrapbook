@@ -1,15 +1,3 @@
-<lightbox show="display.copyPage" on-close="display.copyPage = false">
-	<h2><i18n>copy.page</i18n></h2>
-	<p class="info"><i18n>copy.page.help</i18n></p>
-	<ul class="illustrated-list">
-		<li ng-repeat="scrapbook in writeableScrapbooks" ng-click="copyPageIn(scrapbook)">
-			<img skin-src="/img/illustrations/scrapbook-default.png" ng-if="(scrapbook.icon === undefined || scrapbook.icon.trim().length === 0) && scrapbook.loaded" />
-			<img ng-src="[[scrapbook.icon]]?thumbnail=120x120" ng-if="scrapbook.icon !== undefined && scrapbook.icon.trim().length > 0" />
-			[[scrapbook.title]]
-		</li>
-	</ul>
-</lightbox>
-
 <div class="row">
 	<header class="infos-block cell">
 		<h2>[[scrapbook.title]]</h2>
@@ -54,12 +42,11 @@
 	<plus class="right-magnet">
 		<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>
 		<behaviour resource="scrapbook" name="manager">
-			<button ng-click="editInfos()"><i18n>scrapbook.edit.properties</i18n></button>
+			<button ng-click="editInfos()"><i18n>properties</i18n></button>
 		</behaviour>
-		<button ng-click="display.copyPage = true" ng-if="scrapbook.pageIndex > 0"><i18n>copy.page</i18n></button>
 	</plus>
 
 	<behaviour resource="scrapbook" name="contrib" class="right-magnet cell">
-		<button ng-click="editScrapbook()" class="right-magnet" translate content="edit"></button>
+		<button ng-click="editScrapbook()" class="right-magnet"><i18n>edit</i18n></button>
 	</behaviour>
 </div>

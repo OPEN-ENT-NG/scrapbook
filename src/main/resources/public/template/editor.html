@@ -2,12 +2,18 @@
 	<h2><i18n>copy.page</i18n></h2>
 	<p class="info"><i18n>copy.page.help</i18n></p>
 	<ul class="illustrated-list">
-		<li ng-repeat="scrapbook in writeableScrapbooks" ng-click="copyPageIn(scrapbook)">
+		<li ng-repeat="scrapbook in writeableScrapbooks">
+			<input type="checkbox" ng-model="scrapbook.selected" />
 			<img skin-src="/img/illustrations/scrapbook-default.png" ng-if="(scrapbook.icon === undefined || scrapbook.icon.trim().length === 0) && scrapbook.loaded" />
 			<img ng-src="[[scrapbook.icon]]?thumbnail=120x120" ng-if="scrapbook.icon !== undefined && scrapbook.icon.trim().length > 0" />
 			[[scrapbook.title]]
 		</li>
 	</ul>
+	<div class="row">
+		<button class="right-magnet" ng-click="copyPageIn()"><i18n>copy</i18n></button>
+		<button class="right-magnet cancel" ng-click="display.copyPage = false"><i18n>cancel</i18n></button>
+
+	</div>
 </lightbox>
 
 <lightbox show="display.orderPages" on-close="display.orderPages = false" class="scrapbook-thumbnails">

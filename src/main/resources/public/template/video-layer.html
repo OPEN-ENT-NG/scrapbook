@@ -5,6 +5,6 @@
 
 	<textarea ng-model="video.src"></textarea>
 
-	<button class="right-magnet" translate content="add" ng-click="confirm(video.src)"></button>
-	<button class="cancel right-magnet" translate content="cancel"></button>
+	<button class="right-magnet" ng-click="confirm(video.src)"><i18n>add</i18n></button>
+	<button class="cancel right-magnet" ng-click="display.lightbox = false;"><i18n>cancel</i18n></button>
 </div>

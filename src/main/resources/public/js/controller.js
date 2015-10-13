@@ -188,8 +188,10 @@ function FolderController($scope, $rootScope, model, notify){
 	$scope.openTrash = function(){
 		$rootScope.currentFolder = model.trash;
 		model.trash.sync();
-		$scope.scrapbooks = model.trash.scrapbooks.all;
-		$scope.$parent.openView('icons-list', 'list');
+		model.trash.one('scrapbooks.sync', function(){
+			$scope.scrapbooks = model.trash.scrapbooks.all;
+			$scope.$parent.openView('icons-list', 'list');
+		})
 	};
 
 	$scope.openSharedScrapbooks = function(){
@@ -201,6 +203,7 @@ function FolderController($scope, $rootScope, model, notify){
 
 	$scope.removeSelection = function(){
 		$rootScope.currentFolder.scrapbooks.remove();
+		$scope.scrapbooks = $rootScope.currentFolder.scrapbooks.all;
 	};
 
 	$scope.copyInMyScrapbooks = function(){

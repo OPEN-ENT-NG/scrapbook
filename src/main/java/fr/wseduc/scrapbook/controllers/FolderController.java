@@ -50,7 +50,7 @@ public class FolderController extends MongoDbControllerHelper {
 	@Override
 	@Put("folder/:id")
 	@ApiDoc("Update folder by id.")
-	@SecuredAction(value = "scrapbookFolder.contrib", type = ActionType.RESOURCE)
+	@SecuredAction(value = "", type = ActionType.RESOURCE)
 	public void update(HttpServerRequest request) {
 		super.update(request);
 	}
@@ -58,7 +58,7 @@ public class FolderController extends MongoDbControllerHelper {
 	@Override
 	@Delete("folder/:id")
 	@ApiDoc("Delete folder by id.")
-	@SecuredAction(value = "scrapbookFolder.manager", type = ActionType.RESOURCE)
+	@SecuredAction(value = "", type = ActionType.RESOURCE)
 	public void delete(HttpServerRequest request) {
 		super.delete(request);
 	}

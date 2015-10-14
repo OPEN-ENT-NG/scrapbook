@@ -162,7 +162,7 @@ function FolderController($scope, $rootScope, model, notify){
 		else{
 			$scope.scrapbook.create();
 		}
-
+		notify.info('scrapbook.saved');
 		$scope.$parent.openView('icons-list', 'list');
 	};
 
@@ -295,6 +295,7 @@ function ScrapbookController($scope, $rootScope, route, model){
 	}
 
 	$scope.saveScrapbook = function(){
+		notify.info('scrapbook.saved');
 		$scope.scrapbook.save();
 	};
 

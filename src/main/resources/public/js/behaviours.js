@@ -15,7 +15,7 @@ Behaviours.register('scrapbook', {
 		workflow: {
 			view: 'fr.wseduc.scrapbook.controllers.ScrapbookController|view',
 			create: 'fr.wseduc.scrapbook.controllers.ScrapbookController|createScrapbook',
-			print: 'fr.wseduc.scrapbook.controllers.ScrapBookController|print',
+			print: 'fr.wseduc.scrapbook.controllers.ScrapbookController|print',
 			createFolder: "fr.wseduc.scrapbook.controllers.FolderController|add"
 		}
 	},

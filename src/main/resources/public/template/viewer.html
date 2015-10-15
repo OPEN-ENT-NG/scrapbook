@@ -40,10 +40,11 @@
 </section>
 <div class="row">
 	<plus class="right-magnet">
-		<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>
 		<behaviour resource="scrapbook" name="manager">
 			<button ng-click="editInfos()"><i18n>properties</i18n></button>
 		</behaviour>
+		<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>
+
 	</plus>
 
 	<behaviour resource="scrapbook" name="contrib" class="right-magnet cell">

@@ -63,10 +63,13 @@
 	</div>
 
 	<plus>
-		<button ng-click="removePage()"><i18n>scrapbook.pages.remove</i18n></button>
-		<button ng-click="duplicatePage()"><i18n>scrapbook.pages.duplicate</i18n></button>
-
 		<button ng-click="display.orderPages = true"><i18n>scrapbook.pages.organize</i18n></button>
+		<button ng-click="duplicatePage()"><i18n>scrapbook.pages.duplicate</i18n></button>
+		<button ng-click="display.copyPage = true" ng-if="scrapbook.pageIndex > 0"><i18n>copy.page</i18n></button>
+		<button ng-click="removePage()"><i18n>scrapbook.pages.remove</i18n></button>
+
+
+
 	</plus>
 	<a ng-click="newPage()" class="right-magnet"><i18n>scrapbook.pages.add</i18n></a>
 </nav>
@@ -121,11 +124,9 @@
 <div class="row">
 	<plus class="right-magnet">
 		<behaviour resource="scrapbook" name="manager">
-			<button ng-click="editInfos()"><i18n>scrapbook.edit.properties</i18n></button>
+			<button ng-click="editInfos()"><i18n>properties</i18n></button>
 		</behaviour>
-		<button ng-click="display.copyPage = true" ng-if="scrapbook.pageIndex > 0"><i18n>copy.page</i18n></button>
-
 	</plus>
 	<button class="right-magnet" ng-click="saveScrapbook()"><i18n>save</i18n></button>
-	<button ng-click="viewScrapbook()"><i18n>show</i18n></button>
+	<button class="right-magnet" ng-click="viewScrapbook()"><i18n>show</i18n></button>
 </div>

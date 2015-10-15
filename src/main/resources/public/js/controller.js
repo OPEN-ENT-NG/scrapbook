@@ -316,13 +316,14 @@ function ScrapbookController($scope, $rootScope, route, model){
 	};
 
 	$scope.newPage = function(){
+		$scope.scrapbook.pageIndex++;
 		$scope.scrapbook.newPage();
-		$scope.nextPage();
+		$scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
 	};
 
 	$scope.duplicatePage = function(){
 		$scope.scrapbook.duplicatePage($scope.scrapbook.pageIndex);
-		$scope.goToIndex($scope.scrapbook.pages.length() - 1);
+		$scope.goToIndex($scope.scrapbook.pageIndex + 1);
 	};
 
 	$scope.removePage = function(){

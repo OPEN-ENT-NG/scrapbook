@@ -83,6 +83,11 @@ function Scrapbook(data){
 					_id: content._id || this._id
 				});
 
+				content.pages = _.map(content.pages, function(page, index){
+					if(!page.index){
+						page.index = index;
+					}
+				});
 				if(content.pages){
 					this.pages.load(content.pages);
 				}
@@ -97,18 +102,28 @@ function Scrapbook(data){
 }
 
 Scrapbook.prototype.getPage = function(pageIndex){
-	return this.pages.findWhere({ index: pageIndex - 1 }) || this.pages.all[pageIndex];
+	return this.pages.findWhere({ index: pageIndex }) || this.pages.all[pageIndex];
 };
 
-Scrapbook.prototype.newPage = function(){
-	var newPage = new Page();
-	this.pages.splice(this.pageIndex + 1, 0, newPage);
+Scrapbook.prototype.newPage = function(newPage){
+	if(!newPage){
+		newPage = new Page();
+	}
+
+	newPage.index = this.pageIndex;
+	this.pages.forEach(function(page){
+		if(page.index >= newPage.index){
+			page.index ++;
+		}
+	});
+
+	this.pages.splice(this.pageIndex, 0, newPage);
 	return newPage;
 };
 
 Scrapbook.prototype.duplicatePage = function(index){
 	var newPage = new Page();
-	this.pages.all[index].layers.forEach(function(layer){
+	this.getPage(index).layers.forEach(function(layer){
 		newPage.layers.push(new Layer({
 			x: layer.x,
 			y: layer.y,
@@ -120,9 +135,9 @@ Scrapbook.prototype.duplicatePage = function(index){
 			}
 		}))
 	});
-	newPage.background = this.pages.all[index].background ? this.pages.all[index].background : undefined
-	newPage.backgroundColor = this.pages.all[index].backgroundColor ? this.pages.all[index].backgroundColor : undefined
-	this.pages.push(newPage);
+	newPage.background = this.getPage(index).background ? this.getPage(index).background : undefined;
+	newPage.backgroundColor = this.getPage(index).backgroundColor ? this.getPage(index).backgroundColor : undefined;
+	this.newPage(newPage);
 	return newPage;
 };
 

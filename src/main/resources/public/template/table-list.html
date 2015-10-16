@@ -12,6 +12,17 @@
 		</tr>
 		</thead>
 		<tbody>
+		<tr ng-repeat="userFolder in myScrapbooks.userFolders.all" dragdrop="dropTo(userFolder, $originalEvent)">
+			<td class="icon"></td>
+			<td class="icon">
+				<div class="twelve cell">
+					<i class="folder"></i>
+				</div>
+			</td>
+			<td class="content" colspan="2"><a ng-click="openMyScrapbooks(userFolder)">[[userFolder.title]]</a></td>
+			<td class="date">[[$root.longDate(userFolder.modified.$date)]]</td>
+		</tr>
+
 		<tr ng-repeat="scrapbook in scrapbooks" ng-class="{ checked: scrapbook.selected }" dragstart="drag(scrapbook, $originalEvent)">
 			<td class="icon"><input type="checkbox" ng-model="scrapbook.selected" /></td>
 			<td class="icon">

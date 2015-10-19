@@ -19,8 +19,10 @@ public class Scrapbook extends BaseServer {
 		super.start();
 		addController(new ScrapbookController(SCRAPBOOK_COLLECTION));
 		addController(new FolderController(SCRAPBOOK_FOLDER_COLLECTION));
+
 		MongoDbConf.getInstance().setCollection(SCRAPBOOK_COLLECTION);
 		setDefaultResourceFilter(new ShareAndOwner());
+
 		setRepositoryEvents(new MongoDbRepositoryEvents(){
 			public void exportResources(String exportId, String userId,
 					JsonArray groups, String exportPath, String locale,

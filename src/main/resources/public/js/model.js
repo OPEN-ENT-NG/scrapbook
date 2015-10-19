@@ -222,6 +222,14 @@ UserFolder.prototype.toJSON = function(){
 	}
 };
 
+UserFolder.prototype.empty = function(){
+	model.myScrapbooks.scrapbooks.inUserFolder(this).forEach(function(scrapbook){
+		scrapbook.userFolderId = undefined;
+		scrapbook.save();
+		scrapbook.trash();
+	});
+};
+
 model.build = function(){
 	this.makeModels([Folder, Page, Scrapbook, Layer, UserFolder]);
 	model.me.workflow.load(['scrapbook']);
@@ -272,7 +280,13 @@ model.build = function(){
 	this.sharedScrapbooks.copyInMyScrapbooks = copyScrapbooks;
 	this.myScrapbooks.copyInMyScrapbooks = copyScrapbooks;
 	this.myScrapbooks.collection(UserFolder, {
-		sync: '/scrapbook/folder/list/all'
+		sync: '/scrapbook/folder/list/all',
+		removeSelection: function(){
+			this.selection().forEach(function(folder){
+				folder.empty();
+			});
+			Collection.prototype.removeSelection.call(this);
+		}
 	});
 	this.myScrapbooks.scrapbooks.inUserFolder = function(userFolder){
 		return this.filter(function(scrapbook){

@@ -78,7 +78,46 @@
 		</section>
 	</div>
 
-	<section class="toggle-buttons" ng-class="{ hide: currentFolder.scrapbooks.selection().length === 0 }" workflow="workspace.list">
+	<lightbox show="display.editFolder" on-close="display.editFolder = false;">
+		<h2><i18n>edit</i18n></h2>
+		<div class="row">
+			<label class="three cell"><i18n>title</i18n></label>
+			<input class="nine cell" type="text" ng-model="myScrapbooks.userFolders.selection()[0].title" />
+		</div>
+		<div class="row">
+			<button class="right-magnet" ng-click="myScrapbooks.userFolders.selection()[0].save(); display.editFolder = false;">
+				<i18n>edit</i18n>
+			</button>
+			<button class="cancel right-magnet" ng-click="display.editFolder = false">
+				<i18n>cancel</i18n>
+			</button>
+
+		</div>
+	</lightbox>
+	<lightbox show="display.removeFolder" on-close="display.removeFolder = false;">
+		<h2><i18n>remove</i18n></h2>
+		<p><i18n>folder.remove.confirm</i18n></p>
+		<div class="row">
+			<button class="right-magnet" ng-click="myScrapbooks.userFolders.removeSelection(); display.removeFolder = false;"><i18n>remove</i18n></button>
+			<button class="cancel right-magnet" ng-click="display.removeFolder = false;"><i18n>cancel</i18n></button>
+
+		</div>
+	</lightbox>
+
+	<section class="toggle-buttons" ng-class="{ hide: myScrapbooks.userFolders.selection().length === 0 || currentFolder.scrapbooks.selection().length !== 0 }">
+		<div class="toggle block-container">
+			<div class="row">
+				<behaviour name="manager" resource="myScrapbooks.userFolders.selection()">
+					<button class="cell" ng-click="display.editFolder = true" ng-if="myScrapbooks.userFolders.selection().length === 1"><i18n>edit</i18n></button>
+				</behaviour>
+				<behaviour name="manager" resource="myScrapbooks.userFolders.selection()">
+					<button class="cell" ng-click="display.removeFolder = true"><i18n>remove</i18n></button>
+				</behaviour>
+			</div>
+		</div>
+	</section>
+
+	<section class="toggle-buttons" ng-class="{ hide: currentFolder.scrapbooks.selection().length === 0 || myScrapbooks.userFolders.selection().length !== 0 }">
 		<div class="toggle block-container">
 			<div class="row">
 				<behaviour name="manager" resource="currentFolder.scrapbooks.selection()">

@@ -6,6 +6,7 @@ import fr.wseduc.rs.*;
 import fr.wseduc.security.ActionType;
 import fr.wseduc.security.SecuredAction;
 import org.entcore.common.http.filter.ResourceFilter;
+import fr.wseduc.scrapbook.filters.FolderOwner;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
@@ -50,7 +51,8 @@ public class FolderController extends MongoDbControllerHelper {
 	@Override
 	@Put("folder/:id")
 	@ApiDoc("Update folder by id.")
-	@SecuredAction(value = "", type = ActionType.RESOURCE)
+	@ResourceFilter(FolderOwner.class)
+	@SecuredAction(value = "scrapbook.manager", type = ActionType.RESOURCE)
 	public void update(HttpServerRequest request) {
 		super.update(request);
 	}
@@ -58,7 +60,8 @@ public class FolderController extends MongoDbControllerHelper {
 	@Override
 	@Delete("folder/:id")
 	@ApiDoc("Delete folder by id.")
-	@SecuredAction(value = "", type = ActionType.RESOURCE)
+	@ResourceFilter(FolderOwner.class)
+	@SecuredAction(value = "scrapbook.manager", type = ActionType.RESOURCE)
 	public void delete(HttpServerRequest request) {
 		super.delete(request);
 	}

@@ -17,12 +17,12 @@ function MainController($scope, $rootScope, model, date, route){
 	route({
 		viewScrapbook: function(params){
 			model.sharedScrapbooks.sync();
-			model.sharedScrapbooks.on('change', function(){
+			model.sharedScrapbooks.on('scrapbooks.sync', function(){
 				var scrapbook = model.sharedScrapbooks.scrapbooks.findWhere({ _id: params.scrapbookId });
 				if(!scrapbook){
 					model.myScrapbooks.sync();
 					$rootScope.currentFolder = model.myScrapbooks;
-					model.myScrapbooks.one('change', function(){
+					model.myScrapbooks.one('scrapbooks.sync', function(){
 						scrapbook = model.myScrapbooks.scrapbooks.findWhere({ _id: params.scrapbookId });
 						if(!scrapbook){
 							$scope.openView('notfound', 'main');

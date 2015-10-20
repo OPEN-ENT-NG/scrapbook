@@ -21,6 +21,8 @@
 	<ul sortable-list ng-if="display.orderPages">
 		<li ng-repeat="page in scrapbook.pages.rest(1) | orderBy:'index'" sortable-element ng-model="page.index" ng-change="goToIndex(scrapbook.pageIndex)">
 			<section class="scrapbook">
+
+				<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
 				<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl(page) }" ng-class="getBackgroundColor(page)">
 					<div ng-repeat="layer in page.layers.all">
 						<placed-block class="clip adaptable" ng-if="layer.media.type === 'text'"
@@ -80,6 +82,7 @@
 	<a class="right-magnet cell horizontal-spacing-twice" ng-click="newPage()"><i18n>scrapbook.pages.add</i18n></a>
 </nav>
 <section class="scrapbook" ng-class="{ cover: scrapbook.pageIndex === 0 }">
+	<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
 	<div class="flip-left" ng-click="previousPage()">
 		<div class="left-arrow" ng-class="{ disabled: scrapbook.pageIndex < 1 }"></div>
 	</div>

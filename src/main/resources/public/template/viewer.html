@@ -7,6 +7,9 @@
 </div>
 
 <section class="scrapbook" ng-class="{ cover: scrapbook.pageIndex === 0 }">
+
+	<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
+
 	<div class="flip-left" ng-click="previousPage()">
 		<div class="left-arrow" ng-class="{ disabled: scrapbook.pageIndex < 1 }"></div>
 	</div>

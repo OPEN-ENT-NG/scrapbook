@@ -87,6 +87,7 @@ function Scrapbook(data){
 					if(!page.index){
 						page.index = index;
 					}
+					return page;
 				});
 				if(content.pages){
 					this.pages.load(content.pages);

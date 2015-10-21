@@ -117,12 +117,8 @@
 	<section class="toggle-buttons" ng-class="{ hide: myScrapbooks.userFolders.selection().length === 0 || currentFolder.scrapbooks.selection().length !== 0 }">
 		<div class="toggle block-container">
 			<div class="row">
-				<behaviour name="manager" resource="myScrapbooks.userFolders.selection()">
-					<button class="cell" ng-click="display.editFolder = true" ng-if="myScrapbooks.userFolders.selection().length === 1"><i18n>edit</i18n></button>
-				</behaviour>
-				<behaviour name="manager" resource="myScrapbooks.userFolders.selection()">
-					<button class="cell" ng-click="display.removeFolder = true"><i18n>remove</i18n></button>
-				</behaviour>
+				<button class="cell" ng-click="display.editFolder = true" ng-if="myScrapbooks.userFolders.selection().length === 1"><i18n>edit</i18n></button>
+				<button class="cell" ng-click="display.removeFolder = true"><i18n>remove</i18n></button>
 			</div>
 		</div>
 	</section>

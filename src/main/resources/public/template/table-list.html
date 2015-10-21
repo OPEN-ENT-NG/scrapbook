@@ -13,7 +13,9 @@
 		</thead>
 		<tbody>
 		<tr ng-repeat="userFolder in myScrapbooks.userFolders.all" dragdrop="dropTo(userFolder, $originalEvent)">
-			<td class="icon"></td>
+			<td class="icon">
+				<input type="checkbox" ng-model="userFolder.selected" />
+			</td>
 			<td class="icon">
 				<div class="twelve cell">
 					<i class="folder"></i>

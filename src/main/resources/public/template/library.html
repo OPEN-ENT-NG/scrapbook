@@ -104,6 +104,16 @@
 		</div>
 	</lightbox>
 
+	<lightbox show="display.removeScrapbooks" on-close="display.removeScrapbooks = false;">
+		<h2><i18n>remove</i18n></h2>
+		<p><i18n>scrapbook.remove.confirm</i18n></p>
+		<div class="row">
+			<button class="right-magnet" ng-click="removeSelection(); display.removeScrapbooks = false;"><i18n>remove</i18n></button>
+			<button class="cancel right-magnet" ng-click="display.removeScrapbooks = false;"><i18n>cancel</i18n></button>
+
+		</div>
+	</lightbox>
+
 	<section class="toggle-buttons" ng-class="{ hide: myScrapbooks.userFolders.selection().length === 0 || currentFolder.scrapbooks.selection().length !== 0 }">
 		<div class="toggle block-container">
 			<div class="row">
@@ -139,7 +149,7 @@
 					<button class="cell" ng-click="copyInMyScrapbooks()" workflow="scrapbook.create" ng-if="currentFolder.name === 'myScrapbooks'"><i18n>scrapbook.duplicate</i18n></button>
 				</behaviour>
 				<behaviour name="manager" resource="currentFolder.scrapbooks.selection()">
-					<button class="cell" ng-click="removeSelection()"><i18n>remove</i18n></button>
+					<button class="cell" ng-click="display.removeScrapbooks = true;"><i18n>remove</i18n></button>
 				</behaviour>
 			</div>
 		</div>

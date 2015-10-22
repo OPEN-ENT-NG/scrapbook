@@ -160,7 +160,9 @@ function FolderController($scope, $rootScope, model, notify){
 			$scope.scrapbook.save();
 		}
 		else{
-			$scope.scrapbook.create();
+			$scope.scrapbook.create(function(){
+				$scope.scrapbooks = model.myScrapbooks.scrapbooks.inUserFolder($scope.currentUserFolder);
+			});
 		}
 		notify.info('scrapbook.saved');
 		$scope.$parent.openView('icons-list', 'list');

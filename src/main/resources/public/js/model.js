@@ -172,7 +172,7 @@ Scrapbook.prototype.trash = function(){
 	});
 };
 
-Scrapbook.prototype.create = function(){
+Scrapbook.prototype.create = function(cb){
 	var content = {
 		title: this.title,
 		subTitle: this.subTitle,
@@ -181,6 +181,11 @@ Scrapbook.prototype.create = function(){
 
 	http().postJson('/scrapbook', content).done(function(){
 		model.myScrapbooks.sync();
+		model.myScrapbooks.one('scrapbooks.sync', function(){
+			if(typeof cb === 'function'){
+				cb();
+			}
+		});
 	}.bind(this));
 };
 

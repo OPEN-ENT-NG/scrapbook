@@ -1,7 +1,8 @@
 <article class="icons-view">
 	<header>&nbsp;</header>
 	<div class="icons-view">
-		<div ng-repeat="userFolder in myScrapbooks.userFolders.all" ng-show="!currentUserFolder._id" class="element" dragdrop="dropTo(userFolder, $originalEvent)">
+		<div ng-repeat="userFolder in myScrapbooks.userFolders.all" ng-show="!currentUserFolder._id && currentFolder.name === 'myScrapbooks'"
+			 class="element" dragdrop="dropTo(userFolder, $originalEvent)">
 			<div class="img container" ng-click="openMyScrapbooks(userFolder)">
 				<div>
 					<i class="folder-large"></i>

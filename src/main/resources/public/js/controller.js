@@ -17,7 +17,7 @@ function MainController($scope, $rootScope, model, date, route){
 	route({
 		viewScrapbook: function(params){
 			model.sharedScrapbooks.sync();
-			model.sharedScrapbooks.on('scrapbooks.sync', function(){
+			model.sharedScrapbooks.one('scrapbooks.sync', function(){
 				var scrapbook = model.sharedScrapbooks.scrapbooks.findWhere({ _id: params.scrapbookId });
 				if(!scrapbook){
 					model.myScrapbooks.sync();
@@ -90,7 +90,7 @@ function FolderController($scope, $rootScope, model, notify){
 		if(!model.myScrapbooks.scrapbooks.length()){
 			model.myScrapbooks.sync();
 			model.myScrapbooks.userFolders.sync();
-			model.myScrapbooks.scrapbooks.on('sync', function(){
+			model.myScrapbooks.scrapbooks.one('sync', function(){
 				$scope.scrapbooks = model.myScrapbooks.scrapbooks.inUserFolder($scope.currentUserFolder);
 			});
 		}
@@ -229,6 +229,9 @@ function FolderController($scope, $rootScope, model, notify){
 		scrapbook.userFolderId = folder._id;
 		scrapbook.save(function(){
 			model.myScrapbooks.scrapbooks.sync();
+			model.myScrapbooks.one('scrapbooks.sync', function(){
+				$scope.scrapbooks = model.myScrapbooks.scrapbooks.inUserFolder($scope.currentUserFolder);
+			});
 		});
 	};
 
@@ -249,6 +252,7 @@ function FolderController($scope, $rootScope, model, notify){
 
 	$scope.restore = function(){
 		model.trash.restore();
+		$scope.scrapbooks = $rootScope.currentFolder.scrapbooks.all;
 	};
 }
 

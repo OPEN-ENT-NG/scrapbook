@@ -250,11 +250,12 @@ model.build = function(){
 
 	this.trash.restore = function(){
 		this.scrapbooks.selection().forEach(function(scrapbook){
-			http().put('/scrapbook/' + scrapbook._id + '/recover');
+			http().put('/scrapbook/' + scrapbook._id + '/recover').done(function(){
+				model.myScrapbooks.scrapbooks.sync();
+				model.sharedScrapbooks.scrapbooks.sync();
+			});
 		});
 		this.scrapbooks.removeSelection();
-		model.myScrapbooks.sync();
-		model.sharedScrapbooks.sync();
 	};
 
 	var copyScrapbooks = function(){

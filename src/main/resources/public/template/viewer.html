@@ -25,8 +25,8 @@
 		<div ng-repeat="layer in layers.all">
 			<placed-block ng-if="layer.media.type !== 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-				<div class="image-container">
-					<img ng-if="layer.media.type === 'image'" ng-src="[[layer.media.src]]" />
+				<div class="image-container" ng-if="layer.media.type === 'image'">
+					<img ng-src="[[layer.media.src]]" />
 				</div>
 
 				<div ng-if="layer.media.type === 'text' || layer.media.type === 'video'" bind-html="layer.media.src"></div>

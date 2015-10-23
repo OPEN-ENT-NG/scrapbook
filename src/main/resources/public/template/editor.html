@@ -64,16 +64,17 @@
 		<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 	</div>
 
-	<plus>
-		<button ng-click="display.orderPages = true"><i18n>scrapbook.pages.organize</i18n></button>
-		<button ng-click="duplicatePage()"><i18n>scrapbook.pages.duplicate</i18n></button>
-		<button ng-click="display.copyPage = true" ng-if="scrapbook.pageIndex > 0"><i18n>copy.page</i18n></button>
-		<button ng-click="removePage()"><i18n>scrapbook.pages.remove</i18n></button>
+	<div class="scrapbook-addpage">
+		<a ng-click="newPage()"><i18n>scrapbook.pages.add</i18n></a>
+		<plus>
+			<button ng-click="display.orderPages = true"><i18n>scrapbook.pages.organize</i18n></button>
+			<button ng-click="duplicatePage()"><i18n>scrapbook.pages.duplicate</i18n></button>
+			<button ng-click="display.copyPage = true" ng-if="scrapbook.pageIndex > 0"><i18n>copy.page</i18n></button>
+			<button ng-click="removePage()"><i18n>scrapbook.pages.remove</i18n></button>
+		</plus>
+	</div>
 
 
-
-	</plus>
-	<a ng-click="newPage()" class="right-magnet"><i18n>scrapbook.pages.add</i18n></a>
 </nav>
 <nav class="scrapbook-buttons row" ng-if="scrapbook.pageIndex === 0">
 	<div class="scrapbook-pagination right-magnet cell">

@@ -48,12 +48,12 @@
 			<nav class="vertical">
 				<ul>
 					<li workflow="scrapbook.create">
-						<a ng-class="{ selected: currentFolder.name === 'myScrapbooks' && !currentUserFolder._id }" dragdrop="dropTo({ _id: '' }, $originalEvent)"
+						<a ng-class="{ selected: currentFolder.name === 'myScrapbooks' && !display.currentUserFolder }" dragdrop="dropTo({ _id: '' }, $originalEvent)"
 						   ng-click="openMyScrapbooks()"><i18n>scrapbook.myScrapbooks</i18n>
 						</a>
 						<ul ng-show="currentFolder.name === 'myScrapbooks'">
 							<li ng-repeat="userFolder in myScrapbooks.userFolders.all" dragdrop="dropTo(userFolder, $originalEvent)">
-								<a ng-class="{ selected: currentUserFolder === userFolder }" ng-click="openMyScrapbooks(userFolder)">[[userFolder.title]]</a>
+								<a ng-class="{ selected: display.currentUserFolder && display.currentUserFolder.id === userFolder.id }" ng-click="openMyScrapbooks(userFolder)">[[userFolder.title]]</a>
 							</li>
 						</ul>
 					</li>

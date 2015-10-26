@@ -179,6 +179,8 @@ Scrapbook.prototype.create = function(cb){
 		icon: this.icon
 	};
 
+	this.pages.push(new Page());
+
 	http().postJson('/scrapbook', content).done(function(){
 		model.myScrapbooks.sync();
 		model.myScrapbooks.one('scrapbooks.sync', function(){

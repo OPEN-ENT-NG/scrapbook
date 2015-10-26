@@ -358,6 +358,15 @@ function ScrapbookController($scope, $rootScope, route, model){
 		}
 	};
 
+	$scope.updatePagePosition = function(page){
+		if($scope.scrapbook.pages.where({ index: 0 }).length > 1){
+			$scope.scrapbook.pages.rest(1).forEach(function(page){
+				page.index ++;
+			})
+		}
+		$scope.goToIndex($scope.scrapbook.pageIndex);
+	};
+
 	$scope.goToIndex = function(index){
 		if(index !== undefined){
 			$scope.scrapbook.pageIndex = index;

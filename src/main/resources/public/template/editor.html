@@ -19,7 +19,7 @@
 <lightbox show="display.orderPages" on-close="display.orderPages = false" class="scrapbook-thumbnails">
 	<h2><i18n>scrapbook.pages.organize</i18n></h2>
 	<ul sortable-list ng-if="display.orderPages">
-		<li ng-repeat="page in scrapbook.pages.rest(1) | orderBy:'index'" sortable-element ng-model="page.index" ng-change="goToIndex(scrapbook.pageIndex)">
+		<li ng-repeat="page in scrapbook.pages.rest(1) | orderBy:'index'" sortable-element ng-model="page.index" ng-change="updatePagePosition(page)">
 			<section class="scrapbook">
 
 				<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>

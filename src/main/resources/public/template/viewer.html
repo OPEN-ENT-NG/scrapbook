@@ -21,7 +21,7 @@
 		<h2>[[scrapbook.subTitle]]</h2>
 		<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
 	</div>
-	<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()">
+	<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()" ng-if="scrapbook.pageIndex !== 0">
 		<div ng-repeat="layer in layers.all">
 			<placed-block ng-if="layer.media.type !== 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
@@ -37,7 +37,7 @@
 			</placed-block>
 		</div>
 		<div class="scrapbook-pagination">
-			<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length()]]
+			<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 		</div>
 	</div>
 </section>

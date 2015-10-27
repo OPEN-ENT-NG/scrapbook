@@ -143,7 +143,14 @@ Scrapbook.prototype.duplicatePage = function(index){
 };
 
 Scrapbook.prototype.removePage = function(pageIndex){
-	this.pages.removeAt(pageIndex);
+	this.pages.all = this.pages.reject(function(page){
+		return page.index === pageIndex;
+	});
+	this.pages.forEach(function(page){
+		if(page.index > pageIndex){
+			page.index --;
+		}
+	})
 };
 
 Scrapbook.prototype.save = function(cb, sendNotification){

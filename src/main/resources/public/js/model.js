@@ -155,6 +155,7 @@ Scrapbook.prototype.save = function(cb, sendNotification){
 	var content = {
 		title: this.title,
 		subTitle: this.subTitle,
+		coverColor: this.coverColor,
 		icon: this.icon,
 		pages: this.pages.all,
 		userFolderId: this.userFolderId
@@ -182,7 +183,8 @@ Scrapbook.prototype.create = function(cb){
 		title: this.title,
 		subTitle: this.subTitle,
 		icon: this.icon,
-		userFolderId: this.userFolderId
+		userFolderId: this.userFolderId,
+		coverColor: this.coverColor
 	};
 
 	http().postJson('/scrapbook', content).done(function(){

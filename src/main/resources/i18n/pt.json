@@ -33,6 +33,8 @@
     "scrapbook.addVideo": "Adicionar uma vídeo",
     "scrapbook.contrib": "Contribuir",
     "scrapbook.copy": "Fazer uma còpia nos meus notebooks",
+    "scrapbook.edit.chooseColor": "Seleccionar un color",
+    "scrapbook.edit.coverColor": "Modificar el color del notebook",
     "scrapbook.edit.properties": "Modificar as propriedades",
     "scrapbook.infos": "Notebook de <a ng-href=\"/directory/annuaire#/user-view/[[scrapbook.owner]]\">[[scrapbook.owner.displayName]]</a>. Publicado o [[$root.longDate(scrapbook.modified.$date)]].",
     "scrapbook.manager": "Gerência",

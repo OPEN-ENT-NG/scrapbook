@@ -33,6 +33,8 @@
     "scrapbook.addVideo": "Add a video",
     "scrapbook.contrib": "Contribute",
     "scrapbook.copy": "Copy in my scrapbooks",
+    "scrapbook.edit.chooseColor": "Pick a color",
+    "scrapbook.edit.coverColor": "Choose cover color",
     "scrapbook.edit.properties": "Edit properties",
     "scrapbook.infos": "<a ng-href=\"/directory/annuaire#/user-view/[[scrapbook.owner]]\">[[scrapbook.owner.displayName]]</a>'s scrapbook. Published on [[$root.longDate(scrapbook.modified.$date)]].",
     "scrapbook.manager": "Manage",

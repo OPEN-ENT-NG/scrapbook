@@ -34,6 +34,8 @@
     "scrapbook.contrib": "Contribuer",
     "scrapbook.copy": "Copier dans mes cahiers",
     "scrapbook.duplicate": "Dupliquer",
+    "scrapbook.edit.chooseColor": "choisissez une couleur",
+    "scrapbook.edit.coverColor": "Choisir la couleur de la couverture",
     "scrapbook.edit.properties": "Modifier les propriétés",
     "scrapbook.infos": "Cahier de <a ng-href=\"/directory/annuaire#/user-view/[[scrapbook.owner]]\">[[scrapbook.owner.displayName]]</a>. Publié le [[$root.longDate(scrapbook.modified.$date)]].",
     "scrapbook.manager": "Gérer",

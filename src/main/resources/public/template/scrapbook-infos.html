@@ -1,25 +1,39 @@
-<form ng-submit="saveInfos()" class="twelve cell">
-	<div class="row">
-		<div class="three cell height-three">
-			<div class="absolute clip">
+<div class="row preview">
+
+	<div class="scrapbook-infos centered">
+
+		<input type="text" class="twelve cell" required translate attr="placeholder"
+		placeholder="scrapbook.placeholder.title"
+		ng-model="scrapbook.title" />
+		<input type="text" class="twelve cell" translate attr="placeholder"
+		placeholder="scrapbook.placeholder.subtitle"
+		ng-model="scrapbook.subTitle" />
+
+		<h3><i18n>scrapbook.edit.coverColor</i18n></h3>
+		<color-select ng-model="scrapbook.coverColor" tooltip="scrapbook.chooseColor"></color-select>
+	</div>
+
+
+	<div class="scrapbook cover">
+
+		<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
+
+		<div class="tools-layer">
+			<div class="centered">
 				<image-select ng-model="scrapbook.icon" default="/img/illustrations/scrapbook.png"></image-select>
+				<div>
+					<media-select ng-model="scrapbook.icon" label="setImage" class="small button cell" file-format="'img'"></media-select>
+					<input type="button" class="small button" translate attr="value" value="unsetImage" ng-click="removeIcon()"></button>
+				</div>
 			</div>
 		</div>
-		<div class="eight cell horizontal-spacing-twice">
-			<input type="text" class="twelve cell" required translate attr="placeholder"
-				   placeholder="scrapbook.placeholder.title"
-				   ng-model="scrapbook.title" />
-			<input type="text" class="twelve cell" translate attr="placeholder"
-				   placeholder="scrapbook.placeholder.subtitle"
-				   ng-model="scrapbook.subTitle" />
-			<media-select ng-model="scrapbook.icon" label="setImage" class="small button cell" file-format="'img'"></media-select>
-			<input type="button" class="small button" translate attr="value" value="unsetImage" ng-click="removeIcon()"></button>
 
-		</div>
+
 	</div>
 
 	<div class="cell bottom-locked twelve reduce-block-six">
-		<input type="submit" value="save" class="right-magnet" translate attr="value" />
+		<input type="submit" ng-click="saveInfos()" value="save" class="right-magnet" translate attr="value" />
 		<input type="button" class="cancel right-magnet" ng-click="closeInfos()" value="cancel" translate attr="value" />
 	</div>
-</form>
+
+</div>

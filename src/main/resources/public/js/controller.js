@@ -271,6 +271,10 @@ function FolderController($scope, $rootScope, model, notify){
 		model.trash.restore();
 		$scope.scrapbooks = $rootScope.currentFolder.scrapbooks.all;
 	};
+
+	$scope.getCoverColor = function(){
+		return $scope.scrapbook.coverColor ? $scope.scrapbook.coverColor : "";
+	};
 }
 
 function ScrapbookController($scope, $rootScope, route, model){
@@ -447,6 +451,10 @@ function ScrapbookController($scope, $rootScope, route, model){
 		if(typeof page_nb === 'undefined')
 			page = $scope.scrapbook.pageIndex;
 		return $scope.scrapbook.getPage(page).backgroundColor ? $scope.scrapbook.getPage(page).backgroundColor.toString() : "";
+	}
+
+	$scope.getCoverColor = function(){
+		return $scope.scrapbook.coverColor ? $scope.scrapbook.coverColor : "";
 	}
 
 	$scope.openVideoDialog = function(){

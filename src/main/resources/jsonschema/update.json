@@ -6,6 +6,7 @@
 		"title"		: 	{ "type": "string" },
 		"subTitle"	: 	{ "type": "string" },
 		"icon"		: 	{ "type": "string" },
+		"coverColor": 	{ "type": "string" },
 		"userFolderId": { "type": "string" },
 		"pages": {
 			"type" : "array",

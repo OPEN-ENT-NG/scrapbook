@@ -94,10 +94,8 @@ function Scrapbook(data){
 				}
 			}.bind(this))
 		}
-		else{
-			if(data.pages){
-				this.pages.load(data.pages);
-			}
+		if(data.pages){
+			this.pages.load(data.pages);
 		}
 	}
 }

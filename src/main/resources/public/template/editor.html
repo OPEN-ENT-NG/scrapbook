@@ -18,34 +18,37 @@
 
 <lightbox show="display.orderPages" on-close="applyOrder()" class="scrapbook-thumbnails">
 	<h2><i18n>scrapbook.pages.organize</i18n></h2>
-	<ul sortable-list ng-if="display.orderPages">
-		<li ng-repeat="page in scrapbook.pages.rest(1) | orderBy:'index'" sortable-element ng-model="page.index" ng-change="updatePagePosition(page)">
-			<section class="scrapbook">
+	<div class="row drawing-zone" style="height: auto">
+		<ul sortable-list ng-if="display.orderPages" style="margin-bottom: 120px;">
+			<li ng-repeat="page in scrapbook.pages.rest(1) | orderBy:'index'" sortable-element ng-model="page.index" ng-change="updatePagePosition(page)">
+				<section class="scrapbook">
 
-				<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
-				<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl(page) }" ng-class="getBackgroundColor(page)">
-					<div ng-repeat="layer in page.layers.all">
-						<placed-block class="clip adaptable" ng-if="layer.media.type === 'text'"
-									  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-							<div bind-html="layer.media.src"></div>
-						</placed-block>
-						<placed-block class="clip adaptable" ng-if="layer.media.type === 'video'"
-									  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-							<img skin-src="/img/icons/video-large.png" />
-						</placed-block>
-						<placed-block ng-if="layer.media.type === 'image'"
-									  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-							<img class="cell" ng-src="[[layer.media.src]]?thumbnail=50x50" ng-if="layer.media.src" />
-						</placed-block>
-						<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
-									  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-							<img skin-src="/img/icons/audio-large.png" />
-						</placed-block>
+					<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
+					<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl(page) }" ng-class="getBackgroundColor(page)">
+						<div ng-repeat="layer in page.layers.all">
+							<placed-block class="clip adaptable" ng-if="layer.media.type === 'text'"
+										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+								<div bind-html="layer.media.src"></div>
+							</placed-block>
+							<placed-block class="clip adaptable" ng-if="layer.media.type === 'video'"
+										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+								<img skin-src="/img/icons/video-large.png" />
+							</placed-block>
+							<placed-block ng-if="layer.media.type === 'image'"
+										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+								<img class="cell" ng-src="[[layer.media.src]]?thumbnail=50x50" ng-if="layer.media.src" />
+							</placed-block>
+							<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
+										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+								<img skin-src="/img/icons/audio-large.png" />
+							</placed-block>
+						</div>
 					</div>
-				</div>
-			</section>
-		</li>
-	</ul>
+				</section>
+			</li>
+		</ul>
+	</div>
+
 </lightbox>
 
 <nav class="scrapbook-buttons row" ng-if="scrapbook.pageIndex > 0">

@@ -15,9 +15,17 @@
 		<div class="row">
 			<nav class="vertical">
 				<ul>
-					<li ng-repeat="userFolder in myScrapbooks.userFolders.all">
-						<a ng-click="moveScrapbooks(userFolder)">[[userFolder.title]]</a></li>
+					<li>
+						<a ng-click="moveScrapbooks({ _id: '' })">
+							<i18n>scrapbook.myScrapbooks</i18n>
+						</a>
+						<ul>
+							<li ng-repeat="userFolder in myScrapbooks.userFolders.all">
+								<a ng-click="moveScrapbooks(userFolder)">[[userFolder.title]]</a></li>
+						</ul>
+					</li>
 				</ul>
+
 			</nav>
 		</div>
 		<div class="row">

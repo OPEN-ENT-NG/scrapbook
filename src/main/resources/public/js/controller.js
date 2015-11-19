@@ -121,8 +121,10 @@ function FolderController($scope, $rootScope, model, notify){
 		$scope.display.createFolder = false;
 		$scope.create.userFolder.save();
 		model.myScrapbooks.userFolders.push($scope.create.userFolder);
-		$scope.display.currentUserFolder = $scope.create.userFolder;
-		$scope.create.userFolder = new UserFolder();
+		model.myScrapbooks.userFolders.last().one('change', function(){
+			$scope.openMyScrapbooks(model.myScrapbooks.userFolders.last());
+			$scope.create.userFolder = new UserFolder();
+		});
 	};
 
 	$scope.switchAll = function(){
@@ -213,8 +215,9 @@ function FolderController($scope, $rootScope, model, notify){
 
 	$scope.copyInMyScrapbooks = function(){
 		notify.info('copy.done');
-		$rootScope.currentFolder.copyInMyScrapbooks();
-		$scope.scrapbooks = $rootScope.currentFolder.scrapbooks.all;
+		$rootScope.currentFolder.copyInMyScrapbooks(function(){
+			$scope.openMyScrapbooks($scope.display.currentUserFolder);
+		});
 	};
 
 	$scope.moveScrapbooks = function(destination){

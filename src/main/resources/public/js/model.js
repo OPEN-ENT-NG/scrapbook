@@ -268,7 +268,7 @@ model.build = function(){
 		this.scrapbooks.removeSelection();
 	};
 
-	var copyScrapbooks = function(){
+	var copyScrapbooks = function(callback){
 		this.scrapbooks.selection().forEach(function(item){
 			http().get('/scrapbook/get/' + item._id).done(function(content){
 				content._id = undefined;
@@ -284,6 +284,11 @@ model.build = function(){
 					scrapbookCopy._id = reply._id;
 					scrapbookCopy.save();
 					model.myScrapbooks.sync();
+					model.myScrapbooks.scrapbooks.one('change', function(){
+						if(typeof callback === 'function'){
+							callback();
+						}
+					});
 				}.bind(this));
 			});
 		});

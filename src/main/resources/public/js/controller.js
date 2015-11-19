@@ -214,6 +214,7 @@ function FolderController($scope, $rootScope, model, notify){
 	$scope.copyInMyScrapbooks = function(){
 		notify.info('copy.done');
 		$rootScope.currentFolder.copyInMyScrapbooks();
+		$scope.scrapbooks = $rootScope.currentFolder.scrapbooks.all;
 	};
 
 	$scope.moveScrapbooks = function(destination){

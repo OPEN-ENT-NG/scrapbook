@@ -181,7 +181,8 @@ Scrapbook.prototype.create = function(cb){
 	var content = {
 		title: this.title,
 		subTitle: this.subTitle,
-		icon: this.icon
+		icon: this.icon,
+		userFolderId: this.userFolderId
 	};
 
 	http().postJson('/scrapbook', content).done(function(){

@@ -11,6 +11,9 @@
 		},
 		"icon": {
 			"type": "string"
+		},
+		"userFolderId": {
+			"type": "string"
 		}
  	},
 	"required": [ "title" ]

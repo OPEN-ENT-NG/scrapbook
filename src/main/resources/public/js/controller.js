@@ -143,6 +143,9 @@ function FolderController($scope, $rootScope, model, notify){
 	$scope.newScrapbook = function(){
 		$scope.$parent.openView('scrapbook-infos', 'list');
 		$scope.scrapbook = new Scrapbook();
+		if($scope.display.currentUserFolder){
+			$scope.scrapbook.userFolderId = $scope.display.currentUserFolder._id;
+		}
 		$scope.scrapbook.on('change', function(){
 			$scope.$apply('scrapbook');
 		})
@@ -210,7 +213,12 @@ function FolderController($scope, $rootScope, model, notify){
 
 	$scope.removeSelection = function(){
 		$rootScope.currentFolder.scrapbooks.remove();
-		$scope.scrapbooks = $rootScope.currentFolder.scrapbooks.all;
+		if($rootScope.currentFolder.name === 'myScrapbooks'){
+			$scope.openMyScrapbooks($scope.display.currentUserFolder);
+		}
+		else{
+			$scope.scrapbooks = $rootScope.currentFolder.scrapbooks.all;
+		}
 	};
 
 	$scope.copyInMyScrapbooks = function(){
@@ -487,6 +495,9 @@ function ScrapbookController($scope, $rootScope, route, model){
 			return;
 		}
 		$scope.saveScrapbook();
+		$scope.scrapbook.one('change', function(){
+			$scope.openMyScrapbooks($scope.display.currentUserFolder);
+		});
 		$scope.openView('viewer', 'scrapbook');
 	};
 

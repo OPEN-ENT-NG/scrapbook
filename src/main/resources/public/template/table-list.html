@@ -21,7 +21,7 @@
 					<i class="folder"></i>
 				</div>
 			</td>
-			<td class="content" colspan="2"><a ng-click="openMyScrapbooks(userFolder)" ng-if="!display.currentUserFolder._id">[[userFolder.title]]</a></td>
+			<td class="content" ng-if="!display.currentUserFolder._id" colspan="2"><a ng-click="openMyScrapbooks(userFolder)" ng-if="!display.currentUserFolder._id">[[userFolder.title]]</a></td>
 			<td class="date" ng-if="!display.currentUserFolder._id">[[$root.longDate(userFolder.modified.$date)]]</td>
 		</tr>
 

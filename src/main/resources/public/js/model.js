@@ -277,7 +277,8 @@ model.build = function(){
 				var postObj = {
 					title: content.title,
 					subTitle: content.subTitle,
-					icon: content.icon
+					icon: content.icon,
+					userFolderId: content.userFolderId
 				};
 
 				http().postJson('/scrapbook', postObj).done(function(reply){

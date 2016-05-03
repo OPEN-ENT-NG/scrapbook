@@ -25,14 +25,14 @@ import org.vertx.java.core.json.JsonArray;
 import org.vertx.java.core.json.JsonObject;
 
 public class ScrapbookController extends MongoDbControllerHelper {
-	
+
 	//Computation service
 	private final ScrapbookService scrapbookService;
 	private EventStore eventStore;
 	private enum ScrapbookEvent { ACCESS }
-		
+
 	//Permissions
-	private static final String 
+	private static final String
 		read_only 			= "scrapbook.view",
 		modify 				= "scrapbook.create",
 		print				= "scrapbook.print",
@@ -59,11 +59,11 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	public void print(HttpServerRequest request) {
 		renderView(request);
 	}
-		
+
 	//////////////
 	//// CRUD ////
 	//////////////
-	
+
 	/**
 	 * Creates a new blank scrapbook, relying on the title, the subtitle and the icon.
 	 * @param request Incoming request
@@ -83,7 +83,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			}
 		});
 	}
-	
+
 	/**
 	 * Returns the data associated with a scrapbook.
 	 * @param request Incoming request containing the notebook id.
@@ -93,7 +93,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	public void getScrapbook(final HttpServerRequest request) {
 		scrapbookService.getScrapbook(request.params().get("id"), defaultResponseHandler(request));
 	}
-	
+
 	/**
 	 * Lists every scrapbook associated with the user.
 	 * @param request Incoming request
@@ -111,7 +111,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			}
 		});
 	}
-	
+
 	/**
 	 * Updates a single scrapbook given its id, and new values for the title / thumbnail.
 	 * @param request Incoming request
@@ -125,7 +125,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			}
 		});
 	}
-	
+
 	/**
 	 * Deletes a single scrapbook based on its id.
 	 * @param request Incoming request
@@ -135,11 +135,11 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	public void deleteScrapbook(final HttpServerRequest request) {
 		scrapbookService.deleteScrapbook(request.params().get("id"), defaultResponseHandler(request));
 	}
-	
+
 	///////////////////
 	//// TRASH BIN ////
 	///////////////////
-	
+
 	/**
 	 * Puts a scrapbook into the trash bin.
 	 * @param request Client request containing the id of the notebook.
@@ -150,7 +150,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		final String id = request.params().get("id");
 		scrapbookService.trashScrapbook(id, defaultResponseHandler(request));
 	}
-	
+
 	/**
 	 * Recovers a scrapbook from the trash bin.
 	 * @param request Client request containing the id of the notebook.
@@ -161,11 +161,11 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		final String id = request.params().get("id");
 		scrapbookService.recoverScrapbook(id, defaultResponseHandler(request));
 	}
-	
+
 	/////////////////
 	//// SHARING ////
 	/////////////////
-	
+
 	/**
 	 * Lists sharing rights.
 	 * @param request Client request containing the id of the notebook.
@@ -175,7 +175,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	public void listRights(final HttpServerRequest request) {
 		super.shareJson(request, false);
 	}
-	
+
 	/**
 	 * Adds sharing rights.
 	 * @param request Client request containing the id of the notebook.
@@ -183,9 +183,25 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@Put("/share/json/:id")
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void addRights(final HttpServerRequest request) {
-		super.shareJsonSubmit(request, "notify-share.html", false);
+		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
+			public void handle(UserInfos user) {
+				if(user == null){
+					badRequest(request);
+					return;
+				}
+
+				JsonObject params = new JsonObject()
+						.putString("uri", container.config().getString("host", "http://localhost:8090") +
+								"/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
+						.putString("username", user.getUsername())
+						.putString("resourceUri", container.config().getString("host", "http://localhost:8090") +
+								pathPrefix + "#/view-scrapbook/" + request.params().get("id"));
+
+				shareJsonSubmit(request, "scrapbook.share", false, params, null);
+			}
+		});
 	}
-	
+
 	/**
 	 * Drops sharing rights.
 	 * @param request Client request containing the id of the notebook.
@@ -195,6 +211,6 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	public void dropRights(final HttpServerRequest request) {
 		super.removeShare(request, false);
 	}
-	
-	
+
+
 }

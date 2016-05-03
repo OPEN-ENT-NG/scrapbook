@@ -18,7 +18,8 @@
  ~
  -->
 
-<span><a href="{{uri}}">{{username}}</a>
-	<br /><span translate key="timeline.scrapbook.shared"></span>
-	<a ng-href='/scrapbook#/view-scrapbook/[[("{{resourceUri}}".split("/document/")[1])]]'>{{resourceName}}</a>.
+<span>
+    <a href="{{uri}}">{{username}}</a><br />
+    <span>{{#i18n}}timeline.scrapbook.shared{{/i18n}}</span>
+	<a href="{{resourceUri}}">{{resourceName}}</a>.
 </span>

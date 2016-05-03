@@ -18,7 +18,7 @@
 		<div ng-repeat="scrapbook in scrapbooks" class="element" dragstart="drag(scrapbook, $originalEvent)">
 			<div class="img container" ng-click="openScrapbook(scrapbook)">
 				<div>
-					<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="(scrapbook.icon === undefined || scrapbook.icon.trim().length === 0) && scrapbook.loaded" />
+					<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined || scrapbook.icon.trim().length === 0" />
 					<img class="twelve" ng-src="[[scrapbook.icon]]?thumbnail=120x120" ng-if="scrapbook.icon !== undefined && scrapbook.icon.trim().length > 0" />
 				</div>
 

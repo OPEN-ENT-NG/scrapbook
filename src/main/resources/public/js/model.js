@@ -72,32 +72,44 @@ function Scrapbook(data){
 		}
 
 		if(data._id){
-			http().get('/scrapbook/get/' + data._id).done(function(content){
-				this.updateData({
-					icon: content.icon,
-					subTitle: content.subTitle,
-					title: content.title,
-					loaded: true,
-					modified: content.modified || this.modified,
-					owner: content.owner || this.owner,
-					_id: content._id || this._id
-				});
 
-				content.pages = _.map(content.pages, function(page, index){
-					if(!page.index){
-						page.index = index;
-					}
-					return page;
-				});
-				if(content.pages){
-					this.pages.load(content.pages);
-				}
-			}.bind(this))
 		}
 		if(data.pages){
 			this.pages.load(data.pages);
 		}
 	}
+}
+
+Scrapbook.prototype.get = function(cb){
+    http().get('/scrapbook/get/' + this._id).done(function(content){
+        if(!this.pageIndex){
+			this.pageIndex = 0;
+		}
+
+        this.updateData({
+            icon: content.icon,
+            subTitle: content.subTitle,
+            title: content.title,
+            modified: content.modified || this.modified,
+            owner: content.owner || this.owner,
+            _id: content._id || this._id
+        });
+
+        content.pages = _.map(content.pages, function(page, index){
+            if(!page.index){
+                page.index = index;
+            }
+            return page;
+        });
+
+        if(content.pages){
+            this.pages.load(content.pages);
+        }
+
+        if(typeof cb === 'function'){
+            cb()
+        }
+    }.bind(this))
 }
 
 Scrapbook.prototype.getPage = function(pageIndex){

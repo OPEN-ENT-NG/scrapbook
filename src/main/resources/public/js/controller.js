@@ -28,6 +28,7 @@ function MainController($scope, $rootScope, model, date, route){
 							$scope.openView('notfound', 'main');
 							return;
 						}
+                        scrapbook.get()
 						scrapbook.on('change', function(){
 							model.myScrapbooks.scrapbooks.current = scrapbook;
 							$scope.openView('scrapbook', 'main');
@@ -36,6 +37,7 @@ function MainController($scope, $rootScope, model, date, route){
 					});
 				}
 				else{
+                    scrapbook.get()
 					scrapbook.on('change', function(){
 						$rootScope.currentFolder = model.sharedScrapbooks;
 						model.sharedScrapbooks.scrapbooks.current = scrapbook;
@@ -264,7 +266,9 @@ function FolderController($scope, $rootScope, model, notify){
 
 	$scope.openScrapbook = function(scrapbook){
 		$rootScope.currentFolder.scrapbooks.current = scrapbook;
-		$scope.openView('scrapbook', 'main');
+        scrapbook.get(function(){
+            $scope.openView('scrapbook', 'main');
+        })
 	};
 
 	$scope.restore = function(){

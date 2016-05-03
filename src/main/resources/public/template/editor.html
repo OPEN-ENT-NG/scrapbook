@@ -4,7 +4,7 @@
 	<ul class="illustrated-list">
 		<li ng-repeat="scrapbook in writeableScrapbooks">
 			<input type="checkbox" ng-model="scrapbook.selected" />
-			<img skin-src="/img/illustrations/scrapbook-default.png" ng-if="(scrapbook.icon === undefined || scrapbook.icon.trim().length === 0) && scrapbook.loaded" />
+			<img skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined || scrapbook.icon.trim().length === 0" />
 			<img ng-src="[[scrapbook.icon]]?thumbnail=120x120" ng-if="scrapbook.icon !== undefined && scrapbook.icon.trim().length > 0" />
 			[[scrapbook.title]]
 		</li>

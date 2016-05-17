@@ -283,35 +283,44 @@ model.build = function(){
 		this.scrapbooks.removeSelection();
 	};
 
-	var copyScrapbooks = function(callback){
-		this.scrapbooks.selection().forEach(function(item){
-			http().get('/scrapbook/get/' + item._id).done(function(content){
-				content._id = undefined;
-				content.title = content.title + lang.translate('copy.title');
-				var postObj = {
-					title: content.title,
-					subTitle: content.subTitle,
-					icon: content.icon,
-					userFolderId: content.userFolderId
-				};
+	var copyScrapbooks = function(copyInRoot){
+	    return function (callback){
+	        this.scrapbooks.selection().forEach(function(item){
+	            http().get('/scrapbook/get/' + item._id).done(function(content){
+	                content._id = undefined;
+	                content.title = content.title + lang.translate('copy.title');
+	                var postObj = {
+	                    title: content.title,
+	                    subTitle: content.subTitle,
+	                    icon: content.icon,
+	                    userFolderId: content.userFolderId
+	                };
 
-				http().postJson('/scrapbook', postObj).done(function(reply){
-					var scrapbookCopy = new Scrapbook(content);
-					scrapbookCopy._id = reply._id;
-					scrapbookCopy.save();
-					model.myScrapbooks.sync();
-					model.myScrapbooks.scrapbooks.one('change', function(){
-						if(typeof callback === 'function'){
-							callback();
-						}
-					});
-				}.bind(this));
-			});
-		});
+	                if (copyInRoot) {
+	                    postObj.userFolderId = undefined;
+	                }
+
+	                http().postJson('/scrapbook', postObj).done(function(reply){
+	                    var scrapbookCopy = new Scrapbook(content);
+	                    if (copyInRoot) {
+	                        scrapbookCopy.userFolderId = undefined;
+	                    }
+	                    scrapbookCopy._id = reply._id;
+	                    scrapbookCopy.save();
+	                    model.myScrapbooks.sync();
+	                    model.myScrapbooks.scrapbooks.one('change', function(){
+	                        if(typeof callback === 'function'){
+	                            callback();
+	                        }
+	                    });
+	                }.bind(this));
+	            });
+	        });
+	    };
 	};
 
-	this.sharedScrapbooks.copyInMyScrapbooks = copyScrapbooks;
-	this.myScrapbooks.copyInMyScrapbooks = copyScrapbooks;
+	this.sharedScrapbooks.copyInMyScrapbooks = copyScrapbooks(true);
+	this.myScrapbooks.copyInMyScrapbooks = copyScrapbooks(false);
 	this.myScrapbooks.collection(UserFolder, {
 		sync: '/scrapbook/folder/list/all',
 		removeSelection: function(){

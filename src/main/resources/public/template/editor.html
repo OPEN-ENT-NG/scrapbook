@@ -55,10 +55,10 @@
 	<div class="toolbar">
 		<p class="cell"><i18n>scrapbook.addContent</i18n></p>
 		<input type="button" ng-click="addTextLayer()" class="text" tooltip="scrapbook.addText" />
-		<media-select ng-model="media.image" ng-change="addImageLayer()" class="image cell" tooltip="scrapbook.addImage" file-format="'img'"></media-select>
-		<media-select ng-model="media.music" ng-change="addAudioLayer()" class="sound cell" tooltip="scrapbook.addSound" file-format="'audio'"></media-select>
+		<media-select ng-model="media.image" ng-change="addImageLayer()" class="image cell" mytooltip="scrapbook.addImage" file-format="'img'"></media-select>
+		<media-select ng-model="media.music" ng-change="addAudioLayer()" class="sound cell" mytooltip="scrapbook.addSound" file-format="'audio'"></media-select>
 		<input type="button" ng-click="openVideoDialog()" class="video" tooltip="scrapbook.addVideo" />
-		<media-select ng-model="media.background" ng-change="addBackgroundImage()" class="image-background cell" tooltip="scrapbook.addBackgroundImage" file-format="'img'"></media-select>
+		<media-select ng-model="media.background" ng-change="addBackgroundImage()" class="image-background cell" mytooltip="scrapbook.addBackgroundImage" file-format="'img'"></media-select>
 		<input type="button" ng-click="deleteBackgroundImage()" class="image-background-delete" tooltip="scrapbook.removeBackgroundImage" />
 		<color-select ng-model="scrapbook.getPage(scrapbook.pageIndex).backgroundColor" tooltip="scrapbook.addBackgroundColor"></color-select>
 	</div>

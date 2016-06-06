@@ -100,10 +100,10 @@
 	</div>
 	<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()">
 		<div ng-repeat="layer in layers.all">
-			<placed-block draggable resizable class="clip media adaptable" ng-if="layer.media.type === 'text'"
+			<placed-block draggable resizable class="clip media adaptable editor-media" ng-if="layer.media.type === 'text'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i class="close" ng-click="removeLayer(layer)"></i>
-				<text-editor ng-model="layer.media.src"></text-editor>
+				<editor inline ng-model="layer.media.src"></editor>
 			</placed-block>
 			<placed-block draggable resizable class="clip media adaptable" ng-if="layer.media.type === 'video'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">

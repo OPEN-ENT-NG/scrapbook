@@ -7,6 +7,7 @@
         "app-address" : "/scrapbook",
         "app-icon" : "scrap-book-large",
         "app-displayName": "scrapbook",
+        "host": "${host}",
         "ssl" : $ssl,
         "integration-mode" : "HTTP",
         "app-registry.port" : 8012,

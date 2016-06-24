@@ -13,16 +13,18 @@
 		</thead>
 		<tbody>
 		<tr ng-repeat="userFolder in myScrapbooks.userFolders.all" dragdrop="dropTo(userFolder, $originalEvent)">
-			<td class="icon" ng-if="!display.currentUserFolder._id">
+			<td class="icon" ng-if="!display.currentUserFolder._id && currentFolder.name === 'myScrapbooks'">
 				<input type="checkbox" ng-model="userFolder.selected" />
 			</td>
-			<td class="icon" ng-if="!display.currentUserFolder._id">
+			<td class="icon" ng-if="!display.currentUserFolder._id && currentFolder.name === 'myScrapbooks'">
 				<div class="twelve cell">
 					<i class="folder"></i>
 				</div>
 			</td>
-			<td class="content" ng-if="!display.currentUserFolder._id" colspan="2"><a ng-click="openMyScrapbooks(userFolder)" ng-if="!display.currentUserFolder._id">[[userFolder.title]]</a></td>
-			<td class="date" ng-if="!display.currentUserFolder._id">[[$root.longDate(userFolder.modified.$date)]]</td>
+			<td class="content" ng-if="!display.currentUserFolder._id && currentFolder.name === 'myScrapbooks'" colspan="2">
+                <a ng-click="openMyScrapbooks(userFolder)" ng-if="!display.currentUserFolder._id && currentFolder.name === 'myScrapbooks'">[[userFolder.title]]</a>
+            </td>
+			<td class="date" ng-if="!display.currentUserFolder._id && currentFolder.name === 'myScrapbooks'">[[$root.longDate(userFolder.modified.$date)]]</td>
 		</tr>
 
 		<tr ng-repeat="scrapbook in scrapbooks" ng-class="{ checked: scrapbook.selected }" dragstart="drag(scrapbook, $originalEvent)">

@@ -244,14 +244,16 @@ function FolderController($scope, $rootScope, model, notify){
 	};
 
 	$scope.dropTo = function(folder, $originalEvent){
-		var scrapbook = new Scrapbook(JSON.parse($originalEvent.dataTransfer.getData('Text')));
-		scrapbook.userFolderId = folder._id;
-		scrapbook.save(function(){
-			model.myScrapbooks.scrapbooks.sync();
-			model.myScrapbooks.one('scrapbooks.sync', function(){
-				$scope.scrapbooks = model.myScrapbooks.scrapbooks.inUserFolder($scope.display.currentUserFolder);
-			});
-		});
+	    var scrapbook = new Scrapbook(JSON.parse($originalEvent.dataTransfer.getData('Text')));
+	    scrapbook.get(function () {
+	        scrapbook.userFolderId = folder._id;
+	        scrapbook.save(function () {
+	            model.myScrapbooks.scrapbooks.sync();
+	            model.myScrapbooks.one('scrapbooks.sync', function () {
+	                $scope.scrapbooks = model.myScrapbooks.scrapbooks.inUserFolder($scope.display.currentUserFolder);
+	            });
+	        });
+	    });
 	};
 
 	$scope.dropToTrash = function($originalEvent){

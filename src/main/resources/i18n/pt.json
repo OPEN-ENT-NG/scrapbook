@@ -56,5 +56,10 @@
     "create": "Criar",
     "unsetImage": "Suprimir a imagem",
     "video": "Adicionar uma vídeo",
-    "video.embed": "Anteriormente, o vídeo deve ser gravado em uma plataforma para a partilha (YouTube , Vimeo , ScolaWebTV , etc ) . Para inseri-lo aqui , copie o link de compartilhamento \"embed\"  e colá-lo abaixo."
+    "video.embed": "Anteriormente, o vídeo deve ser gravado em uma plataforma para a partilha (YouTube , Vimeo , ScolaWebTV , etc ) . Para inseri-lo aqui , copie o link de compartilhamento \"embed\"  e colá-lo abaixo.",
+    "tuto.title": "Naviguez au sein de vos Cahiers Multimedias en vue vignettes :",
+    "tuto.action.select": "Cliquez",
+    "tuto.text.select": "pour séléctionner et accéder au menu d'options,",
+    "tuto.action.open": "Double-cliquez",
+    "tuto.text.open": "pour ouvrir un dossier ou un cahier."
 }

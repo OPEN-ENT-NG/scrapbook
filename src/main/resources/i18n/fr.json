@@ -68,5 +68,10 @@
     "create": "Créer",
     "folder.remove.confirm": "Voulez-vous vraiment supprimer ce(s) dossier(s) ?",
     "scrapbook.remove.confirm": "Voulez-vous vraiment supprimer ce(s) cahier(s) multimédia(s) ?",
-    "video.embed": "Au préalable, votre vidéo doit être enregistrée sur une plateforme de partage (Youtube, Vimeo, ScolaWebTV, etc.). Pour l'insérer ici, copiez le le lien de partage \"embed\" et collez-le ci-dessous."
+    "video.embed": "Au préalable, votre vidéo doit être enregistrée sur une plateforme de partage (Youtube, Vimeo, ScolaWebTV, etc.). Pour l'insérer ici, copiez le le lien de partage \"embed\" et collez-le ci-dessous.",
+    "tuto.title": "Naviguez au sein de vos Cahiers Multimedias en vue vignettes :",
+    "tuto.action.select": "Cliquez",
+    "tuto.text.select": "pour séléctionner et accéder au menu d'options,",
+    "tuto.action.open": "Double-cliquez",
+    "tuto.text.open": "pour ouvrir un dossier ou un cahier."
 }

@@ -1,36 +1,48 @@
+<p class="row info tuto">
+	<b>Naviguez au sein de vos Cahiers Multimedias en vue vignettes :</b><br>
+	<b>Cliquez</b> pour séléctionner et accéder au menu d'options, <br>
+	<b>Double-cliquez</b> pour ouvrir un dossier ou un cahier.
+</p>
+
+
 <article class="icons-view">
 	<header>&nbsp;</header>
 	<div class="icons-view">
-		<div ng-repeat="userFolder in myScrapbooks.userFolders.all" ng-show="!display.currentUserFolder._id && currentFolder.name === 'myScrapbooks'"
-			 class="element" dragdrop="dropTo(userFolder, $originalEvent)">
-			<div class="img container" ng-click="openMyScrapbooks(userFolder)">
-				<div>
-					<i class="folder-large"></i>
-				</div>
-			</div>
-			<input type="checkbox" ng-model="userFolder.selected" />
-			<legend>
-				<a ng-click="openMyScrapbooks(userFolder)" class="medium-text">
-					[[userFolder.title]]
-				</a>
-			</legend>
-		</div>
-		<div ng-repeat="scrapbook in scrapbooks" class="element" dragstart="drag(scrapbook, $originalEvent)">
-			<div class="img container" ng-click="openScrapbook(scrapbook)">
-				<div>
-					<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined || scrapbook.icon.trim().length === 0" />
-					<img class="twelve" ng-src="[[scrapbook.icon]]?thumbnail=120x120" ng-if="scrapbook.icon !== undefined && scrapbook.icon.trim().length > 0" />
-				</div>
 
-			</div>
-			<input type="checkbox" ng-model="scrapbook.selected" />
-			<legend>
-				<a ng-click="openScrapbook(scrapbook)" class="medium-text">
-					<i ng-if="scrapbook.shared.length > 0 && currentFolder.name !== 'trash'" class="shared inline"></i>
-					[[scrapbook.title]]
-				</a>
-				<a href="/userbook/annuaire#[[scrapbook.owner]]"><strong class="small-text">[[scrapbook.owner.displayName]]</strong></a>
-			</legend>
+		<div ng-repeat="userFolder in myScrapbooks.userFolders.all" ng-show="!display.currentUserFolder._id && currentFolder.name === 'myScrapbooks'"
+			 class="element" dragdrop="dropTo(userFolder, $originalEvent)" ng-class="{selected : userFolder.selected}">
+			 <explorer ng-model="userFolder.selected" on-open="openMyScrapbooks(userFolder)">
+				<div class="img container">
+					<div>
+						<i class="folder-large"></i>
+					</div>
+				</div>
+				<legend>
+					<a class="medium-text">
+						[[userFolder.title]]
+					</a>
+				</legend>
+			</explorer>
+		</div><!--
+		--><div ng-repeat="scrapbook in scrapbooks" class="element" dragstart="drag(scrapbook, $originalEvent)" ng-class="{selected : scrapbook.selected}">
+
+			<explorer ng-model="scrapbook.selected" on-open="openScrapbook(scrapbook)">
+
+				<div class="img container">
+					<div>
+						<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined || scrapbook.icon.trim().length === 0" />
+						<img class="twelve" ng-src="[[scrapbook.icon]]?thumbnail=120x120" ng-if="scrapbook.icon !== undefined && scrapbook.icon.trim().length > 0" />
+					</div>
+
+				</div>
+				<i ng-if="scrapbook.shared.length > 0 && currentFolder.name !== 'trash'" class="shared inline"></i>
+				<legend>
+					<a class="medium-text">
+						[[scrapbook.title]]
+					</a>
+					<a href="/userbook/annuaire#[[scrapbook.owner]]"><strong class="small-text">[[scrapbook.owner.displayName]]</strong></a>
+				</legend>
+			</explorer>
 
 		</div>
 	</div>

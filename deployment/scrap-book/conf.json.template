@@ -2,7 +2,7 @@
       "name": "fr.wseduc~scrap-book~0.11-SNAPSHOT",
       "config": {
         "main" : "fr.wseduc.scrapbook.ScrapBook",
-        "port" : 8020,
+        "port" : 8220,
         "app-name" : "Cahier Multimédia",
         "app-address" : "/scrapbook",
         "app-icon" : "scrap-book-large",

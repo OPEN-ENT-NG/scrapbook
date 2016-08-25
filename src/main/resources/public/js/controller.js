@@ -153,9 +153,10 @@ function FolderController($scope, $rootScope, model, notify){
 		})
 	};
 
-	$scope.editInfos = function(){
+	$scope.editInfos = function () {
 		$scope.$parent.openView('scrapbook-infos', 'list');
 		$scope.scrapbook = $rootScope.currentFolder.scrapbooks.selection()[0];
+		$scope.scrapbook.get();
 		$scope.scrapbook.on('change', function(){
 			$scope.$apply('scrapbook');
 		});
@@ -339,9 +340,11 @@ function ScrapbookController($scope, $rootScope, route, model){
 
 	$scope.copyPageIn = function(){
 		notify.info('copy.page.done');
-		_.where($scope.writeableScrapbooks, { selected: true }).forEach(function(scrapbook){
-			scrapbook.pages.push($scope.scrapbook.getPage($scope.scrapbook.pageIndex));
-			scrapbook.save(false, false);
+		_.where($scope.writeableScrapbooks, { selected: true }).forEach(function (scrapbook) {
+		    scrapbook.get(function () {
+		        scrapbook.pages.push($scope.scrapbook.getPage($scope.scrapbook.pageIndex));
+		        scrapbook.save(false, false);
+		    });
 		});
 
 		$scope.display.copyPage = false;

@@ -137,6 +137,7 @@
 	<section class="toggle-buttons" ng-class="{ hide: currentFolder.scrapbooks.selection().length === 0 || myScrapbooks.userFolders.selection().length !== 0 }">
 		<div class="toggle block-container">
 			<div class="row">
+                <button class="cell" ng-click="openScrapbook(currentFolder.scrapbooks.selection()[0])" ng-if="currentFolder.scrapbooks.selection().length === 1 && currentFolder.name !== 'trash'"><i18n>open</i18n></button>
 				<behaviour name="manager" resource="currentFolder.scrapbooks.selection()">
 					<button class="cell" ng-click="editInfos()" ng-if="currentFolder.scrapbooks.selection().length === 1 && currentFolder.name !== 'trash'"><i18n>properties</i18n></button>
 				</behaviour>

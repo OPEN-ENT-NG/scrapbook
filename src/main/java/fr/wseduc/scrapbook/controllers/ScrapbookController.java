@@ -170,8 +170,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 											final AtomicInteger remaining = new AtomicInteger(sharedArray.size());
 
 											final JsonObject params = new JsonObject()
-												.putString("resourceUri", getScheme(request) + "://" + getHost(request) +
-														pathPrefix + "#/view-scrapbook/" + scrapbook.getString("_id", ""))
+												.putString("resourceUri", pathPrefix + "#/view-scrapbook/" + scrapbook.getString("_id", ""))
 												.putString("resourceName", scrapbook.getString("name", ""));
 
 											final VoidHandler finalHandler = new VoidHandler() {
@@ -294,11 +293,9 @@ public class ScrapbookController extends MongoDbControllerHelper {
 				}
 
 				JsonObject params = new JsonObject()
-						.putString("uri", getScheme(request) + "://" + getHost(request) +
-								"/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
+						.putString("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
 						.putString("username", user.getUsername())
-						.putString("resourceUri", getScheme(request) + "://" + getHost(request) +
-								pathPrefix + "#/view-scrapbook/" + request.params().get("id"));
+						.putString("resourceUri", pathPrefix + "#/view-scrapbook/" + request.params().get("id"));
 
 				shareJsonSubmit(request, "scrapbook.share", false, params, null);
 			}

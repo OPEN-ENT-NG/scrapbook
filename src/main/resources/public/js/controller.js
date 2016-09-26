@@ -232,12 +232,21 @@ function FolderController($scope, $rootScope, model, notify){
 	};
 
 	$scope.moveScrapbooks = function(destination){
+        var selection = $scope.myScrapbooks.scrapbooks.selection()
+        var countdown = selection.length
+        var finalAction = function(){
+            if(--countdown <= 0){
+                $scope.scrapbooks = model.myScrapbooks.scrapbooks.inUserFolder($scope.display.currentUserFolder);
+        		$scope.display.moveScrapbooks = false;
+                $scope.$apply();
+            }
+        }
 		$scope.myScrapbooks.scrapbooks.selection().forEach(function(scrapbook){
-			scrapbook.userFolderId = destination._id;
-			scrapbook.save();
+            scrapbook.get(function () {
+    	        scrapbook.userFolderId = destination._id;
+                scrapbook.save(finalAction)
+    	    });
 		});
-		$scope.scrapbooks = model.myScrapbooks.scrapbooks.inUserFolder($scope.display.currentUserFolder);
-		$scope.display.moveScrapbooks = false;
 	};
 
 	$scope.drag = function(item, $originalEvent){

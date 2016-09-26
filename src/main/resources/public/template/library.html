@@ -143,6 +143,9 @@
 				<behaviour name="manager" resource="currentFolder.scrapbooks.selection()">
 					<button class="cell" ng-click="restore()" ng-if="currentFolder.name === 'trash'"><i18n>restore</i18n></button>
 				</behaviour>
+				<behaviour name="manager" resource="currentFolder.scrapbooks.selection()">
+					<button class="cell" ng-click="display.moveScrapbooks = true" ng-if="currentFolder.name === 'myScrapbooks'"><i18n>move</i18n></button>
+				</behaviour>
 				<behaviour name="read" resource="currentFolder.scrapbooks.selection()">
 					<button class="cell" ng-click="copyInMyScrapbooks()" workflow="scrapbook.create" ng-if="currentFolder.name === 'sharedScrapbooks'"><i18n>scrapbook.copy</i18n></button>
 				</behaviour>

@@ -18,7 +18,7 @@ public class Scrapbook extends BaseServer {
 	public void start() {
 		super.start();
 		addController(new ScrapbookController(SCRAPBOOK_COLLECTION));
-		addController(new FolderController(SCRAPBOOK_FOLDER_COLLECTION));
+		addController(new FolderController(SCRAPBOOK_FOLDER_COLLECTION, SCRAPBOOK_COLLECTION));
 
 		MongoDbConf.getInstance().setCollection(SCRAPBOOK_COLLECTION);
 		setDefaultResourceFilter(new ShareAndOwner());

@@ -324,9 +324,6 @@ model.build = function(){
 	this.myScrapbooks.collection(UserFolder, {
 		sync: '/scrapbook/folder/list/all',
 		removeSelection: function(){
-			this.selection().forEach(function(folder){
-				folder.empty();
-			});
 			Collection.prototype.removeSelection.call(this);
 		}
 	});

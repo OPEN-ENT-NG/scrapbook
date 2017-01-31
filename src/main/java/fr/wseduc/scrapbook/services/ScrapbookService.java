@@ -22,5 +22,6 @@ public interface ScrapbookService {
 		//TRASHBIN
 		public void trashScrapbook(String id, Handler<Either<String, JsonObject>> handler);
 		public void recoverScrapbook(String id, Handler<Either<String, JsonObject>> handler);
+		public void removeScrapbookFolder(String folderId, Handler<Either<String, JsonObject>> handler);
 
 }

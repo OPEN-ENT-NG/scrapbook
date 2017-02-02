@@ -477,16 +477,10 @@ function ScrapbookController($scope, $rootScope, route, model){
 	}
 
 	$scope.openVideoDialog = function(){
-		$scope.openView('video-layer', 'lightbox');
+		$scope.display.pickVideo = true;
 		$rootScope.confirm = function(videoSource){
-			$scope.openView('', 'lightbox');
+			$scope.display.pickVideo = false;
 			var layer = new Layer('video');
-			videoSource = videoSource.replace('http://', 'https://');
-			if(videoSource.indexOf('youtube') !== -1){
-				var sourceSplit = videoSource.split('" frame');
-				sourceSplit[0] += '?wmode=transparent';
-				videoSource = sourceSplit.join('" frame');
-			}
 			layer.media.src = videoSource;
 			$scope.layers.addLayer(layer);
 		}

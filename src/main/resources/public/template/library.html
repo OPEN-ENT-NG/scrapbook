@@ -34,24 +34,8 @@
 	</lightbox>
 	<div class="row">
 		<app-title>
-			<h1 class="four cell" data-reload><a href="/scrapbook"><i class="scrapbook"></i><i18n>scrapbook.title</i18n></a></h1>
+			<h1 class="cell" data-reload><a href="/scrapbook"><i class="scrapbook"></i><i18n>scrapbook.title</i18n></a></h1>
 		</app-title>
-
-		<nav class="contextual-buttons eight cell twelve-mobile">
-			<div class="action-buttons">
-				<button ng-click="newScrapbook()" workflow="scrapbook.create">
-					<i class="add"></i><span translate content="create"></span>
-				</button>
-			</div>
-			<div class="display-buttons">
-				<i class="show-list"
-				   ng-class="{ selected: containsView('list', 'table-list') }"
-				   ng-click="openView('table-list', 'list')"></i>
-				<i class="show-icons"
-				   ng-class="{ selected: containsView('list', 'icons-list') }"
-				   ng-click="openView('icons-list', 'list')"></i>
-			</div>
-		</nav>
 	</div>
 
 	<div class="row">
@@ -84,8 +68,28 @@
 				<a class="classic-link" ng-click="display.createFolder = true" workflow="scrapbook.createFolder"><i18n>create.folder</i18n></a>
 			</nav>
 		</section>
-		<section class="eight cell twelve-mobile" workflow="workspace.list">
-			<div ng-include="viewsContainers.list" class="row"></div>
+		<section class="eight cell twelve-mobile">
+
+			<nav class="twelve cell twelve-mobile">
+				<div class="cell">
+					<button ng-click="newScrapbook()" workflow="scrapbook.create">
+						<i class="add"></i><span translate content="create"></span>
+					</button>
+				</div>
+				<div class="display-buttons">
+					<i class="show-list"
+					   ng-class="{ selected: containsView('list', 'table-list') }"
+					   ng-click="openView('table-list', 'list')"></i>
+					<i class="show-icons"
+					   ng-class="{ selected: containsView('list', 'icons-list') }"
+					   ng-click="openView('icons-list', 'list')"></i>
+				</div>
+			</nav>
+
+			<div class="row" workflow="workspace.list">
+				<div ng-include="viewsContainers.list" class="row"></div>
+			</div>
+
 		</section>
 	</div>
 

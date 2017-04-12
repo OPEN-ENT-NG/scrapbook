@@ -31,7 +31,7 @@
 			<td class="icon"><input type="checkbox" ng-model="scrapbook.selected" /></td>
 			<td class="icon">
 				<div class="twelve cell">
-					<img class="twelve" skin-src="/img/illustrations/scrapbook-default.png" ng-if="scrapbook.icon === undefined || scrapbook.icon.trim().length === 0" />
+					<img class="twelve" skin-src="/img/illustrations/scrapbook.png" ng-if="scrapbook.icon === undefined || scrapbook.icon.trim().length === 0" />
 					<img class="twelve" ng-src="[[scrapbook.icon]]?thumbnail=20x20" ng-if="scrapbook.icon !== undefined && scrapbook.icon.trim().length !== 0" />
 					<i ng-if="scrapbook.shared.length > 0 && currentFolder.name !== 'trash'" class="shared"></i>
 				</div>

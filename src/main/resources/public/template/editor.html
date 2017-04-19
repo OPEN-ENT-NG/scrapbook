@@ -90,7 +90,7 @@
 	</div>
 
 	<div class="scrapbook-addpage">
-		<a ng-click="newPage()"><i18n>scrapbook.pages.add</i18n></a>
+		<button ng-click="newPage()"><i18n>scrapbook.pages.add</i18n></button>
 		<plus>
 			<button ng-click="display.orderPages = true"><i18n>scrapbook.pages.organize</i18n></button>
 			<button ng-click="duplicatePage()"><i18n>scrapbook.pages.duplicate</i18n></button>
@@ -98,7 +98,6 @@
 			<button ng-click="removePage()"><i18n>scrapbook.pages.remove</i18n></button>
 		</plus>
 	</div>
-
 
 </nav>
 <nav class="scrapbook-buttons row" ng-if="scrapbook.pageIndex === 0">

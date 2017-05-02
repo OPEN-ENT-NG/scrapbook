@@ -1,0 +1,170 @@
+nav.scrapbook-buttons {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: $light-grey;
+    @include border-radius-top();
+    border-bottom: 1px solid $medium-grey;
+    padding: 4px;
+    height: 43px;
+
+///////
+    .toolbar {
+        height: 33px;
+        float: left;
+        background: $white;
+        border-radius: 5px;
+
+        p {
+            color: $darkest-grey;
+            line-height: 33px;
+            margin: 0 0 0 5px;
+        }
+        .color-picker{
+            margin-left: -9px;
+        }
+    }
+
+    .option{
+        margin: 2px 4px;
+        > i{
+            width: auto!important;
+            height: auto!important;
+            &.image-background, &.image-background-delete{
+                font-size: 25px;
+                left: 3px;
+                top: 2px;
+            }
+        }
+        input.scrapbook-media{
+            border-radius: 2px;
+        }
+    }
+
+
+    > a {
+        line-height: 33px;
+        height: 33px;
+    }
+
+    .element a {
+        line-height: 20px;
+        height: 20px;
+    }
+
+
+///////
+    .scrapbook-pagination {
+        border-radius: 7px;
+    }
+///////
+    .scrapbook-addpage {
+        > button{
+            line-height: 37px;
+            height: 35px;
+            font-size: 19px;
+            padding: 0 10px;
+            border: none;
+        }
+
+        plus {
+            .opener {
+                line-height: 35px;
+                height: 35px;
+                width: 35px;
+            }
+        }
+    }
+}
+
+
+.scrapbook-pagination {
+    padding: 5px 10px 5px 5px;
+    font-size: 16px;
+    color: $primary;
+    z-index: 19;
+    background: $lightest-grey;
+    border-top-left-radius: 7px;
+
+    input[type=text] {
+        font-size: 16px;
+        color: $darkest-grey;
+        border-radius: 0;
+        width: 30px;
+        text-align: right;
+        padding: 0 3px 0 0;
+        height: 19px;
+        line-height: 16px;
+        box-sizing: border-box;
+        border: 1px solid;
+    }
+}
+
+
+// scrapbook Read
+section.scrapbook {
+    .drawing-zone {
+
+        article {
+            .image-container img {
+                pointer-events: none;
+            }
+
+            p {
+                margin-top: 9px;
+                margin-bottom: 9px;
+            }
+
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            p {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            img {
+                max-width: 100%;
+            }
+            border: 1px solid transparent;
+            padding: 0;
+
+            audio {
+                margin: 10px;
+            }
+
+            [bind-html] {
+                padding: 15px;
+                box-sizing: border-box;
+            }
+        }
+
+        article.media {
+            audio {
+                width: auto;
+                margin: 10px 35px 10px 10px;
+            }
+        }
+
+    }
+}
+
+
+.scrapbook {
+    editor {
+        editor-toolbar {
+            bottom: 100% !important;
+            top: auto !important;
+        }
+    }
+
+    &.cover{
+        .cover{
+            h1 + h2{
+                font-family: KGJune;
+            }
+        }
+    }
+}

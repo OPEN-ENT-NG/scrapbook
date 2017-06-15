@@ -1,3 +1,6 @@
+import { Behaviours, model, http } from "entcore";
+import { _ } from "entcore/libs/underscore/underscore";
+
 var scrapbookResources = {
 	read: {
 		right: "fr-wseduc-scrapbook-controllers-ScrapbookController|getScrapbook"

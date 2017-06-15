@@ -21,3 +21,11 @@ test-tmp
 mods
 */mods
 data
+**/dist
+**/ts/entcore
+**/template/entcore
+**/resources/view
+bower_components
+node_modules
+**/public/temp
+rev-manifest.json

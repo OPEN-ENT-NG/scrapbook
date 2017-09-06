@@ -75,10 +75,13 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 	$scope.copyPageIn = function(){
 		notify.info('copy.page.done');
-		_.where($scope.writeableScrapbooks, { selected: true }).forEach(function (scrapbook) {
-		    scrapbook.get(function () {
-		        scrapbook.pages.push($scope.scrapbook.getPage($scope.scrapbook.pageIndex));
-		        scrapbook.save(false, false);
+		_.where($scope.writeableScrapbooks, { selected: true }).forEach(function (book) {
+		    book.get(function () {
+				let page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
+				page = new scrapbook.Page(JSON.parse(JSON.stringify(page)));
+				page.index = book.pages.length();
+		        book.pages.push(page);
+		        book.save(false, false);
 		    });
 		});
 
@@ -121,9 +124,6 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 	$scope.applyOrder = function(){
 		$scope.display.orderPages = false;
-		$scope.scrapbook.pages.rest(1).forEach(function(page){
-			page.index ++;
-		});
 		$scope.goToIndex($scope.scrapbook.pageIndex);
 	};
 

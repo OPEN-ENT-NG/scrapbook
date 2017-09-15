@@ -1,5 +1,5 @@
 import { ng, notify } from "entcore";
-import { scrapbook } from "../model";
+import { scrapbook } from '../model';
 import { _ } from "entcore/libs/underscore/underscore";
 
 export let scrapbookController = ng.controller('ScrapbookController', [
@@ -124,6 +124,14 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 	$scope.applyOrder = function(){
 		$scope.display.orderPages = false;
+		if($scope.scrapbook.pages.filter(p => !p.index).length > 1){
+			$scope.scrapbook.pages.forEach((p, i) => {
+				if(i){
+					p.index++;
+				}
+			});
+		}
+		
 		$scope.goToIndex($scope.scrapbook.pageIndex);
 	};
 

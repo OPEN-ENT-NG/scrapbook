@@ -261,6 +261,11 @@ section.scrapbook {
         & article {
             max-height: 100%;
             max-width: 100%;
+
+            img {
+                max-height: inherit;
+                max-width: inherit;
+            }
         }
     }
 

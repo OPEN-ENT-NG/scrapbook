@@ -318,12 +318,20 @@ section.scrapbook {
         h2 {
             font-size: 27px;
             color: $text-lightest;
+
+            &.cover-white, &.printview {
+                color: black;
+            }
         }
 
         h1 {
             font-size: 40px;
             color: $text-lightest;
             text-transform: none;
+
+            &.cover-white, &.printview {
+                color: black;
+            }
         }
     }
 

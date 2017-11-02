@@ -19,8 +19,8 @@
 		<div class="right-arrow" ng-class="{ disabled: scrapbook.pageIndex === scrapbook.pages.length() - 1 }"></div>
 	</div>
 	<div class="cover" ng-if="scrapbook.pageIndex === 0" ng-class="{ disabled: scrapbook.pageIndex < scrapbook.pages.all.length }">
-		<h1>[[scrapbook.title]]</h1>
-		<h2>[[scrapbook.subTitle]]</h2>
+		<h1 ng-class="{ 'cover-white': scrapbook.coverColor === 'white' }">[[scrapbook.title]]</h1>
+		<h2 ng-class="{ 'cover-white': scrapbook.coverColor === 'white' }">[[scrapbook.subTitle]]</h2>
 		<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
 	</div>
 	<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()" ng-if="scrapbook.pageIndex !== 0">

@@ -45,8 +45,9 @@
 /***/ (function(module, exports, __webpack_require__) {
 
 	"use strict";
+	Object.defineProperty(exports, "__esModule", { value: true });
 	var entcore_1 = __webpack_require__(2);
-	var underscore_1 = __webpack_require__(2);
+	var entcore_2 = __webpack_require__(2);
 	var scrapbookResources = {
 	    read: {
 	        right: "fr-wseduc-scrapbook-controllers-ScrapbookController|getScrapbook"
@@ -92,7 +93,7 @@
 	    },
 	    loadResources: function (callback) {
 	        entcore_1.http().get('/scrapbook/list/listOwner').done(function (scrapbooks) {
-	            this.resources = underscore_1._.map(scrapbooks, function (scrapbook) {
+	            this.resources = entcore_2._.map(scrapbooks, function (scrapbook) {
 	                scrapbook.icon = scrapbook.icon || '/img/illustrations/scrapbook.png';
 	                return {
 	                    title: scrapbook.name,
@@ -106,7 +107,6 @@
 	        }.bind(this));
 	    }
 	});
-	
 
 
 /***/ }),

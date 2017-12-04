@@ -1,6 +1,6 @@
 import { ng, notify } from "entcore";
 import { scrapbook } from '../model';
-import { _ } from "entcore/libs/underscore/underscore";
+import { _ } from "entcore";
 
 export let scrapbookController = ng.controller('ScrapbookController', [
     '$scope', '$rootScope', 'route', 'model', ($scope, $rootScope, route, model) => {

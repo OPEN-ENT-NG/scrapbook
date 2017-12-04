@@ -1,4 +1,4 @@
-import { moment } from "entcore/libs/moment/moment";
+import { moment } from "entcore";
 import { ng } from "entcore";
 
 export const mainController = ng.controller('MainController', ['$scope', '$rootScope', 'model', 'route', ($scope, $rootScope, model, route) => {

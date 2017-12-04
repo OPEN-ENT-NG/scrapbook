@@ -1,10 +1,11 @@
-import { _ } from 'entcore/libs/underscore/underscore';
+import { _ } from 'entcore';
 import { http, notify, model as baseModel, Collection, idiom, BaseModel } from 'entcore';
 
 interface ScrapbookModel extends BaseModel{
 	myScrapbooks: any;
 	sharedScrapbooks: any;
 	trash: any;
+	build: any;
 }
 
 const model = baseModel as ScrapbookModel;

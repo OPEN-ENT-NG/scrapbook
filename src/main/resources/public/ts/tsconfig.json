@@ -9,6 +9,7 @@
     "typeRoots": [
       "../../../../../node_modules/@types"
     ],
-    "types": ["core-js"]
+    "types": ["core-js"],
+    "lib": ["es2015", "dom"]
   }
 }

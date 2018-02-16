@@ -6,9 +6,9 @@ import java.util.List;
 import org.entcore.common.mongodb.MongoDbResult;
 import org.entcore.common.service.impl.MongoDbCrudService;
 import org.entcore.common.user.UserInfos;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.json.JsonArray;
-import org.vertx.java.core.json.JsonObject;
+import io.vertx.core.Handler;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
 
 import com.mongodb.DBObject;
 import com.mongodb.QueryBuilder;
@@ -35,9 +35,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	@Override
 	public void createScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler) {
-		data.putNumber("trashed", 0);
-		data.putArray("pages", new JsonArray().addObject(new JsonObject().putArray("layers", new JsonArray())));
-		data.putString("name", data.getString("title"));
+		data.put("trashed", 0);
+		data.put("pages", new JsonArray().add(new JsonObject().put("layers", new JsonArray())));
+		data.put("name", data.getString("title"));
 		super.create(data, user, handler);
 	}
 
@@ -68,9 +68,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		}
 
 		JsonObject projection = new JsonObject();
-		projection.putNumber("pages", 0);
+		projection.put("pages", 0);
 
-		JsonObject sort = new JsonObject().putNumber("modified", -1);
+		JsonObject sort = new JsonObject().put("modified", -1);
 
 		mongo.find(collection, MongoQueryBuilder.build(query), sort, projection, MongoDbResult.validResultsHandler(handler));
 	}
@@ -78,9 +78,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	@Override
 	public void updateScrapbook(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
 		String icon = data.getString("icon");
-		data.putString("icon", icon == null ? "" : icon);
-		if(data.containsField("title"))
-			data.putString("name", data.getString("title"));
+		data.put("icon", icon == null ? "" : icon);
+		if(data.containsKey("title"))
+			data.put("name", data.getString("title"));
 		super.update(id, data, handler);
 	}
 
@@ -103,7 +103,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	@Override
 	public void recoverScrapbook(String id, Handler<Either<String, JsonObject>> handler) {
 		JsonObject data = new JsonObject();
-		data.putNumber("trashed", 0);
+		data.put("trashed", 0);
 		super.update(id, data, handler);
 	}
 

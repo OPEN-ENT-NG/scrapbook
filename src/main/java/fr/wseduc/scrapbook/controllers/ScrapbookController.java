@@ -27,11 +27,10 @@ import org.entcore.common.events.EventStoreFactory;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.VoidHandler;
-import org.vertx.java.core.http.HttpServerRequest;
-import org.vertx.java.core.json.JsonArray;
-import org.vertx.java.core.json.JsonObject;
+import io.vertx.core.Handler;
+import io.vertx.core.http.HttpServerRequest;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
 
 public class ScrapbookController extends MongoDbControllerHelper {
 
@@ -147,8 +146,8 @@ public class ScrapbookController extends MongoDbControllerHelper {
 
 								final JsonObject scrapbook = event.right().getValue();
 
-								final Date lastUpdate = MongoDb.parseIsoDate(scrapbook.getObject("modified",
-										new JsonObject().putNumber("$date", 0l)));
+								final Date lastUpdate = MongoDb.parseIsoDate(scrapbook.getJsonObject("modified",
+										new JsonObject().put("$date", 0l)));
 
 								final Calendar lastUpdateCal = Calendar.getInstance();
 								lastUpdateCal.setTime(lastUpdate);
@@ -164,17 +163,17 @@ public class ScrapbookController extends MongoDbControllerHelper {
 								scrapbookService.updateScrapbook(scrapbookId, data, new Handler<Either<String,JsonObject>>() {
 									public void handle(Either<String, JsonObject> event) {
 										if(event.isRight() && doNotify){
-											JsonArray sharedArray = scrapbook.getArray("shared", new JsonArray());
+											JsonArray sharedArray = scrapbook.getJsonArray("shared", new JsonArray());
 
 											final List<String> recipients = new ArrayList<>();
 											final AtomicInteger remaining = new AtomicInteger(sharedArray.size());
 
 											final JsonObject params = new JsonObject()
-												.putString("resourceUri", pathPrefix + "#/view-scrapbook/" + scrapbook.getString("_id", ""))
-												.putString("resourceName", scrapbook.getString("name", ""));
+												.put("resourceUri", pathPrefix + "#/view-scrapbook/" + scrapbook.getString("_id", ""))
+												.put("resourceName", scrapbook.getString("name", ""));
 
-											final VoidHandler finalHandler = new VoidHandler() {
-												protected void handle() {
+											final Handler<Void> finalHandler = new Handler<Void>() {
+												public void handle(Void v) {
 													if (remaining.decrementAndGet() < 1) {
 														notification.notifyTimeline(
 															request,
@@ -293,9 +292,9 @@ public class ScrapbookController extends MongoDbControllerHelper {
 				}
 
 				JsonObject params = new JsonObject()
-						.putString("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
-						.putString("username", user.getUsername())
-						.putString("resourceUri", pathPrefix + "#/view-scrapbook/" + request.params().get("id"));
+						.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
+						.put("username", user.getUsername())
+						.put("resourceUri", pathPrefix + "#/view-scrapbook/" + request.params().get("id"));
 
 				shareJsonSubmit(request, "scrapbook.share", false, params, null);
 			}

@@ -6,8 +6,8 @@ import org.entcore.common.http.BaseServer;
 import org.entcore.common.http.filter.ShareAndOwner;
 import org.entcore.common.mongodb.MongoDbConf;
 import org.entcore.common.service.impl.MongoDbRepositoryEvents;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.json.JsonArray;
+import io.vertx.core.Handler;
+import io.vertx.core.json.JsonArray;
 
 public class Scrapbook extends BaseServer {
 
@@ -15,7 +15,7 @@ public class Scrapbook extends BaseServer {
 	public final static String SCRAPBOOK_FOLDER_COLLECTION = "scrapbookFolder";
 
 	@Override
-	public void start() {
+	public void start() throws Exception {
 		super.start();
 		addController(new ScrapbookController(SCRAPBOOK_COLLECTION));
 		addController(new FolderController(SCRAPBOOK_FOLDER_COLLECTION, SCRAPBOOK_COLLECTION));

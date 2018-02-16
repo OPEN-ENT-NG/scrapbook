@@ -1,7 +1,5 @@
 package fr.wseduc.scrapbook.controllers;
 
-import fr.wseduc.bus.BusAddress;
-import fr.wseduc.scrapbook.Scrapbook;
 import fr.wseduc.rs.*;
 import fr.wseduc.scrapbook.services.FolderService;
 import fr.wseduc.scrapbook.services.FolderServiceMongoImpl;
@@ -13,14 +11,12 @@ import fr.wseduc.webutils.Either;
 import org.entcore.common.http.filter.ResourceFilter;
 import fr.wseduc.scrapbook.filters.FolderOwner;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
-import org.entcore.common.user.UserInfos;
-import org.entcore.common.user.UserUtils;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.Vertx;
-import org.vertx.java.core.http.HttpServerRequest;
+import io.vertx.core.Handler;
+import io.vertx.core.Vertx;
+import io.vertx.core.http.HttpServerRequest;
 import org.vertx.java.core.http.RouteMatcher;
-import org.vertx.java.core.json.JsonObject;
-import org.vertx.java.platform.Container;
+import io.vertx.core.json.JsonObject;
+
 
 import java.util.List;
 import java.util.Map;
@@ -40,9 +36,9 @@ public class FolderController extends MongoDbControllerHelper {
 	}
 
 	@Override
-	public void init(Vertx vertx, Container container, RouteMatcher rm,
+	public void init(Vertx vertx, JsonObject config, RouteMatcher rm,
 					 Map<String, fr.wseduc.webutils.security.SecuredAction> securedActions) {
-		super.init(vertx, container, rm, securedActions);
+		super.init(vertx, config, rm, securedActions);
 	}
 
 	@Override
@@ -85,7 +81,7 @@ public class FolderController extends MongoDbControllerHelper {
 				if(event.isRight()){
 					scrapbookService.removeScrapbookFolder(folderId, defaultResponseHandler(request));
 				}else{
-					JsonObject error = new JsonObject().putString("error", event.left().getValue());
+					JsonObject error = new JsonObject().put("error", event.left().getValue());
 					renderJson(request, error, 400);
 				}
 			}

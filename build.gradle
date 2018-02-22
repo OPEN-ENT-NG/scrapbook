@@ -80,7 +80,7 @@ publishing {
     if (version.endsWith("SNAPSHOT")) {
       maven {
         name 'Snapshots'
-          url 'https://maven.opendigitaleducation.com/nexus/content/repositories/snapshots/'
+          url 'https://maven.opendigitaleducation.com/nexus/content/repositories/ode-snapshots/'
           credentials {
             username "${odeUsername}"
               password "${odePassword}"
@@ -89,7 +89,7 @@ publishing {
     } else {
       maven {
         name 'Releases'
-          url 'https://maven.opendigitaleducation.com/nexus/content/repositories/releases/'
+          url 'https://maven.opendigitaleducation.com/nexus/content/repositories/ode-releases/'
           credentials {
             username "${odeUsername}"
               password "${odePassword}"

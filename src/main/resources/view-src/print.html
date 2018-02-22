@@ -8,7 +8,7 @@
 </head>
 <body ng-controller="ScrapbookController">
 	<portal-styles></portal-styles>
-	<section class="scrapbook" ng-class="{ cover: $index === 0 }" ng-repeat="page in scrapbook.pages.all">
+	<section class="scrapbook" ng-class="{ cover: $index === 0 }" ng-repeat="page in scrapbook.pages.all | orderBy:'index'">
 		<div class="cover" ng-if="$index === 0">
 			<h1 class="printview">[[scrapbook.title]]</h1>
 			<h2 class="printview">[[scrapbook.subTitle]]</h2>

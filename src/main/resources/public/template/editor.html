@@ -132,11 +132,11 @@
 				<div bind-html="layer.media.src"></div>
 				<div class="absolute"></div>
 			</placed-block>
-			<placed-block draggable resizable class="media" ng-if="layer.media.type === 'image'"
+			<placed-block draggable="true" resizable class="media" ng-if="layer.media.type === 'image'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i class="close" ng-click="removeLayer(layer)"></i>
 				<div class="image-container">
-					<img ng-src="[[layer.media.src]]" ng-if="layer.media.src" />
+					<img draggable="false" ng-src="[[layer.media.src]]" ng-if="layer.media.src" />
 				</div>
 			</placed-block>
 			<placed-block class="reduce-block-six media" draggable ng-if="layer.media.type === 'audio'"

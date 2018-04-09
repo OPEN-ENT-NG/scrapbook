@@ -263,4 +263,9 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 	$scope.closeInfos = function(){
 		$scope.openView('viewer', 'scrapbook');
 	};
+
+	// #18239 Refresh if a link targets the window itself instead of new tab
+	$scope.$on("$locationChangeSuccess", function(){
+		$scope.$parent.$apply();
+	});
 }]);

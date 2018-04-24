@@ -5,7 +5,7 @@
   "copy.done": "Le cahier a été copié",
   "date": "Date",
   "from": "De",
-  "group.AdminLocal": "Tous les administrateurs locaux",
+  "group.AdminLocal": "Tous les administrateurs locaux de {0}.",
   "group.Guest": "Tous les invités du groupe {0}.",
   "group.Personnel": "Tous les personnels du groupe {0}.",
   "group.Relative": "Tous les parents du groupe {0}.",

@@ -61,5 +61,6 @@
     "tuto.action.select": "Click",
     "tuto.text.select": "to select and access the options menu,",
     "tuto.action.open": "Double click",
-    "tuto.text.open": "to open a folder or scrapbook."
+    "tuto.text.open": "to open a folder or scrapbook.",
+    "warning.no.mobile": "L'édition du cahier multimédia n'est pas optimisée sur support mobile. Pour toute modification, nous vous recommandons d'utiliser un ordinateur."
 }

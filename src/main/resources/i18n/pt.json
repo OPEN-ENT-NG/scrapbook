@@ -61,5 +61,6 @@
     "tuto.action.select": "Cliquez",
     "tuto.text.select": "pour séléctionner et accéder au menu d'options,",
     "tuto.action.open": "Double-cliquez",
-    "tuto.text.open": "pour ouvrir un dossier ou un cahier."
+    "tuto.text.open": "pour ouvrir un dossier ou un cahier.",
+    "warning.no.mobile": "L'édition du cahier multimédia n'est pas optimisée sur support mobile. Pour toute modification, nous vous recommandons d'utiliser un ordinateur."
 }

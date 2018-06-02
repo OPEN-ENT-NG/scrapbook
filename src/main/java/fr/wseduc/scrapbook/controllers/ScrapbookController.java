@@ -10,10 +10,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.wseduc.mongodb.MongoDb;
-import fr.wseduc.rs.Delete;
-import fr.wseduc.rs.Get;
-import fr.wseduc.rs.Post;
-import fr.wseduc.rs.Put;
+import fr.wseduc.rs.*;
 import fr.wseduc.scrapbook.Scrapbook;
 import fr.wseduc.scrapbook.services.ScrapbookService;
 import fr.wseduc.scrapbook.services.ScrapbookServiceMongoImpl;
@@ -333,6 +330,33 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	public void dropRights(final HttpServerRequest request) {
 		super.removeShare(request, false);
 	}
+
+	@Put("/share/resource/:id")
+	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
+	public void shareResource(final HttpServerRequest request) {
+		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
+			@Override
+			public void handle(final UserInfos user) {
+				if (user != null) {
+					final String id = request.params().get("id");
+					if(id == null || id.trim().isEmpty()) {
+						badRequest(request, "invalid.id");
+						return;
+					}
+
+					JsonObject params = new JsonObject()
+							.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
+							.put("username", user.getUsername())
+							.put("resourceUri", pathPrefix + "#/view-scrapbook/" + request.params().get("id"));
+
+					shareResource(request, "scrapbook.share", false, params, null);
+				} else {
+					unauthorized(request, "invalid.user");
+				}
+			}
+		});
+	}
+
 
 
 }

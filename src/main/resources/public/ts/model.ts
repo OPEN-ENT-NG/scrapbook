@@ -302,20 +302,16 @@ model.build = function(){
 	                    title: content.title,
 	                    subTitle: content.subTitle,
 	                    icon: content.icon,
-	                    userFolderId: content.userFolderId
+						userFolderId: content.userFolderId,
+						pages: content.pages,
+						ownerId: content.owner.userId
 	                };
 
 	                if (copyInRoot) {
 	                    postObj.userFolderId = undefined;
 	                }
 
-	                http().postJson('/scrapbook', postObj).done(function(reply){
-	                    var scrapbookCopy = new scrapbook.Scrapbook(content);
-	                    if (copyInRoot) {
-	                        scrapbookCopy.userFolderId = undefined;
-	                    }
-	                    scrapbookCopy._id = reply._id;
-	                    scrapbookCopy.save();
+	                http().postJson('/scrapbook/copy/' + item.data._id, postObj).done(function(reply){
 	                    model.myScrapbooks.sync();
 	                    model.myScrapbooks.scrapbooks.one('change', function(){
 	                        if(typeof callback === 'function'){

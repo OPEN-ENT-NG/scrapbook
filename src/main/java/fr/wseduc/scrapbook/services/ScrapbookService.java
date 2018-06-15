@@ -18,6 +18,7 @@ public interface ScrapbookService {
 		public void listScrapbooks(UserInfos user, String filter, Handler<Either<String, JsonArray>> handler);
 		public void updateScrapbook(String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
 		public void deleteScrapbook(String id, Handler<Either<String, JsonObject>> handler);
+		public void copyScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler);
 		
 		//TRASHBIN
 		public void trashScrapbook(String id, Handler<Either<String, JsonObject>> handler);

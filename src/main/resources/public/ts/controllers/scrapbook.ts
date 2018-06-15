@@ -1,6 +1,6 @@
-import { ng, notify } from "entcore";
+import { ng, notify, angular, _, $ } from "entcore";
 import { scrapbook } from '../model';
-import { _ } from "entcore";
+import http from 'axios'
 
 export let scrapbookController = ng.controller('ScrapbookController', [
     '$scope', '$rootScope', 'route', 'model', ($scope, $rootScope, route, model) => {
@@ -27,6 +27,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 				$scope.scrapbook.on('change', function(){
 					var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
 					$scope.layers = page.layers;
+					
 					$scope.$apply('layers');
 				});
 				if($scope.scrapbook.pages){

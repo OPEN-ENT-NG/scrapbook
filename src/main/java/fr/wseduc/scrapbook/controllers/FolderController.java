@@ -29,10 +29,10 @@ public class FolderController extends MongoDbControllerHelper {
 	private final FolderService folderService;
 	private final ScrapbookService scrapbookService;
 
-	public FolderController(String folderCollection, String scrapbookCollection) {
+	public FolderController(String folderCollection, String scrapbookCollection, Vertx vertx) {
 		super(folderCollection);
 		this.folderService = new FolderServiceMongoImpl(folderCollection);
-		this.scrapbookService = new ScrapbookServiceMongoImpl(scrapbookCollection);
+		this.scrapbookService = new ScrapbookServiceMongoImpl(scrapbookCollection, vertx);
 	}
 
 	@Override

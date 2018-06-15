@@ -22,6 +22,7 @@ import fr.wseduc.security.SecuredAction;
 import fr.wseduc.webutils.Either;
 import fr.wseduc.webutils.request.RequestUtils;
 
+import io.vertx.core.Vertx;
 import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
@@ -48,9 +49,9 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		contrib_ressource	= "scrapbook.contrib",
 		view_ressource		= "scrapbook.read";
 
-	public ScrapbookController(String collection) {
+	public ScrapbookController(String collection, Vertx vertx) {
 		super(collection);
-		scrapbookService = new ScrapbookServiceMongoImpl(collection);
+		scrapbookService = new ScrapbookServiceMongoImpl(collection, vertx);
 		eventStore = EventStoreFactory.getFactory().getEventStore(Scrapbook.class.getSimpleName());
 	}
 
@@ -88,6 +89,28 @@ public class ScrapbookController extends MongoDbControllerHelper {
 						}
 					});
 				}
+			}
+		});
+	}
+
+	/**
+	 * Copy a given scrapbook
+	 * @param request Incoming request
+	 */
+	@Post("/copy/:id")
+	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
+	public void copyScrapbook(final HttpServerRequest request) {
+		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
+			public void handle(final UserInfos user) {
+				if (user != null) {
+					RequestUtils.bodyToJson(request, new Handler<JsonObject>() {
+						public void handle(JsonObject data) {
+							scrapbookService.copyScrapbook(user, data, defaultResponseHandler(request));
+						}
+					});
+				}
+				else
+					unauthorized(request);
 			}
 		});
 	}

@@ -58,27 +58,27 @@
 		<p class="cell"><i18n>scrapbook.addContent</i18n></p>
 		<div class="cell horizontal-spacing">
 			<div class="option cell">
-				<i class="text"></i>
+				<i class="text scrapbook-ressource"></i>
 				<input type="button" ng-click="addTextLayer()" class="scrapbook-media" tooltip="scrapbook.addText" />
 			</div>
 			<div class="option cell">
-				<i class="image"></i>
+				<i class="image scrapbook-ressource"></i>
 				<media-select ng-model="media.image" ng-change="addImageLayer()" class="scrapbook-media" mytooltip="scrapbook.addImage" file-format="'img'"></media-select>
 			</div>
 			<div class="option cell">
-				<i class="sound"></i>
+				<i class="sound scrapbook-ressource"></i>
 				<media-select ng-model="media.music" ng-change="addAudioLayer()" class="scrapbook-media" mytooltip="scrapbook.addSound" file-format="'audio'"></media-select>
 			</div>
 			<div class="option cell">
-				<i class="video"></i>
+				<i class="video scrapbook-ressource"></i>
 				<input type="button" ng-click="openVideoDialog()" class="scrapbook-media" tooltip="scrapbook.addVideo" />
 			</div>
 			<div class="option cell">
-				<i class="image-background"></i>
+				<i class="image-background scrapbook-ressource"></i>
 				<media-select ng-model="media.background" ng-change="addBackgroundImage()" class="scrapbook-media" mytooltip="scrapbook.addBackgroundImage" file-format="'img'"></media-select>
 			</div>
 			<div class="option cell">
-				<i class="image-background-delete"></i>
+				<i class="image-background-delete scrapbook-ressource"></i>
 				<input type="button" ng-click="deleteBackgroundImage()" class="scrapbook-media" tooltip="scrapbook.removeBackgroundImage" />
 			</div>
 		</div>

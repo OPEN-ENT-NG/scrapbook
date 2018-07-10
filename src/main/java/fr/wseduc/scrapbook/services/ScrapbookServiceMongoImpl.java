@@ -130,40 +130,36 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 					AtomicInteger remainingLayers = new AtomicInteger(distinctIds.size());
 					HashMap<String, String> idsCorrel = new HashMap<>();
 					distinctIds.forEach(resourceId -> {
-						j.put("documentId", resourceId);
-						eb.send("org.entcore.workspace", j, new Handler<AsyncResult<Message<JsonObject>>>() {
-							@Override
-							public void handle(AsyncResult<Message<JsonObject>> res) {
-								if (res.succeeded()) {
-									idsCorrel.put(resourceId, res.result().body().getString("_id"));
-									if (remainingLayers.decrementAndGet() == 0) {
+						eb.send("org.entcore.workspace", j.copy().put("documentId", resourceId), (Handler<AsyncResult<Message<JsonObject>>>) res -> {
+							if (res.succeeded()) {
+								idsCorrel.put(resourceId, res.result().body().getString("_id"));
+								if (remainingLayers.decrementAndGet() == 0) {
 
-										//Replacement
-										if (data.getString("icon") != null)
-											data.put("icon", "/workspace/document/" + idsCorrel.get(data.getString("icon").substring((20))));
-										for (Object p : data.getJsonArray("pages")){
-											JsonObject page = ((JsonObject) p);
-											if (page.getString("background") != null){
-												page.put("background", "/workspace/document/" + idsCorrel.get(page.getString("background").substring((20))));
-											}
-											for (Object l : page.getJsonArray("layers")) {
-												JsonObject layer = ((JsonObject) l);
-												if (layer.getJsonObject("media").getString("src") != null && layer.getJsonObject("media").getString("src").contains("/workspace")) {
-													layer.getJsonObject("media").put("src", "/workspace/document/" + idsCorrel.get(layer.getJsonObject("media").getString("src").substring(20)));
-												}
+									//Replacement
+									if (data.getString("icon") != null)
+										data.put("icon", "/workspace/document/" + idsCorrel.get(data.getString("icon").substring((20))));
+									for (Object p : data.getJsonArray("pages")){
+										JsonObject page = ((JsonObject) p);
+										if (page.getString("background") != null){
+											page.put("background", "/workspace/document/" + idsCorrel.get(page.getString("background").substring((20))));
+										}
+										for (Object l : page.getJsonArray("layers")) {
+											JsonObject layer = ((JsonObject) l);
+											if (layer.getJsonObject("media").getString("src") != null && layer.getJsonObject("media").getString("src").contains("/workspace")) {
+												layer.getJsonObject("media").put("src", "/workspace/document/" + idsCorrel.get(layer.getJsonObject("media").getString("src").substring(20)));
 											}
 										}
-
-										updateScrapbook(event.right().getValue().getString("_id"), data, new Handler<Either<String, JsonObject>>() {
-											@Override
-											public void handle(Either<String, JsonObject> event) {
-												handler.handle(event);
-											}
-										});
 									}
-								} else
-									handler.handle(new Either.Left<>(res.cause().getMessage()));
-							}
+
+									updateScrapbook(event.right().getValue().getString("_id"), data, new Handler<Either<String, JsonObject>>() {
+										@Override
+										public void handle(Either<String, JsonObject> event1) {
+											handler.handle(event1);
+										}
+									});
+								}
+							} else
+								handler.handle(new Either.Left<>(res.cause().getMessage()));
 						});
 					});
 				}

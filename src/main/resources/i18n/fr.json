@@ -3,6 +3,8 @@
   "add": "Ajouter",
   "confirmRemove": "Attention : si vous supprimez cette page, elle sera perdue et vous ne pourrez plus la récupérer. Confirmez-vous la suppression de cette page ?",
   "copy.done": "Le cahier a été copié",
+  "copy.error": "Une erreur s'est produite lors de la copie",
+  "copy.ongoing": "La copie est en cours, veuillez patienter",
   "date": "Date",
   "from": "De",
   "group.HeadTeacher": "Professeurs principaux de {0}.",

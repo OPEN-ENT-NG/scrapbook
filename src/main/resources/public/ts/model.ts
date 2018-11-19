@@ -316,9 +316,13 @@ model.build = function(){
 	                    model.myScrapbooks.scrapbooks.one('change', function(){
 	                        if(typeof callback === 'function'){
 	                            callback();
-	                        }
+							}
+							notify.info('copy.done');
 	                    });
-	                }.bind(this));
+					}.bind(this))
+					.error(function(){
+						notify.error("copy.error");
+					});
 	            });
 	        });
 	    };

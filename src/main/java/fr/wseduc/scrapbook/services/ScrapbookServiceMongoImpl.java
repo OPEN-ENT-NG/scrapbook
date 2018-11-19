@@ -154,7 +154,10 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 									updateScrapbook(event.right().getValue().getString("_id"), data, new Handler<Either<String, JsonObject>>() {
 										@Override
 										public void handle(Either<String, JsonObject> event1) {
-											handler.handle(event1);
+											if (event.isRight())
+												handler.handle(event1.right());
+											else
+												handler.handle(event1.left());
 										}
 									});
 								}

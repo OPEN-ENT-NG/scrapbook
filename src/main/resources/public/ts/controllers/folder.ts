@@ -147,7 +147,7 @@ export let folderController = ng.controller('FolderController', ['$scope', '$roo
 	};
 
 	$scope.copyInMyScrapbooks = function(){
-		notify.info('copy.done');
+		notify.info("copy.ongoing")
 		$rootScope.currentFolder.copyInMyScrapbooks(function(){
 			$scope.openMyScrapbooks($scope.display.currentUserFolder);
 		});

@@ -136,7 +136,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 								if (remainingLayers.decrementAndGet() == 0) {
 
 									//Replacement
-									if (data.getString("icon") != null)
+									if (data.getString("icon") != null && data.getString("icon").length()>20)
 										data.put("icon", "/workspace/document/" + idsCorrel.get(data.getString("icon").substring((20))));
 									for (Object p : data.getJsonArray("pages")){
 										JsonObject page = ((JsonObject) p);

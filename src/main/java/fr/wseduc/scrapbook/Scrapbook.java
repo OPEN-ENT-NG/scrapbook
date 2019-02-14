@@ -23,11 +23,7 @@ public class Scrapbook extends BaseServer {
 		MongoDbConf.getInstance().setCollection(SCRAPBOOK_COLLECTION);
 		setDefaultResourceFilter(new ShareAndOwner());
 
-		setRepositoryEvents(new MongoDbRepositoryEvents(){
-			public void exportResources(String exportId, String userId,
-					JsonArray groups, String exportPath, String locale,
-					String host, Handler<Boolean> handler) {}
-		});
+		setRepositoryEvents(new MongoDbRepositoryEvents(vertx));
 	}
 
 }

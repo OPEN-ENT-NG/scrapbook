@@ -87,12 +87,10 @@
 					</button>
 				</div>
 				<div class="display-buttons">
-					<i class="show-list"
-					   ng-class="{ selected: containsView('list', 'table-list') }"
-					   ng-click="openView('table-list', 'list')"></i>
-					<i class="show-icons"
-					   ng-class="{ selected: containsView('list', 'icons-list') }"
-					   ng-click="openView('icons-list', 'list')"></i>
+					<div class="choice-view">
+						<i class="show-icons" ng-class="{ selected: containsView('list', 'icons-list') }" ng-click="openView('icons-list', 'list')"></i>
+						<i class="show-list" ng-class="{ selected: containsView('list', 'table-list') }" ng-click="openView('table-list', 'list')"></i>
+					</div>
 				</div>
 			</nav>
 

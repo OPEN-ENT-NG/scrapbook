@@ -143,7 +143,10 @@
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" loading-panel="scrapbook-[[layer.id]]">
 				<i class="close" ng-click="removeLayer(layer)"></i>
 				<div loading-panel="scrapbook-[[layer.id]]">
-					<audio ng-src="[[layer.media.src]]" controls ng-if="layer.media.src" />
+					<div class="my-audio-wrapper">
+						<div id="audioWrapper" style="display: none"></div>
+						<audio ng-src="[[layer.media.src]]" controls ng-if="layer.media.src" ></audio>
+					</div>
 				</div>
 			</placed-block>
 		</div>
@@ -158,3 +161,16 @@
 	<button class="right-magnet" ng-click="saveScrapbook()"><i18n>save</i18n></button>
 	<button class="right-magnet" ng-click="viewScrapbook()"><i18n>show</i18n></button>
 </div>
+
+<style>
+.my-audio-wrapper{
+	position:relative;
+	margin-bottom: 0px;
+}
+.my-audio-wrapper:hover div{
+	z-index:10;
+	position: absolute;
+	width:100%;
+	height:100%
+}
+</style>

@@ -112,7 +112,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 							.put("protected", true);
 
 					//Getting distinct ids
-					if (data.getString("icon") != null)
+					if (data.getString("icon") != null && data.getString("icon").length() > 20)
 						distinctIds.add(data.getString("icon").substring(20));
 					for (Object p : data.getJsonArray("pages")){
 						JsonObject page = ((JsonObject) p);
@@ -165,6 +165,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 								handler.handle(new Either.Left<>(res.cause().getMessage()));
 						});
 					});
+					handler.handle(event.right());
 				}
 				else
 					handler.handle(event.left());

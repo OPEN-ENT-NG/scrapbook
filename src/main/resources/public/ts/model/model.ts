@@ -54,6 +54,7 @@ export const scrapbook = {
 		}
 	},
 	Scrapbook: function(data?){
+		Object.defineProperty(this, "myRights",{get : function(){ return this.rights.myRights; }})
 		this.collection(scrapbook.Page, {});
 
 		if(data){
@@ -119,6 +120,7 @@ scrapbook.Scrapbook.prototype.get = function(cb){
 		}
 
         this.updateData({
+			coverColor: content.coverColor,
             icon: content.icon,
             subTitle: content.subTitle,
             title: content.title,
@@ -195,6 +197,17 @@ scrapbook.Scrapbook.prototype.removePage = function(pageIndex){
 	})
 };
 
+scrapbook.Scrapbook.prototype.toJSON = function(){
+	return {
+		_id:this._id,
+		title: this.title,
+		subTitle: this.subTitle,
+		coverColor: this.coverColor,
+		icon: this.icon,
+		pages: this.pages.all,
+		userFolderId: this.userFolderId
+	};
+}
 scrapbook.Scrapbook.prototype.save = function(cb, sendNotification){
 	var content = {
 		title: this.title,

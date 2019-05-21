@@ -1,0 +1,278 @@
+import { Selectable, Model, Selection, Eventer, Mix } from 'entcore-toolkit';
+import http from "axios";
+import { Shareable, Rights, notify, moment, model, idiom } from 'entcore';
+import { Folders, Folder, Filters } from './folder';
+type ScrapBookData = { _id: string, owner: { userId: string, displayName: string }, trashed: number | boolean, title: string, thumbnail: string, icon: string };
+export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable {
+    static eventer = new Eventer();
+    _id: string;
+    selected: boolean;
+    thumbnail: string;
+    description: string;
+    rights: Rights<ScrapBook> = new Rights(this);
+    ownerId: string;
+    owner: { userId: string, displayName: string };
+    shared: any;
+    trashed: boolean = false;
+    title: string;
+    subTitle: string;
+    pages: any;
+    shortenedTitle: string;
+    icon: string;
+    coverColor: string;
+    modified: {
+        $date: number
+    };
+    created: {
+        $date: number
+    };
+    get lastModified(): string {
+        return moment(this.modified.$date).format('DD/MM/YYYY');
+    }
+    get hasNotIcon() {
+        return !this.hasIcon;
+    }
+    get hasIcon() {
+        return this.icon !== undefined && this.icon.trim().length > 0;
+    }
+    get icon120() {
+        return `${this.icon}?thumbnail=120x120`
+    }
+    constructor(data?: ScrapBookData) {
+        super({
+            create: '/scrapbook',
+            update: '/scrapbook/:_id',
+            sync: '/scrapbook/get/:_id'
+        });
+        this.fromJSON(data);
+    }
+    fromOldModel(arg: {
+        _id: string,
+        title: string,
+        subTitle: string,
+        coverColor: string,
+        icon: string
+        pages: any[],
+    }): ScrapBook {
+        const { _id, coverColor, icon, pages, subTitle, title } = arg;
+        this._id = _id;
+        this.coverColor = coverColor;
+        this.icon = icon;
+        this.pages = pages;
+        this.subTitle = subTitle;
+        this.title = title;
+        return this;
+    }
+    async fromJSON(data: ScrapBookData) {
+        if (data) {
+            for (let i in data) {
+                this[i] = data[i];
+            }
+            this._id = data._id;
+            this.owner = data.owner as any;
+            if (typeof data.trashed == "number") {
+                this.trashed = data.trashed != 0;
+            }
+            this.shortenedTitle = data.title || '';
+            if (this.shortenedTitle.length > 40) {
+                this.shortenedTitle = this.shortenedTitle.substr(0, 38) + '...';
+            }
+            this.icon = data.icon || "";
+        }
+        this.rights.fromBehaviours();
+    }
+    get myRights() {
+        return this.rights.myRights;
+    }
+    async save() {
+        if (this._id) {
+            const { title, subTitle, coverColor, icon, pages, trashed } = this;
+            await this.update({ title, subTitle, coverColor, icon, pages, trashed } as any);
+        }
+        else {
+            const { title, subTitle, coverColor, icon } = this;
+            const res = await this.create({ title, subTitle, coverColor, icon } as any);
+            //refresh
+            this._id = res.data._id;
+            this.owner = {
+                userId: model.me.userId,
+                displayName: model.me.username
+            }
+            this.modified = {
+                $date: new Date().getTime()
+            }
+            this.rights.fromBehaviours();
+            //update root
+            Folders.provideRessource(this);
+            Folders.root.ressources.all.push(this);
+            Folders.root.ressources.refreshFilters();
+            Folder.eventer.trigger('refresh');
+        }
+        ScrapBook.eventer.trigger('save');
+    }
+    removeIcon() {
+        this.icon = undefined;
+        Folder.eventer.trigger('change');
+    }
+    async  remove() {
+        Folders.unprovide(this);
+        await http.delete('/scrapbook/' + this._id);
+    }
+    async toTrash() {
+        this.trashed = true;
+        await this.save();
+        Folders.trash.sync();
+    }
+    async moveTo(target: Folder | string) {
+        const origins = await Folders.findFoldersContaining(this);
+        const promises = origins.map(async origin => {
+            origin.detachRessource(this._id);
+            await origin.save();
+        });
+        await Promise.all(promises);
+        if (target instanceof Folder && target._id) {
+            target.attachRessource(this._id);
+            await target.save();
+            await Folders.root.sync();
+        }
+        else {
+            await Folders.root.sync();
+            if (target === 'trash') {
+                await this.toTrash();
+            }
+        }
+    }
+    copy(): ScrapBook {
+        let data = JSON.parse(JSON.stringify(this));
+        data.published = undefined;
+        data.title = "Copie_" + data.title;
+        return Mix.castAs(ScrapBook, data);
+    }
+
+    toJSON() {
+        const { trashed } = this;
+        return {
+            trashed,
+            _id: this._id,
+            title: this.title,
+            pages: this.pages
+        };
+    }
+    private static copyScrapbooks(scrapbooks: ScrapBook[], folder?: Folder) {
+        return async (callback?: () => void) => {
+            try {
+                for (let item of scrapbooks) {
+                    const data = await http.get('/scrapbook/get/' + item._id);
+                    const content = data.data;
+                    content._id = undefined;
+                    content.title = content.title + idiom.translate('copy.title');
+                    const postObj: Partial<ScrapBook> = {
+                        title: content.title,
+                        subTitle: content.subTitle,
+                        icon: content.icon,
+                        pages: content.pages,
+                        ownerId: content.owner.userId
+                    };
+                    const dataReply = await http.post('/scrapbook/copy/' + item._id, postObj);
+                    const reply = dataReply.data;
+                    const id: string = reply._id;
+                    if (folder) {
+                        folder.ressourceIds.push(id)
+                    } else {
+                        Folders.root.ressourceIds.push(id)
+                    }
+                    const fetched = new ScrapBook({ _id: id } as any)
+                    await fetched.sync();
+                    Folders.provideRessource(fetched);
+                    Folders.root.ressources.all.push(fetched);
+                }
+                if (folder) {
+                    await folder.save();
+                }
+                await Folders.root.sync();
+                callback && callback();
+                notify.info('copy.done');
+            } catch (e) {
+                notify.error("copy.error");
+            }
+        };
+    }
+    static copyToRoot(scrapbooks: ScrapBook[], callback?: () => void) {
+        ScrapBook.copyScrapbooks(scrapbooks)(callback)
+    }
+    static copyToFolder(scrapbooks: ScrapBook[], folder: Folder, callback?: () => void) {
+        ScrapBook.copyScrapbooks(scrapbooks, folder)(callback)
+    }
+}
+
+
+export class ScrapBooks {
+    filtered: ScrapBook[];
+    sel: Selection<ScrapBook>;
+
+    get all(): ScrapBook[] {
+        return this.sel.all;
+    }
+
+    set all(list: ScrapBook[]) {
+        this.sel.all = list;
+    }
+
+    constructor() {
+        this.sel = new Selection([]);
+    }
+
+    async fill(ids: string[]): Promise<void> {
+        let scrapBooks = await Folders.ressources();
+        this.all = scrapBooks.filter(
+            w => ids.indexOf(w._id) !== -1 && !w.trashed
+        );
+        this.refreshFilters();
+    }
+
+    async duplicateSelection(): Promise<void> {
+        for (let scrapBook of this.sel.selected) {
+            let copy = scrapBook.copy();
+            await copy.save();
+            await copy.rights.fromBehaviours();
+            this.all.push(copy);
+            Folders.provideRessource(copy);
+        }
+        this.refreshFilters();
+    }
+
+    removeSelection() {
+        this.sel.selected.forEach(function (scrapBook) {
+            scrapBook.remove();
+        });
+        this.sel.removeSelection();
+        notify.info('scrapbook.removed');
+    }
+
+    async toTrash(): Promise<any> {
+        for (let scrapBook of this.all) {
+            await scrapBook.toTrash();
+        }
+    }
+
+    removeScrapBook(scrapBook: ScrapBook) {
+        let index = this.all.indexOf(scrapBook);
+        this.all.splice(index, 1);
+    }
+
+    refreshFilters() {
+        this.filtered = this.all.filter(
+            w => {
+                return Filters.shared && w.owner.userId != model.me.userId
+                    || Filters.mine && w.owner.userId == model.me.userId;
+            }
+        );
+    }
+
+    selectAll() {
+        this.sel.selectAll();
+    }
+    deselectAll() {
+        this.sel.deselectAll();
+    }
+}

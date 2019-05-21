@@ -1,0 +1,295 @@
+<script type="text/ng-template" id="folder-tree">
+    <div ng-if="folder.contains(currentFolder)">
+        <li data-ng-repeat="folder in folder.children.all">
+            <a ng-class="{ selected: currentFolder === folder, opened: folder.contains(currentFolder) }"
+               ng-click="openFolder(folder)"
+               class="folder-list-item"
+               dragdrop="dropTo(folder, $originalEvent)">
+                <i class="arrow" ng-if="folder.children.all.length"></i> [[folder.title]]
+            </a>
+            <!-- ng-if="folder.contains(currentFolder)"-->
+            <ul ng-class="{ selected: folder.contains(currentFolder), closed: !folder.contains(currentFolder) }"
+                ng-include="'folder-tree'"></ul>
+        </li>
+    </div>
+</script>
+<div>
+	<!--INFOTIP-->
+	<infotip name="scrapbook-no-mobile" class="warning zero-desktop">
+		<strong>
+			<i18n>warning.no.mobile</i18n>
+		</strong>
+	</infotip>
+	<div class="row">
+		<!--APP TITLE-->
+		<div class="row">
+			<app-title>
+				<h1 class="cell" data-reload><a href="/scrapbook"><i class="scrapbook"></i>
+						<i18n>scrapbook.title</i18n>
+					</a></h1>
+			</app-title>
+		</div>
+		<!--APP BODY-->
+		<div class="row">
+			<section class="four cell">
+				<!--FOLDER TREE-->
+				<nav class="vertical mobile-navigation" side-nav>
+					<ul>
+						<li>
+							<a ng-class="{ selected: currentFolder._id === 'root', opened: root.contains(currentFolder) }"
+								ng-click="openRoot()" dragdrop="dropTo('root', $originalEvent)">
+								<i class="arrow" ng-if="root.children.length"></i>
+								<i18n>scrapbook.myScrapbooks</i18n>
+							</a>
+							<ul>
+								<div ng-if="root.contains(currentFolder)">
+									<li ng-repeat="folder in root.children.all">
+										<a ng-click="openFolder(folder)"
+											ng-class="{ selected: currentFolder === folder, opened: folder.contains(currentFolder) }"
+											dragdrop="dropTo(folder, $originalEvent)"><i class="arrow"
+												ng-if="folder.children.all.length"></i>[[folder.title]]</a>
+										<ul ng-include="'folder-tree'"></ul>
+									</li>
+								</div>
+							</ul>
+						</li>
+						<li ng-click="openTrash()">
+							<a ng-class="{ selected: isTrashFolder() }" dragdrop="dropToTrash($originalEvent)">
+								<i18n>scrapbook.trash</i18n>
+							</a>
+						</li>
+					</ul>
+					<a class="classic-link" ng-click="display.createFolder = true" ng-disabled="isTrashFolder()" workflow="scrapbook.createFolder">
+						<i18n>create.folder</i18n>
+					</a>
+				</nav>
+			</section>
+			<section class="eight cell twelve-mobile">
+				<!--FILTERS-->
+				<div class="six cell chips">
+					<label class="chip" ng-click="currentFolder.ressources.refreshFilters()"
+						ng-class="{ selected: filters.mine }">
+						<i class="mine" tooltip="filters.mine"></i>
+						<i18n>filters.mine</i18n>
+						<input type="checkbox" ng-model="filters.mine" />
+					</label>
+					<label class="chip" ng-click="currentFolder.ressources.refreshFilters()"
+						ng-class="{ selected: filters.shared }">
+						<i class="shared" tooltip="filters.shared"></i>
+						<i18n>filters.shared</i18n>
+						<input type="checkbox" ng-model="filters.shared" />
+					</label>
+				</div>
+				<!--CONTENT-->
+				<!--MENU LIST VIEW-->
+				<nav class="six cell twelve-mobile">
+					<button ng-click="newScrapbook()" workflow="scrapbook.create" ng-disabled="isTrashFolder()" class="create-btn">
+						<i class="add"></i><span translate content="create"></span>
+					</button>
+					<div class="display-buttons">
+						<div class="choice-view">
+							<i class="show-icons" ng-class="{ selected: containsView('list', 'library/icons-list') }"
+								ng-click="openView('library/icons-list', 'list')"></i>
+							<i class="show-list" ng-class="{ selected: containsView('list', 'library/table-list') }"
+								ng-click="openView('library/table-list', 'list')"></i>
+						</div>
+					</div>
+				</nav>
+				<!--LIST VIEW-->
+				<div class="row" workflow="workspace.list">
+					<div class="row">
+						<container template="list"></container>
+					</div>
+				</div>
+			</section>
+		</div>
+		<!--TOASTER FOLDER-->
+		<section class="toggle-buttons" ng-class="{ hide: hasSelectedScrapbooks() || !hasSelectedFolders() }">
+			<div class="toggle block-container">
+				<div class="row">
+
+
+					<button class="cell" ng-click="display.moveScrapbooks = true">
+						<i18n>move</i18n>
+					</button>
+					<button class="cell" ng-click="trashSelection()">
+						<i18n>remove</i18n>
+					</button>
+				</div>
+			</div>
+		</section>
+		<!--TOASTER SCRAPBOOK-->
+		<section class="toggle-buttons" ng-class="{ hide: !hasSelectedElements() }">
+			<div class="toggle block-container">
+				<div class="row">
+					<button class="cell" ng-click="openElement(currentFolder.selection[0])"
+						ng-if="hasOneElement() && !isTrashFolder()">
+						<i18n>open</i18n>
+					</button>
+					<button class="cell" ng-click="display.editFolder = true"
+						ng-if="hasOneFolder() && !isTrashFolder()">
+						<i18n>rename</i18n>
+					</button>
+					<resource-right name="manager" resource="currentFolder.selection">
+						<button class="cell" ng-click="editInfos()" ng-if="hasOneScrapbook() && !isTrashFolder()">
+							<i18n>properties</i18n>
+						</button>
+					</resource-right>
+					<resource-right name="manager" resource="currentFolder.selection">
+						<button class="cell" ng-click="share()" ng-if="!isTrashFolder() && !hasSelectedFolders()">
+							<i18n>share</i18n>
+						</button>
+					</resource-right>
+					<button class="cell" workflow="scrapbook.createFolder" ng-click="display.moveScrapbooks = true" ng-if="!isTrashFolder()">
+						<i18n>move</i18n>
+					</button>
+					<resource-right name="read" resource="currentFolder.selection">
+						<button class="cell" ng-click="copyInMyScrapbooks()" workflow="scrapbook.create"
+							ng-if="!isTrashFolder() && !hasSelectedFolders()">
+							<i18n>scrapbook.copy</i18n>
+						</button>
+					</resource-right>
+					<resource-right name="manager" resource="currentFolder.selection">
+						<button class="cell" ng-click="trashSelection()" ng-if="!isTrashFolder()">
+							<i18n>remove</i18n>
+						</button>
+					</resource-right>
+					<!--TRASH-->
+					<resource-right name="manager" resource="currentFolder.selection">
+						<button class="cell" ng-click="restore()" ng-if="isTrashFolder()">
+							<i18n>restore</i18n>
+						</button>
+					</resource-right>
+					<resource-right name="manager" resource="currentFolder.selection">
+						<button class="cell" ng-click="removeSelection()" ng-if="isTrashFolder()">
+							<i18n>remove</i18n>
+						</button>
+					</resource-right>
+				</div>
+			</div>
+		</section>
+	</div>
+	<!--##########################LIGHTBOXES########################-->
+	<!--CREATE FOLDER LIGHTBOX-->
+	<lightbox show="display.createFolder" on-close="display.createFolder = false">
+		<h2>
+			<i18n>create.folder</i18n>
+		</h2>
+		<div class="row">
+			<label class="three cell">
+				<i18n>folder.title</i18n>
+			</label>
+			<input class="nine cell" type="text" ng-model="create.userFolder.title" />
+		</div>
+		<div class="row">
+			<button ng-click="createUserFolder()" ng-disabled="!create.userFolder.title" class="right-magnet">
+				<i18n>create</i18n>
+			</button>
+			<button class="cancel right-magnet" ng-click="display.createFolder = false;">
+				<i18n>cancel</i18n>
+			</button>
+		</div>
+	</lightbox>
+	<!--MOVE LIGHTBOX-->
+	<lightbox show="display.moveScrapbooks" on-close="display.moveScrapbooks = false">
+		<script type="text/ng-template" id="folder-management">
+			<a 
+				ng-class="{ selected: move.targetFolder === f }" 
+				ng-click="move.targetFolder = f"
+				ng-if="!selectionContains(f)">
+				<span ng-if="f._id!='root'">[[f.title]]</span>
+				<span ng-if="f._id=='root'"><i18n>scrapbook.myScrapbooks</i18n></span>
+			</a>
+			<ul class="row" ng-if="!selectionContains(f)">
+				<li ng-repeat="f in f.children.all" ng-include="'folder-management'"></li>
+			</ul>
+		</script>
+		<h2>
+			<i18n>move</i18n>
+		</h2>
+		<hr class="row" />
+		<div class="row">
+			<nav class="vertical">
+				<nav class="vertical" ng-init="f=root">
+					<ul>
+						<li data-ng-include="'folder-management'"></li>
+					</ul>
+				</nav>
+			</nav>
+			<a ng-if="move.targetFolder && !move.newFolder" ng-click="move.newFolder = true"
+				class="twelve cell vertical-spacing">
+				<i18n>create.folder</i18n>
+			</a>
+			<div class="row vertical-spacing" ng-if="move.newFolder">
+				<input type="text" ng-model="create.userFolder.title" class="cell five" />
+				<button ng-click="createUserFolder(); move.newFolder = false;" class="cell">
+					<i18n>create</i18n>
+				</button>
+			</div>
+			<hr class="row" />
+			<div class="row">
+				<button ng-click="domove();display.moveScrapbooks=false" class="right-magnet"
+					ng-disabled="!move.targetFolder">
+					<i18n>move</i18n>
+				</button>
+				<button type="button" class="cancel right-magnet" ng-click="display.moveScrapbooks=false">
+					<i18n>cancel</i18n>
+				</button>
+			</div>
+		</div>
+	</lightbox>
+	<!--EDIT FOLDER LIGHTBOX-->
+	<lightbox show="display.editFolder" on-close="display.editFolder = false;">
+		<h2>
+			<i18n>edit</i18n>
+		</h2>
+		<div class="row">
+			<label class="three cell">
+				<i18n>title</i18n>
+			</label>
+			<input class="nine cell" type="text" ng-model="currentFolder.selection[0].title" i18n-placeholder="scrapbook.folder.placeholder"/>
+		</div>
+		<div class="row">
+			<button class="right-magnet" ng-click="currentFolder.selection[0].save(); display.editFolder = false;">
+				<i18n>edit</i18n>
+			</button>
+			<button class="cancel right-magnet" ng-click="display.editFolder = false">
+				<i18n>cancel</i18n>
+			</button>
+		</div>
+	</lightbox>
+	<!--REMOVE FOLDER LIGHTBOX-->
+	<lightbox show="display.removeFolder" on-close="display.removeFolder = false;">
+		<h2>
+			<i18n>remove</i18n>
+		</h2>
+		<p>
+			<i18n>folder.remove.confirm</i18n>
+		</p>
+		<div class="row">
+			<button class="right-magnet" ng-click="trashSelection(); display.removeFolder = false;">
+				<i18n>remove</i18n>
+			</button>
+			<button class="cancel right-magnet" ng-click="display.removeFolder = false;">
+				<i18n>cancel</i18n>
+			</button>
+		</div>
+	</lightbox>
+	<!--REMOVE SCRAPBOOK LIGHTBOX-->
+	<lightbox show="display.removeScrapbooks" on-close="display.removeScrapbooks = false;">
+		<h2>
+			<i18n>remove</i18n>
+		</h2>
+		<p>
+			<i18n>scrapbook.remove.confirm</i18n>
+		</p>
+		<div class="row">
+			<button class="right-magnet" ng-click="removeSelection(); display.removeScrapbooks = false;">
+				<i18n>remove</i18n>
+			</button>
+			<button class="cancel right-magnet" ng-click="display.removeScrapbooks = false;">
+				<i18n>cancel</i18n>
+			</button>
+		</div>
+	</lightbox>
+</div>

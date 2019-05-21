@@ -1,0 +1,59 @@
+<infotip name="scrapbook-explorer-tutorial" class="info only-desktop">
+	<strong>
+		<i18n>tuto.title</i18n>
+	</strong><br>
+	<strong>
+		<i18n>tuto.action.select</i18n>
+	</strong>
+	<i18n>tuto.text.select</i18n><br>
+	<strong>
+		<i18n>tuto.action.open</i18n>
+	</strong>
+	<i18n>tuto.text.open</i18n>
+</infotip>
+<!--view-->
+<article class="icons-view">
+	<header>&nbsp;</header>
+	<div class="icons-view">
+		<!--folders -->
+		<div ng-repeat="userFolder in currentFolder.children.all | filter:searchFolder" class="element">
+			<explorer ng-model="userFolder.selected" on-open="openFolder(userFolder)"
+				dragdrop="dropTo(userFolder, $originalEvent)">
+				<div dragstart ng-model="userFolder._id">
+					<div class="img container">
+						<div>
+							<i class="folder-large"></i>
+						</div>
+					</div>
+					<legend>
+						<a class="medium-text">
+							[[userFolder.title]]
+						</a>
+					</legend>
+				</div>
+			</explorer>
+		</div>
+		<!--scrapbooks-->
+		<div ng-repeat="scrapbook in currentFolder.ressources.filtered | filter:searchScrapbook" class="element">
+			<explorer ng-model="scrapbook.selected" on-open="openScrapbook(scrapbook)">
+				<div dragstart ng-model="scrapbook._id">
+					<div class="img container">
+						<div>
+							<img class="twelve" skin-src="/img/illustrations/scrapbook.png"
+								ng-if="scrapbook.hasNotIcon" />
+							<img class="twelve" image-lazy-load="scrapbook.icon120" ng-if="scrapbook.hasIcon" />
+						</div>
+					</div>
+					<i ng-if="scrapbook.shared.length > 0 && currentFolder.name !== 'trash'" class="shared inline"></i>
+					<legend>
+						<a class="medium-text">
+							[[scrapbook.title]]
+						</a>
+						<a href="/userbook/annuaire#[[scrapbook.owner.userId]]"><strong
+								class="small-text">[[scrapbook.owner.displayName]]</strong></a>
+					</legend>
+				</div>
+			</explorer>
+		</div>
+	</div>
+</article>

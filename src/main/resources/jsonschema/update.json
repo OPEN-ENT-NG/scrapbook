@@ -7,7 +7,7 @@
 		"subTitle"	: 	{ "type": "string" },
 		"icon"		: 	{ "type": "string" },
 		"coverColor": 	{ "type": "string" },
-		"userFolderId": { "type": "string" },
+		"trashed"		: 	{ "type": "boolean" },
 		"pages": {
 			"type" : "array",
 			"items" : {

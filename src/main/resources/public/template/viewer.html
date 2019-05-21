@@ -41,16 +41,16 @@
 		</div>
 	</div>
 </section>
-<div class="row">
+<div class="row" ng-if="scrapbook">
 	<plus class="right-magnet">
-		<behaviour resource="scrapbook" name="manager">
+		<resource-right name="manager" resource="scrapbook">
 			<button ng-click="editInfos()"><i18n>properties</i18n></button>
-		</behaviour>
+		</resource-right>
 		<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>
 
 	</plus>
 
-	<behaviour resource="scrapbook" name="contrib" class="right-magnet cell">
+	<resource-right resource="scrapbook" name="contrib" class="right-magnet cell">
 		<button ng-click="editScrapbook()" class="right-magnet"><i18n>edit</i18n></button>
-	</behaviour>
+	</resource-right>
 </div>

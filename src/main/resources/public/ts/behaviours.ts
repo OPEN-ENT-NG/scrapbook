@@ -20,6 +20,17 @@ Behaviours.register('scrapbook', {
 			create: 'fr.wseduc.scrapbook.controllers.ScrapbookController|createScrapbook',
 			print: 'fr.wseduc.scrapbook.controllers.ScrapbookController|print',
 			createFolder: "fr.wseduc.scrapbook.controllers.FolderController|add"
+		},
+		resource: {
+			read: {
+				right: "fr-wseduc-scrapbook-controllers-ScrapbookController|getScrapbook"
+			},
+			contrib: {
+				right: "fr-wseduc-scrapbook-controllers-ScrapbookController|updateScrapbook"
+			},
+			manager: {
+				right: "fr-wseduc-scrapbook-controllers-ScrapbookController|addRights"
+			}
 		}
 	},
 	dependencies: {},

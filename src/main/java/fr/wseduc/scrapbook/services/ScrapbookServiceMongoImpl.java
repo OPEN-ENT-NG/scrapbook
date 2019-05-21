@@ -59,9 +59,19 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		QueryBuilder query = new QueryBuilder();
 
 		switch(folder) {
-			case "listOwner":
-				query = QueryBuilder.start("owner.userId").is(user.getUserId()).and(QueryBuilder.start("trashed").is(0).get());
+			case "all": {
+				//owner
+				final QueryBuilder owner = QueryBuilder.start("owner.userId").is(user.getUserId());
+				//shared
+				final List<DBObject> groups = new ArrayList<>();
+				groups.add(QueryBuilder.start("userId").is(user.getUserId()).get());
+				for (String gpId : user.getGroupsIds()) {
+					groups.add(QueryBuilder.start("groupId").is(gpId).get());
+				}
+				final QueryBuilder sharedQuery = QueryBuilder.start("shared").elemMatch(new QueryBuilder().or(groups.toArray(new DBObject[groups.size()])).get());
+				query = new QueryBuilder().or(owner.get(), sharedQuery.get());
 				break;
+			}
 			case "listShared":
 				List<DBObject> groups = new ArrayList<>();
 				groups.add(QueryBuilder.start("userId").is(user.getUserId()).get());
@@ -72,6 +82,10 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 				break;
 			case "listTrashed":
 				query = QueryBuilder.start("owner.userId").is(user.getUserId()).and(QueryBuilder.start("trashed").is(1).get());
+				break;
+			case "listOwner":
+			default:
+				query = QueryBuilder.start("owner.userId").is(user.getUserId()).and(QueryBuilder.start("trashed").is(0).get());
 				break;
 		}
 

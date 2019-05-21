@@ -80,5 +80,18 @@
   "tuto.text.select": "pour sélectionner et accéder au menu d'options,",
   "tuto.action.open": "Double-cliquez",
   "tuto.text.open": "pour ouvrir un dossier ou un cahier.",
-  "warning.no.mobile": "L'édition du cahier multimédia n'est pas optimisée sur support mobile. Pour toute modification, nous vous recommandons d'utiliser un ordinateur."
+  "warning.no.mobile": "L'édition du cahier multimédia n'est pas optimisée sur support mobile. Pour toute modification, nous vous recommandons d'utiliser un ordinateur.",
+  "rename": "Renommer",
+  "filters.mine": "Mes cahiers",
+  "filters.public": "Cahiers publics",
+  "filters.shared": "Les cahiers partagés avec moi",
+  "scrapbook.selection.trashed": "Les élements ont été déplacés vers la corbeille",
+  "scrapbook.selection.removed": "Les élements ont été supprimés",
+  "scrapbook.selection.trashed.one": "Le cahier a été déplacé vers la corbeille",
+  "tooltip.shared": "Cahier partagé",
+  "tooltip.manager": "Gestionnaire",
+  "tooltip.update": "Contributeur",
+  "tooltip.read": "Lecteur",
+  "scrapbook.folder.placeholder": "Nom du dossier",
+  "scrapbook.share.varyingrights": "Attention, vous allez modifier des droits de partage sur plusieurs cahiers : tous les cahiers sélectionnés seront affectés"
 }

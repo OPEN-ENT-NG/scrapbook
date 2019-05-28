@@ -8,39 +8,41 @@
 
 <hr>
 
-<section class="scrapbook" ng-class="{ cover: scrapbook.pageIndex === 0 }">
+<div class="scrapbook-wrapper" id="scrapbook-wrapper" ng-style="{height: 630 * display.scale + 'px'}">
+	<section class="scrapbook" ng-class="{ cover: scrapbook.pageIndex === 0 }" ng-style="{'transform': display.transformStyle, 'transform-origin': 'top left', 'max-width': 'default'}">
 
-	<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
+		<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
 
-	<div class="flip-left" ng-click="previousPage()">
-		<div class="left-arrow" ng-class="{ disabled: scrapbook.pageIndex < 1 }"></div>
-	</div>
-	<div class="flip-right" ng-click="nextPage()">
-		<div class="right-arrow" ng-class="{ disabled: scrapbook.pageIndex === scrapbook.pages.length() - 1 }"></div>
-	</div>
-	<div class="cover" ng-if="scrapbook.pageIndex === 0" ng-class="{ disabled: scrapbook.pageIndex < scrapbook.pages.all.length }">
-		<h1 ng-class="{ 'cover-white': scrapbook.coverColor === 'white' }">[[scrapbook.title]]</h1>
-		<h2 ng-class="{ 'cover-white': scrapbook.coverColor === 'white' }">[[scrapbook.subTitle]]</h2>
-		<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
-	</div>
-	<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()" ng-if="scrapbook.pageIndex !== 0">
-		<div ng-repeat="layer in layers.all">
-			<placed-block ng-if="layer.media.type !== 'audio'" x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-				<div class="image-container" ng-if="layer.media.type === 'image'">
-					<img ng-src="[[layer.media.src]]" />
-				</div>
-				<div ng-if="layer.media.type === 'text' || layer.media.type === 'video'" bind-html="layer.media.src"></div>
-			</placed-block>
-			<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
-						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-				<audio ng-src="[[layer.media.src]]" controls />
-			</placed-block>
+		<div class="flip-left" ng-click="previousPage()">
+			<div class="left-arrow" ng-class="{ disabled: scrapbook.pageIndex < 1 }"></div>
 		</div>
-		<div class="scrapbook-pagination">
-			<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
+		<div class="flip-right" ng-click="nextPage()">
+			<div class="right-arrow" ng-class="{ disabled: scrapbook.pageIndex === scrapbook.pages.length() - 1 }"></div>
 		</div>
-	</div>
-</section>
+		<div class="cover" ng-if="scrapbook.pageIndex === 0" ng-class="{ disabled: scrapbook.pageIndex < scrapbook.pages.all.length }">
+			<h1 ng-class="{ 'cover-white': scrapbook.coverColor === 'white' }">[[scrapbook.title]]</h1>
+			<h2 ng-class="{ 'cover-white': scrapbook.coverColor === 'white' }">[[scrapbook.subTitle]]</h2>
+			<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
+		</div>
+		<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()" ng-if="scrapbook.pageIndex !== 0">
+			<div ng-repeat="layer in layers.all">
+				<placed-block ng-if="layer.media.type !== 'audio'" x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+					<div class="image-container" ng-if="layer.media.type === 'image'">
+						<img ng-src="[[layer.media.src]]" />
+					</div>
+					<div ng-if="layer.media.type === 'text' || layer.media.type === 'video'" bind-html="layer.media.src"></div>
+				</placed-block>
+				<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
+							x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+					<audio ng-src="[[layer.media.src]]" controls />
+				</placed-block>
+			</div>
+			<div class="scrapbook-pagination">
+				<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
+			</div>
+		</div>
+	</section>
+</div>
 <div class="row" ng-if="scrapbook">
 	<plus class="right-magnet">
 		<resource-right name="manager" resource="scrapbook">

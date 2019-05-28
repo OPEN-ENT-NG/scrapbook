@@ -1,4 +1,4 @@
-import { moment, template } from "entcore";
+import { moment, template, angular } from "entcore";
 import { ng } from "entcore";
 import { FolderDelegate, FolderControllerScope } from "./folder";
 import { ScrapbookControllerScope } from "./scrapbook";
@@ -16,14 +16,24 @@ interface MainControllerScope extends ScrapbookControllerScope, FolderController
 		createFolder?: boolean
 		moveScrapbooks?: boolean
 		searchText?: string
+		scale?: number;
+		transformStyle?: string;
 	}
 	viewList(): void;
 	openView(name: string, container: string): void;
 	containsView(name: string, container: string): void;
+
+	/**
+	 * Updates the display scale of the scrapbook. Call it whenever the <div#scrapbook-wrapper> can be resized.
+	 */
+	computeScale: () => void;
 }
-export const mainController = ng.controller('MainController', ['$scope', '$rootScope', 'model', 'route', ($scope: MainControllerScope, $rootScope, model, route) => {
+export const mainController = ng.controller('MainController', ['$scope', '$rootScope', '$window', 'model', 'route', ($scope: MainControllerScope, $rootScope, $window, model, route) => {
 	$scope.viewsContainers = {};
-	$scope.display = {};
+	$scope.display = {
+		scale: 1,
+		transformStyle: "none"
+	};
 	$scope.safeApply = function (fn?) {
 		const phase = this.$root && this.$root.$$phase;
 		if (phase == '$apply' || phase == '$digest') {
@@ -77,6 +87,25 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 	$rootScope.longDate = function (dateStr) {
 		return moment(dateStr).format('DD MMMM YYYY')
 	};
+
+	$scope.computeScale = () => {
+		const wrapperElement = document.getElementById("scrapbook-wrapper");
+		if (!wrapperElement) return;
+		const baseWidth = 900; // Width, in pixels, that correspond to scale 1.
+		const actualWidth = wrapperElement.offsetWidth;
+		$scope.display.scale = actualWidth / baseWidth;
+		if (!$scope.display.scale) return;
+		$scope.display.scale = $scope.display.scale > 1 ? 1 : $scope.display.scale;
+		$scope.display.transformStyle = `scale(${$scope.display.scale})`;
+		$scope.$apply();
+	}
+	$scope.computeScale();
+	var w = angular.element($window);
+	w.bind('resize', function () {
+		$scope.computeScale();
+		console.log("RESIZE", $scope.display.scale);
+	});
+
 	//start delegate after
 	FolderDelegate($scope, $rootScope);
 }]);

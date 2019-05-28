@@ -193,12 +193,12 @@
 	<!--MOVE LIGHTBOX-->
 	<lightbox show="display.moveScrapbooks" on-close="display.moveScrapbooks = false">
 		<script type="text/ng-template" id="folder-management">
-			<a 
-				ng-class="{ selected: move.targetFolder === f }" 
+			<a
+				ng-class="{ selected: move.targetFolder === f }"
 				ng-click="move.targetFolder = f"
 				ng-if="!selectionContains(f)">
-				<span ng-if="f._id!='root'">[[f.title]]</span>
-				<span ng-if="f._id=='root'"><i18n>scrapbook.myScrapbooks</i18n></span>
+				<span class="no-border no-background" ng-if="f._id!='root'">[[f.title]]</span>
+				<span class="no-border no-background" ng-if="f._id=='root'"><i18n>scrapbook.myScrapbooks</i18n></span>
 			</a>
 			<ul class="row" ng-if="!selectionContains(f)">
 				<li ng-repeat="f in f.children.all" ng-include="'folder-management'"></li>

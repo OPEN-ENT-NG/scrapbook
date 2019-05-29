@@ -18,6 +18,9 @@ interface MainControllerScope extends ScrapbookControllerScope, FolderController
 		searchText?: string
 		scale?: number;
 		transformStyle?: string;
+		transformStyleInverse?: string;
+		baseWidth?: number; // Base width of a scrap-book. 900px;
+		baseHeight?: number; // Base height of a scrap-book. 630px;
 	}
 	viewList(): void;
 	openView(name: string, container: string): void;
@@ -32,7 +35,9 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 	$scope.viewsContainers = {};
 	$scope.display = {
 		scale: 1,
-		transformStyle: "none"
+		transformStyle: "none",
+		baseWidth: 900,
+		baseHeight: 630
 	};
 	$scope.safeApply = function (fn?) {
 		const phase = this.$root && this.$root.$$phase;
@@ -90,16 +95,17 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 
 	$scope.computeScale = () => {
 		const wrapperElement = document.getElementById("scrapbook-wrapper");
+		console.log("wrapperElement", wrapperElement);
 		if (!wrapperElement) return;
-		const baseWidth = 900; // Width, in pixels, that correspond to scale 1.
 		const actualWidth = wrapperElement.offsetWidth;
-		$scope.display.scale = actualWidth / baseWidth;
+		console.log("actualWidth", actualWidth);
+		$scope.display.scale = actualWidth / $scope.display.baseWidth;
 		if (!$scope.display.scale) return;
 		$scope.display.scale = $scope.display.scale > 1 ? 1 : $scope.display.scale;
 		$scope.display.transformStyle = `scale(${$scope.display.scale})`;
-		$scope.$apply();
+		$scope.display.transformStyleInverse = `scale(${1 / $scope.display.scale})`;
+		$scope.safeApply();
 	}
-	$scope.computeScale();
 	var w = angular.element($window);
 	w.bind('resize', function () {
 		$scope.computeScale();

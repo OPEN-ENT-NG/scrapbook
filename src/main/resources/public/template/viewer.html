@@ -8,8 +8,8 @@
 
 <hr>
 
-<div class="scrapbook-wrapper" id="scrapbook-wrapper" ng-style="{height: 630 * display.scale + 'px'}">
-	<section class="scrapbook" ng-class="{ cover: scrapbook.pageIndex === 0 }" ng-style="{'transform': display.transformStyle, 'transform-origin': 'top left', 'max-width': 'default'}">
+<div class="scrapbook-wrapper" id="scrapbook-wrapper" ng-style="{height: display.baseHeight * display.scale + 'px'}">
+	<section class="scrapbook" ng-init="computeScale()" ng-class="{ cover: scrapbook.pageIndex === 0 }" ng-style="{'transform': display.transformStyle, width: display.baseWidth, height: display.baseHeight}">
 
 		<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
 
@@ -37,7 +37,7 @@
 					<audio ng-src="[[layer.media.src]]" controls />
 				</placed-block>
 			</div>
-			<div class="scrapbook-pagination">
+			<div class="scrapbook-pagination" ng-style="{'transform': display.transformStyleInverse, 'transform-origin': 'bottom right'}">
 				<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 			</div>
 		</div>

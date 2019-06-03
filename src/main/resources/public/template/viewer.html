@@ -62,7 +62,7 @@
 				</placed-block>
 			</div>
 		</div>
-		<div class="scrapbook-pagination right-magnet top-spacing-four" ng-style="{'transform': display.transformStyleInverse, 'transform-origin': 'bottom right'}">
+		<div ng-if="scrapbook.pageIndex !== 0" class="scrapbook-pagination right-magnet top-spacing-four" ng-style="{'transform': display.transformStyleInverse, 'transform-origin': 'bottom right'}">
 			<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 		</div>
 	</section>

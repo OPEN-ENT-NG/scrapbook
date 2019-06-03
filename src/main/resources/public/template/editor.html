@@ -9,11 +9,6 @@
 			[[scrapbook.title]]
 		</li>
 	</ul>
-	<div class="row">
-		<button class="right-magnet" ng-click="copyPageIn()"><i18n>copy</i18n></button>
-		<button class="right-magnet cancel" ng-click="display.copyPage = false"><i18n>cancel</i18n></button>
-
-	</div>
 </lightbox>
 
 <lightbox show="display.orderPages" on-close="applyOrder()" class="scrapbook-thumbnails">
@@ -21,7 +16,7 @@
 	<div class="row drawing-zone" style="height: auto">
 		<ul sortable-list ng-if="display.orderPages" style="margin-bottom: 120px;">
 			<li ng-repeat="page in scrapbook.pages.rest(1) | orderBy:'index'" sortable-element ng-model="page.index">
-				<section class="scrapbook">
+				<section class="scrapbook" ng-style="{width: display.baseWidth, height: display.baseHeight}">
 
 					<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
 					<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl(page) }" ng-class="getBackgroundColor(page)">
@@ -84,30 +79,19 @@
 		</div>
 		<color-select ng-model="scrapbook.getPage(scrapbook.pageIndex).backgroundColor" tooltip="scrapbook.addBackgroundColor"></color-select>
 	</div>
-
-	<div class="scrapbook-pagination right-magnet cell">
-		<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
+	<div class="toolbuttons right-magnet">
+		<button class="right-magnet" ng-click="saveScrapbook()"><i18n>save</i18n></button>
+		<button class="right-magnet" ng-click="viewScrapbook()"><i18n>show</i18n></button>
 	</div>
-
-	<div class="scrapbook-addpage">
-		<button ng-click="newPage()"><i18n>scrapbook.pages.add</i18n></button>
-		<plus>
-			<button ng-click="display.orderPages = true"><i18n>scrapbook.pages.organize</i18n></button>
-			<button ng-click="duplicatePage()"><i18n>scrapbook.pages.duplicate</i18n></button>
-			<button ng-click="display.copyPage = true" ng-if="scrapbook.pageIndex > 0"><i18n>copy.page</i18n></button>
-			<button ng-click="removePage()"><i18n>scrapbook.pages.remove</i18n></button>
-		</plus>
-	</div>
-
 </nav>
 <nav class="scrapbook-buttons row" ng-if="scrapbook.pageIndex === 0">
-	<div class="scrapbook-pagination right-magnet cell">
-		<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
+	<div class="toolbuttons right-magnet">
+		<button class="right-magnet" ng-click="saveScrapbook()"><i18n>save</i18n></button>
+		<button class="right-magnet" ng-click="viewScrapbook()"><i18n>show</i18n></button>
 	</div>
-	<a class="right-magnet cell horizontal-spacing-twice" ng-click="newPage()"><i18n>scrapbook.pages.add</i18n></a>
 </nav>
-<section class="scrapbook" ng-class="{ cover: scrapbook.pageIndex === 0 }">
-	<div class="bloc-svg"   ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
+<section class="scrapbook" ng-class="{ cover: scrapbook.pageIndex === 0 }" ng-style="{width: display.baseWidth, height: display.baseHeight}">
+	<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
 	<div class="flip-left" ng-click="previousPage()">
 		<div class="left-arrow" ng-class="{ disabled: scrapbook.pageIndex < 1 }"></div>
 	</div>
@@ -151,16 +135,19 @@
 			</placed-block>
 		</div>
 	</div>
+	<div class="row top-spacing-four">
+		<div class="scrapbook-pagination right-magnet cell">
+			<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
+		</div>
+		<div class="scrapbook-addpage right-magnet">
+			<button ng-click="removePage()"><i18n>scrapbook.pages.remove</i18n></button>
+			<button ng-click="newPage()"><i18n>scrapbook.pages.add</i18n></button>
+			<!-- <plus>
+				<button ng-click="display.copyPage = true" ng-if="scrapbook.pageIndex > 0"><i18n>copy.page</i18n></button>
+			</plus> -->
+		</div>
+	</div>
 </section>
-<div class="row">
-	<behaviour resource="scrapbook" name="manager">
-		<plus class="right-magnet">
-				<button ng-click="editInfos()"><i18n>properties</i18n></button>
-		</plus>
-	</behaviour>
-	<button class="right-magnet" ng-click="saveScrapbook()"><i18n>save</i18n></button>
-	<button class="right-magnet" ng-click="viewScrapbook()"><i18n>show</i18n></button>
-</div>
 
 <style>
 .my-audio-wrapper{

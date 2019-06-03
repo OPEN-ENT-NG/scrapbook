@@ -1,5 +1,28 @@
 <div class="row">
 	<header class="infos-block cell block-container">
+		<div class="right-magnet" ng-if="scrapbook">
+			<plus class="right-magnet" ng-if="scrapbook.pageIndex === 0">
+				<resource-right name="manager" resource="scrapbook">
+					<!-- ADD BUTTON : SHARE -->
+					<button ng-click="editInfos()"><i18n>properties</i18n></button>
+					<button ng-click="display.orderPages = true"><i18n>scrapbook.pages.organize</i18n></button>
+				</resource-right>
+				<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>
+			</plus>
+
+			<plus class="right-magnet" ng-if="scrapbook.pageIndex > 0">
+				<resource-right name="manager" resource="scrapbook">
+					<button ng-click="display.orderPages = true"><i18n>scrapbook.pages.organize</i18n></button>
+					<button ng-click="duplicatePage()"><i18n>scrapbook.pages.duplicate</i18n></button>
+					<button ng-click="copyPageIn()"><i18n>copy</i18n></button>
+					<!-- ADD BUTTON : DELETE PAGE -->
+				</resource-right>
+				<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>
+			</plus>
+			<resource-right resource="scrapbook" name="contrib" class="right-magnet cell">
+				<button ng-click="editScrapbook()" class="right-magnet"><i18n>edit</i18n></button>
+			</resource-right>
+		</div>
 		<h2>[[scrapbook.title]]</h2>
 		<em translate content="scrapbook.infos"></em>
 	</header>
@@ -37,22 +60,9 @@
 					<audio ng-src="[[layer.media.src]]" controls />
 				</placed-block>
 			</div>
-			<div class="scrapbook-pagination" ng-style="{'transform': display.transformStyleInverse, 'transform-origin': 'bottom right'}">
-				<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
-			</div>
+		</div>
+		<div class="scrapbook-pagination right-magnet top-spacing-four" ng-style="{'transform': display.transformStyleInverse, 'transform-origin': 'bottom right'}">
+			<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
 		</div>
 	</section>
-</div>
-<div class="row" ng-if="scrapbook">
-	<plus class="right-magnet">
-		<resource-right name="manager" resource="scrapbook">
-			<button ng-click="editInfos()"><i18n>properties</i18n></button>
-		</resource-right>
-		<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>
-
-	</plus>
-
-	<resource-right resource="scrapbook" name="contrib" class="right-magnet cell">
-		<button ng-click="editScrapbook()" class="right-magnet"><i18n>edit</i18n></button>
-	</resource-right>
 </div>

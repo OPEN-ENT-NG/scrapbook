@@ -1,5 +1,3 @@
-
-
 /* svg mode cover */
 .scrapbook.cover .bloc-svg {
     .scrapbook-svg {
@@ -179,7 +177,6 @@ nav.scrapbook-buttons{
                 background: darken(nth($colorz, $i), 15%);
             }
         }
-
     }
 
     .scrapbook-addpage{
@@ -242,6 +239,7 @@ section.scrapbook {
     .drawing-zone {
         width: 100%;
         height: 100%;
+        min-width: 75px;
         z-index: 1;
         background-repeat: no-repeat;
         background-position: center;
@@ -332,50 +330,16 @@ section.scrapbook {
         }
     }
 
-    .scrapbook-pagination {
-        position: absolute;
-        bottom: 0;
-        right: 0;
+    editor-toolbar {
+      min-width: 410px;
+      @include box-shadow(1px,1px,5px);
     }
 
     .drawing-zone {
         overflow: visible;
-
-        &.orange {
-            background-color: $orange;
-        }
-
-        &.pink {
-            background-color: $red;
-        }
-
-        &.purple {
-            background-color: $purple;
-        }
-
-        &.blue {
-            background-color: $cyan;
-        }
-
-        &.green {
-            background-color: $green;
-        }
-
-        &.black {
-            background-color: $black;
-        }
-
-        &.white {
-            background-color: $white;
-        }
-
-        &.transparent {
-            background-color: transparent;
-        }
-
         article.media {
             padding: 0;
-            border: 1px dashed $warning-color-hover;
+            border: 2px dashed rgba($grey,0.8);
 
             iframe {
                 pointer-events: none;
@@ -407,6 +371,48 @@ section.scrapbook {
             i.close{
                 display: block;
             }
+        }
+        &.orange {
+            background-color: $orange;
+            article.media {
+              border-color: rgba($white, 0.8)!important;
+            }
+        }
+        &.pink {
+            background-color: $red;
+            article.media {
+              border-color: rgba($white, 0.8)!important;
+            }
+        }
+        &.purple {
+            background-color: $purple;
+            article.media {
+              border-color: rgba($white, 0.8)!important;
+            }
+        }
+        &.blue {
+            background-color: $cyan;
+            article.media {
+              border-color: rgba($white, 0.8)!important;
+            }
+        }
+        &.green {
+            background-color: $green;
+            article.media {
+              border-color: rgba($white, 0.8)!important;
+            }
+        }
+        &.black {
+            background-color: $black;
+            article.media {
+              border-color: rgba($white, 0.8)!important;
+            }
+        }
+        &.white {
+            background-color: $white;
+        }
+        &.transparent {
+            background-color: transparent;
         }
     }
 }

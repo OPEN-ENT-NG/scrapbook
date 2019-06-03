@@ -5,16 +5,18 @@ nav.scrapbook-buttons {
     background: $light-grey;
     @include border-radius-top();
     border-bottom: 1px solid $medium-grey;
-    padding: 4px;
-    height: 43px;
-
-///////
+    padding: 0 5px;
+    height: 55px;
+    .toolbuttons {
+      margin-top: 7px;
+    }
     .toolbar {
         height: 33px;
         float: left;
         background: $white;
         border-radius: 5px;
-
+        padding: 5px;
+        margin: 5px 0;
         p {
             color: $darkest-grey;
             line-height: 33px;

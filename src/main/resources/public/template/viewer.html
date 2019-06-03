@@ -20,7 +20,8 @@
 				<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>
 			</plus>
 			<resource-right resource="scrapbook" name="contrib" class="right-magnet cell">
-				<button ng-click="editScrapbook()" class="right-magnet"><i18n>edit</i18n></button>
+				<button ng-if="display.isEditable" ng-click="editScrapbook()" class="right-magnet"><i18n>edit</i18n></button>
+				<button ng-if="!display.isEditable" ng-click="editScrapbook()" class="right-magnet" disabled tooltip="scrapbook.editLandscapeOnly"><i18n>edit</i18n></button>
 			</resource-right>
 		</div>
 		<h2>[[scrapbook.title]]</h2>

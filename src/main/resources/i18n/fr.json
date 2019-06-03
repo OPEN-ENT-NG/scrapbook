@@ -93,5 +93,6 @@
   "tooltip.update": "Contributeur",
   "tooltip.read": "Lecteur",
   "scrapbook.folder.placeholder": "Nom du dossier",
-  "scrapbook.share.varyingrights": "Attention, vous allez modifier des droits de partage sur plusieurs cahiers : tous les cahiers sélectionnés seront affectés"
+  "scrapbook.share.varyingrights": "Attention, vous allez modifier des droits de partage sur plusieurs cahiers : tous les cahiers sélectionnés seront affectés",
+  "scrapbook.editLandscapeOnly": "Orientez votre écran en mode paysage pour modifier de cahier multimédia"
 }

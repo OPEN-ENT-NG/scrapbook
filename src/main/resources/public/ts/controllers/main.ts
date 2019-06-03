@@ -21,6 +21,7 @@ interface MainControllerScope extends ScrapbookControllerScope, FolderController
 		transformStyleInverse?: string;
 		baseWidth?: number; // Base width of a scrap-book. 900px;
 		baseHeight?: number; // Base height of a scrap-book. 630px;
+		isEditable?: boolean; // Editable when in landscape orientation with enough width;
 	}
 	viewList(): void;
 	openView(name: string, container: string): void;
@@ -95,13 +96,12 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 
 	$scope.computeScale = () => {
 		const wrapperElement = document.getElementById("scrapbook-wrapper");
-		console.log("wrapperElement", wrapperElement);
 		if (!wrapperElement) return;
 		const actualWidth = wrapperElement.offsetWidth;
-		console.log("actualWidth", actualWidth);
 		$scope.display.scale = actualWidth / $scope.display.baseWidth;
 		if (!$scope.display.scale) return;
 		$scope.display.scale = $scope.display.scale > 1 ? 1 : $scope.display.scale;
+		$scope.display.isEditable = (window.screen as any).orientation.type.startsWith("landscape");
 		$scope.display.transformStyle = `scale(${$scope.display.scale})`;
 		$scope.display.transformStyleInverse = `scale(${1 / $scope.display.scale})`;
 		$scope.safeApply();
@@ -109,7 +109,6 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 	var w = angular.element($window);
 	w.bind('resize', function () {
 		$scope.computeScale();
-		console.log("RESIZE", $scope.display.scale);
 	});
 
 	//start delegate after

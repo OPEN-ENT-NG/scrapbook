@@ -9,6 +9,7 @@ interface ScrapbookModel extends BaseModel{
 }
 
 const model = baseModel as ScrapbookModel;
+const drawzoneW = 790, drawzoneH = 575;
 
 export const scrapbook = {
 	Layer: function(type){
@@ -46,7 +47,30 @@ export const scrapbook = {
 				layer.id = this.length();
 				this.push(layer);
 				this.moveToTop(layer);
-			}
+				this.autoPlaceLayer(layer);
+			},
+			autoPlaceLayer: function(layer){
+				const isThereALayerHere = function(x: number, y: number) {
+					const found = this.all.find(el => {
+						const threshold = 24;
+						return el.x > x - threshold && el.x < x + threshold 
+							&& el.y > y - threshold && el.y < y + threshold 
+					});
+					if (!found || found === layer) return false;
+					return true;
+				}.bind(this);
+				let x = 0, y = 0;
+				while (isThereALayerHere(x, y)) {
+					x += 24;
+					y += 24;
+				}
+				layer.x = x;
+				layer.y = y;
+				console.log(layer);
+				layer.w = layer.x + layer.w > drawzoneW ? drawzoneW - layer.x : layer.w;
+				layer.h = layer.y + layer.h > drawzoneH ? drawzoneH - layer.y : layer.h;
+			},
+			
 		});
 
 		if(data && data.layers){

@@ -214,6 +214,7 @@ nav.scrapbook-buttons{
 
             .scrapbook {
                 transform: scale(0.13);
+                transform-origin: center;
                 position: absolute;
                 top: -327px;
                 left: -391px;
@@ -235,6 +236,8 @@ section.scrapbook {
     margin: 55px auto 15px;
     padding: 20px 45px 35px 65px;
     box-sizing: border-box;
+    max-width: initial;
+	transform-origin: top left;
 
     .drawing-zone {
         width: 100%;

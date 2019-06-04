@@ -3,19 +3,19 @@
 		<div class="right-magnet" ng-if="scrapbook">
 			<plus class="right-magnet" ng-if="scrapbook.pageIndex === 0">
 				<resource-right name="manager" resource="scrapbook">
-					<!-- ADD BUTTON : SHARE -->
+					<button ng-click="shareScrapbook()"><i18n>share</i18n></button>
 					<button ng-click="editInfos()"><i18n>properties</i18n></button>
-					<button ng-click="display.orderPages = true"><i18n>scrapbook.pages.organize</i18n></button>
+					<button ng-click="openPagesReorderDialog()"><i18n>scrapbook.pages.organize</i18n></button>
 				</resource-right>
 				<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>
 			</plus>
 
 			<plus class="right-magnet" ng-if="scrapbook.pageIndex > 0">
 				<resource-right name="manager" resource="scrapbook">
-					<button ng-click="display.orderPages = true"><i18n>scrapbook.pages.organize</i18n></button>
-					<button ng-click="duplicatePage()"><i18n>scrapbook.pages.duplicate</i18n></button>
+					<button ng-click="openPagesReorderDialog()"><i18n>scrapbook.pages.organize</i18n></button>
+					<button ng-click="duplicatePage();saveScrapbook()"><i18n>scrapbook.pages.duplicate</i18n></button>
 					<button ng-click="copyPageIn()"><i18n>copy</i18n></button>
-					<!-- ADD BUTTON : DELETE PAGE -->
+					<button ng-click="removePage(saveScrapbook)"><i18n>scrapbook.pages.remove</i18n></button>
 				</resource-right>
 				<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>
 			</plus>
@@ -67,3 +67,38 @@
 		</div>
 	</section>
 </div>
+
+<lightbox show="display.orderPages" on-close="applyOrder()" class="scrapbook-thumbnails">
+	<h2><i18n>scrapbook.pages.organize</i18n></h2>
+	<div class="row drawing-zone" style="height: auto">
+		<ul sortable-list ng-if="display.orderPages" style="margin-bottom: 120px;" on-change="saveScrapbook(true)">
+			<li ng-repeat="page in scrapbook.pages.all.slice(1) | orderBy:'index'" sortable-element ng-model="page.index">
+				<section class="scrapbook" ng-style="{width: display.baseWidth, height: display.baseHeight}">
+
+					<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
+					<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl(page) }" ng-class="getBackgroundColor(page)">
+						<div ng-repeat="layer in page.layers.all">
+							<placed-block class="clip adaptable" ng-if="layer.media.type === 'text'"
+										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+								<div bind-html="layer.media.src"></div>
+							</placed-block>
+							<placed-block class="clip adaptable" ng-if="layer.media.type === 'video'"
+										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+								<img skin-src="/img/icons/video-large.png" />
+							</placed-block>
+							<placed-block ng-if="layer.media.type === 'image'"
+										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+								<img class="cell" ng-src="[[layer.media.src]]?thumbnail=50x50" ng-if="layer.media.src" />
+							</placed-block>
+							<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
+										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+								<img skin-src="/img/icons/audio-large.png" />
+							</placed-block>
+						</div>
+					</div>
+				</section>
+			</li>
+		</ul>
+	</div>
+
+</lightbox>

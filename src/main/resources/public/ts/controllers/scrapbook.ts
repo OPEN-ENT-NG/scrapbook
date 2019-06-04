@@ -46,6 +46,8 @@ export interface ScrapbookControllerScope  {
 	removeIcon(): void;
 	closeInfos(): void;
 	saveScrapbook(): void;
+	shareScrapbook(): void;
+	openPagesReorderDialog(): void;
 	//
 	safeApply:any
 	$parent: any;
@@ -155,12 +157,13 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.goToIndex($scope.scrapbook.pageIndex + 1);
 		};
 
-		$scope.removePage = function () {
+		$scope.removePage = function (callback?: () => void){
 			$scope.openView('confirm-remove', 'lightbox');
 			$rootScope.confirm = function () {
 				$scope.scrapbook.removePage($scope.scrapbook.pageIndex);
 				$scope.previousPage();
 				$scope.openView('', 'lightbox');
+				callback && callback();
 			}
 		};
 
@@ -308,11 +311,19 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.openView('viewer', 'scrapbook');
 		};
 
-
-		$scope.saveScrapbook = function () {
-			notify.info('scrapbook.saved');
+		$scope.saveScrapbook = function (silent: boolean = false) {
+			if (!silent) notify.info('scrapbook.saved');
 			return $scope.scrapbook.save();
 		};
+
+		$scope.shareScrapbook = function () {
+			$rootScope.shared = [$scope.scrapbook];
+			$scope.openView('share', 'lightbox');
+		};
+
+		$scope.openPagesReorderDialog = function() {
+			$scope.display.orderPages = true;
+		}
 
 		// #18239 Refresh if a link targets the window itself instead of new tab
 		$scope.$on("$locationChangeSuccess", function () {

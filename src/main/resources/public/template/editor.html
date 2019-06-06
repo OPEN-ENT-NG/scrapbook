@@ -74,12 +74,14 @@
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i class="close" ng-click="removeLayer(layer)"></i>
 				<editor inline ng-model="layer.media.src"></editor>
+				<div class="resize"><i class="resize-full"></i></div>
 			</placed-block>
 			<placed-block draggable resizable draggable-prevent-scroll class="clip media adaptable" ng-if="layer.media.type === 'video'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i class="close" ng-click="removeLayer(layer)"></i>
 				<div bind-html="layer.media.src"></div>
 				<div class="absolute"></div>
+				<div class="resize"><i class="resize-full"></i></div>
 			</placed-block>
 			<placed-block draggable resizable draggable-prevent-scroll class="media" ng-if="layer.media.type === 'image'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
@@ -87,6 +89,7 @@
 				<div class="image-container">
 					<img draggable="false" ng-src="[[layer.media.src]]" ng-if="layer.media.src" />
 				</div>
+				<div class="resize"><i class="resize-full"></i></div>
 			</placed-block>
 			<placed-block class="reduce-block-six media" draggable draggable-prevent-scroll ng-if="layer.media.type === 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" loading-panel="scrapbook-[[layer.id]]">
@@ -97,13 +100,14 @@
 						<audio ng-src="[[layer.media.src]]" controls ng-if="layer.media.src" ></audio>
 					</div>
 				</div>
+				<div class="resize"><i class="resize-full"></i></div>
 			</placed-block>
 		</div>
 	</div>
+	<div class="scrapbook-pagination right-magnet cell">
+		<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
+	</div>
 	<div class="row top-spacing-four">
-		<div class="scrapbook-pagination right-magnet cell">
-			<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length() - 1]]
-		</div>
 		<div class="scrapbook-addpage right-magnet">
 			<button ng-click="removePage()"><i18n>scrapbook.pages.remove</i18n></button>
 			<button ng-click="newPage()"><i18n>scrapbook.pages.add</i18n></button>

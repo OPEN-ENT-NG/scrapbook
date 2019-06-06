@@ -17,6 +17,7 @@ nav.scrapbook-buttons {
         border-radius: 5px;
         padding: 5px;
         margin: 5px 0;
+        @include box-shadow(1px,1px,5px);
         p {
             color: $darkest-grey;
             line-height: 33px;
@@ -81,24 +82,27 @@ nav.scrapbook-buttons {
 
 
 .scrapbook-pagination {
-    padding: 5px 10px 5px 5px;
+    padding: 5px 10px;
+    margin-left: 10px;
     font-size: 16px;
-    color: $primary;
+    color: $darkest-grey;
     z-index: 19;
-    background: $lightest-grey;
+    background: rgba($white, 0.8);
+    box-shadow: -3px -3px 5px $shadow-lightest;
     border-top-left-radius: 7px;
-
+    position: absolute;
+    right: 45px;
+    bottom: 35px;
     input[type=text] {
         font-size: 16px;
         color: $darkest-grey;
         border-radius: 0;
         width: 30px;
         text-align: right;
-        padding: 0 3px 0 0;
-        height: 19px;
-        line-height: 16px;
+        padding: 5px;
+        height: 26px;
         box-sizing: border-box;
-        border: 1px solid;
+        border: 1px solid $neutral-grey;
     }
 }
 
@@ -106,7 +110,10 @@ nav.scrapbook-buttons {
 // scrapbook Read
 section.scrapbook {
     .drawing-zone {
-
+        .scrapbook-pagination {
+          right: 0;
+          bottom: 60px;
+        }
         article {
             .image-container img {
                 pointer-events: none;
@@ -166,6 +173,9 @@ section.scrapbook {
         .cover{
             h1 + h2{
                 font-family: KGJune;
+            }
+            h1, h2 {
+              text-shadow: 1px 1px 3px $shadow-light;
             }
         }
     }

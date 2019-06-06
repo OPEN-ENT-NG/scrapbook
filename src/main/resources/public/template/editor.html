@@ -73,7 +73,7 @@
 			<placed-block draggable resizable draggable-prevent-scroll class="clip media adaptable editor-media" ng-if="layer.media.type === 'text'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i class="close" ng-click="removeLayer(layer)"></i>
-				<editor inline ng-model="layer.media.src"></editor>
+				<editor inline ng-model="layer.media.src" confirm-focus></editor>
 				<div class="resize"><i class="resize-full"></i></div>
 			</placed-block>
 			<placed-block draggable resizable draggable-prevent-scroll class="clip media adaptable" ng-if="layer.media.type === 'video'"

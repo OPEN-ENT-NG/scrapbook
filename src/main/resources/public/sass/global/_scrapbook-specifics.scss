@@ -323,7 +323,9 @@ section.scrapbook {
             }
         }
     }
-
+    editor.focus {
+      cursor: initial;
+    }
     editor-toolbar {
       min-width: 410px;
       @include box-shadow(1px,1px,5px);
@@ -481,38 +483,4 @@ section.scrapbook {
   article {
     border: none!important;
   }
-}
-
-// TEST DE CSS POUR LES CORNERS
-.corner{
-    background: white;
-    height: 25px;
-    width: 25px;
-    transition: 250ms ease;
-    position: absolute;
-    z-index: 1;
-    &.nw{
-        border-bottom-right-radius: 16px;
-        top: -2px;
-        left: -2px;
-        cursor: nw-resize;
-    }
-    &.ne{
-        border-bottom-left-radius: 16px;
-        top: -2px;
-        right: -2px;
-        cursor: ne-resize;
-    }
-    &.sw{
-        border-top-right-radius: 16px;
-        bottom: -2px;
-        left: -2px;
-        cursor: sw-resize;
-    }
-    &.se{
-        border-top-left-radius: 16px;
-        bottom: -2px;
-        right: -2px;
-        cursor: se-resize;
-    }
 }

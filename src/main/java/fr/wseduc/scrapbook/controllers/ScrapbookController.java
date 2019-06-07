@@ -165,6 +165,8 @@ public class ScrapbookController extends MongoDbControllerHelper {
 								}
 
 								final JsonObject scrapbook = event.right().getValue();
+								final String ownerId = scrapbook.getJsonObject("owner" , new JsonObject()).getString("userId");
+								final Boolean isOwner = user.getUserId().equals(ownerId);
 
 								final Date lastUpdate = MongoDb.parseIsoDate(scrapbook.getJsonObject("modified",
 										new JsonObject().put("$date", 0l)));
@@ -186,6 +188,10 @@ public class ScrapbookController extends MongoDbControllerHelper {
 											JsonArray sharedArray = scrapbook.getJsonArray("shared", new JsonArray());
 
 											final List<String> recipients = new ArrayList<>();
+											//Notify the owner of the change
+											if (ownerId != null && !isOwner) {
+												recipients.add(ownerId);
+											}
 											final AtomicInteger remaining = new AtomicInteger(sharedArray.size());
 
 											final JsonObject params = new JsonObject()
@@ -209,7 +215,8 @@ public class ScrapbookController extends MongoDbControllerHelper {
 											for (Object j : sharedArray) {
 												JsonObject json = (JsonObject) j;
 												String userId = json.getString("userId");
-												if (userId != null) {
+												//Check if the contributor is causing the change (don't notify)
+												if (userId != null && !user.getUserId().equals(userId)) {
 													recipients.add(userId);
 													finalHandler.handle(null);
 												} else {

@@ -70,12 +70,11 @@
 	</div>
 	<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()">
 		<div ng-repeat="layer in layers.all">
-			<placed-block draggable resizable draggable-prevent-scroll class="clip media adaptable editor-media" ng-if="layer.media.type === 'text'"
-						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-				<i class="close" ng-click="removeLayer(layer)"></i>
-				<editor inline ng-model="layer.media.src" confirm-focus></editor>
-				<div class="resize"><i class="resize-full"></i></div>
-			</placed-block>
+			<scrapbook-editor-text-layer ng-if="layer.media.type === 'text'"
+				layer="layer"
+				remove-layer="removeLayer"
+				move-to-top="moveToTop"
+			></scrapbook-editor-text-layer>
 			<placed-block draggable resizable draggable-prevent-scroll class="clip media adaptable" ng-if="layer.media.type === 'video'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i class="close" ng-click="removeLayer(layer)"></i>

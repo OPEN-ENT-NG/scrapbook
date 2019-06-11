@@ -66,7 +66,6 @@ export const scrapbook = {
 				}
 				layer.x = x;
 				layer.y = y;
-				console.log(layer);
 				layer.w = layer.x + layer.w > drawzoneW ? drawzoneW - layer.x : layer.w;
 				layer.h = layer.y + layer.h > drawzoneH ? drawzoneH - layer.y : layer.h;
 			},

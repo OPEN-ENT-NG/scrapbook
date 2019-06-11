@@ -1,7 +1,7 @@
 import { ng, notify, _ } from "entcore";
 import { scrapbook } from '../model/model';
 import { FolderDelegate, FolderControllerScope } from "./folder";
-import { ScrapBookModel, LayersModel } from "./commons";
+import { ScrapBookModel, LayersModel, LayerModel } from "./commons";
 
 export interface ScrapbookControllerScope  {
 	display: {
@@ -53,6 +53,7 @@ export interface ScrapbookControllerScope  {
 	$parent: any;
 	$apply: any;
 	$on: any;
+	$refs: any;
 }
 
 export let scrapbookController = ng.controller('ScrapbookController', [

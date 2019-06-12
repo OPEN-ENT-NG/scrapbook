@@ -35,7 +35,7 @@ export const scrapbookEditorTextLayerDirective = ng.directive('scrapbookEditorTe
         >
             <i class="close" ng-click="removeLayer(layer)"></i>
             <editor inline ng-model="layer.media.src" confirm-focus></editor>
-            <div class="resize"><i class="resize-full"></i></div>
+            <div class="resize"><i class="resize-full" style="pointer-events: none;"></i></div>
         </placed-block>
         `
     };

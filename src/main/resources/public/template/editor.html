@@ -80,7 +80,7 @@
 				<i class="close" ng-click="removeLayer(layer)"></i>
 				<div bind-html="layer.media.src"></div>
 				<div class="absolute"></div>
-				<div class="resize"><i class="resize-full"></i></div>
+				<div class="resize"><i class="resize-full" style="pointer-events: none;"></i></div>
 			</placed-block>
 			<placed-block draggable resizable draggable-prevent-scroll class="media" ng-if="layer.media.type === 'image'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
@@ -89,7 +89,7 @@
 					<img draggable="false" ng-src="[[layer.media.src]]" ng-if="layer.media.src" />
 				</div>
 				<div class="absolute"></div>
-				<div class="resize"><i class="resize-full"></i></div>
+				<div class="resize"><i class="resize-full" style="pointer-events: none;"></i></div>
 			</placed-block>
 			<placed-block class="reduce-block-six media" draggable draggable-prevent-scroll ng-if="layer.media.type === 'audio'"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" loading-panel="scrapbook-[[layer.id]]">
@@ -100,7 +100,7 @@
 						<audio ng-src="[[layer.media.src]]" controls ng-if="layer.media.src" ></audio>
 					</div>
 				</div>
-				<div class="resize"><i class="resize-full"></i></div>
+				<div class="resize"><i class="resize-full" style="pointer-events: none;"></i></div>
 			</placed-block>
 		</div>
 	</div>

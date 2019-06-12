@@ -1,4 +1,4 @@
-import { ng, notify, _ } from "entcore";
+import { ng, ui, notify, _ } from "entcore";
 import { scrapbook } from '../model/model';
 import { FolderDelegate, FolderControllerScope } from "./folder";
 import { ScrapBookModel, LayersModel, LayerModel } from "./commons";
@@ -7,7 +7,8 @@ export interface ScrapbookControllerScope  {
 	display: {
 		copyPage?: boolean,
 		orderPages?: boolean,
-		pickVideo?: boolean
+		pickVideo?: boolean,
+		resizeThickness?: number
 	}
 	media: {
 		image?: string
@@ -325,6 +326,13 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		$scope.openPagesReorderDialog = function() {
 			$scope.display.orderPages = true;
 		}
+
+		const setResizeThickness = () => {
+			$scope.display.resizeThickness = ui.breakpoints.checkMaxWidth("tablette") ? 50 : undefined;
+			$scope.safeApply();
+		};
+		setResizeThickness();
+		// window.addEventListener('resize', setResizeThickness);
 
 		// #18239 Refresh if a link targets the window itself instead of new tab
 		$scope.$on("$locationChangeSuccess", function () {

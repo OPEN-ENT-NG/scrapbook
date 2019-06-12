@@ -1,4 +1,4 @@
-import { ng } from "entcore";
+import { ng, ui } from "entcore";
 import { LayerModel } from "../controllers/commons";
 
 /**
@@ -9,6 +9,9 @@ export interface EditorTextLayerScope {
     layer: LayerModel;
     removeLayer: (layer: LayerModel) => void;
     moveToTop: (layer: LayerModel) => void;
+    display: {
+        resizeThickness?: number;
+    }
 }
 
 export const scrapbookEditorTextLayerDirective = ng.directive('scrapbookEditorTextLayer', () => {
@@ -17,19 +20,33 @@ export const scrapbookEditorTextLayerDirective = ng.directive('scrapbookEditorTe
         scope: {
             layer: '=',
             removeLayer: '=',
-            moveToTop: '='
+            moveToTop: '=',
+            display: '='
         },
         controller: ["$scope", function($scope) {
+            $scope.$safeApply = function (fn?) {
+                const phase = this.$root && this.$root.$$phase;
+                if (phase == '$apply' || phase == '$digest') {
+                    if (fn && (typeof (fn) === 'function')) {
+                        fn();
+                    }
+                } else {
+                    this.$apply(fn);
+                }
+            };
+
+            $scope.display = {};
+
             $scope.$on("editor-focus", (e: Event, data: {target: Element}) => {
                 // Here we have to call this two time to make this work. IDK why.
                 $scope.moveToTop($scope.layer);
                 $scope.moveToTop($scope.layer);
-                $scope.$apply();
+                $scope.$safeApply();
             })
         }],
         controllerAs: '$ctrl',
         template: `
-        <placed-block draggable resizable draggable-prevent-scroll
+        <placed-block draggable resizable draggable-prevent-scroll resize-thickness="[[display.resizeThickness]]"
             class="clip media adaptable editor-media"
             x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z"
         >

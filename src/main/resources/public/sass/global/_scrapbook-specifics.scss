@@ -329,7 +329,9 @@ section.scrapbook {
           overflow: auto !important;
       }
     }
-    editor-toolbar {
+    editor editor-toolbar {
+      bottom: calc(100% + 15px)!important;
+      left: -2px;
       min-width: 410px;
       @include box-shadow(1px,1px,5px);
     }

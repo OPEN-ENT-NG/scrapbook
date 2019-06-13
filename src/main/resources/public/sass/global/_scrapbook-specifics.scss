@@ -251,7 +251,7 @@ section.scrapbook {
             cursor: text !important;
         }
         & article {
-          overflow: visible;
+          overflow: hidden;
             max-height: 100%;
             max-width: 100%;
             img {
@@ -325,6 +325,9 @@ section.scrapbook {
     }
     editor.focus {
       cursor: initial;
+      &>div {
+          overflow: auto !important;
+      }
     }
     editor-toolbar {
       min-width: 410px;
@@ -399,6 +402,9 @@ section.scrapbook {
                 opacity: 1;
                 @include run-transition(opacity);
               }
+            }
+            & .image-container {
+                overflow: hidden;
             }
         }
         &.orange {

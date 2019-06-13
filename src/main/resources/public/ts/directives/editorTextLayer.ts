@@ -43,6 +43,14 @@ export const scrapbookEditorTextLayerDirective = ng.directive('scrapbookEditorTe
                 $scope.moveToTop($scope.layer);
                 $scope.$safeApply();
             })
+            $scope.$on("editor-blur", (e: Event, data: {target: Element}) => {
+                const children = data.target.children;
+                for (let i = 0; i < children.length; i++) {
+                    if (children[i].tagName === 'DIV') {
+                        children[i].scrollTo(0, 0);
+                    }
+                }
+            })
         }],
         controllerAs: '$ctrl',
         template: `

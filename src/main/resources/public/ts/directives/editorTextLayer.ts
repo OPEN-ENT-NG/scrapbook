@@ -35,8 +35,6 @@ export const scrapbookEditorTextLayerDirective = ng.directive('scrapbookEditorTe
                 }
             };
 
-            $scope.display = {};
-
             $scope.$on("editor-focus", (e: Event, data: {target: Element}) => {
                 // Here we have to call this two time to make this work. IDK why.
                 $scope.moveToTop($scope.layer);

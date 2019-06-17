@@ -76,21 +76,17 @@
 				move-to-top="moveToTop"
 				display="display"
 			></scrapbook-editor-text-layer>
+			<scrapbook-editor-image-layer ng-if="layer.media.type === 'image'"
+				layer="layer"
+				remove-layer="removeLayer"
+				move-to-top="moveToTop"
+				display="display"
+			></scrapbook-editor-image-layer>
 			<placed-block draggable resizable draggable-prevent-scroll class="clip media adaptable" ng-if="layer.media.type === 'video'"
 						  resize-thickness="[[display.resizeThickness]]"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 				<i class="close" ng-click="removeLayer(layer)"></i>
 				<div bind-html="layer.media.src"></div>
-				<div class="absolute"></div>
-				<div class="resize"><i class="resize-full" style="pointer-events: none;"></i></div>
-			</placed-block>
-			<placed-block draggable resizable draggable-prevent-scroll class="media" ng-if="layer.media.type === 'image'"
-						  resize-thickness="[[display.resizeThickness]]"
-						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-				<i class="close" ng-click="removeLayer(layer)"></i>
-				<div class="image-container">
-					<img draggable="false" ng-src="[[layer.media.src]]" ng-if="layer.media.src" />
-				</div>
 				<div class="absolute"></div>
 				<div class="resize"><i class="resize-full" style="pointer-events: none;"></i></div>
 			</placed-block>

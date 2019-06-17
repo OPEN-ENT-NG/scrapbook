@@ -16,7 +16,6 @@ export interface EditorImageLayerScope {
 }
 
 function createEventDirective($parse, $rootScope, $exceptionHandler, directiveName, eventName, forceAsync) {
-    console.log("createEventDirective", directiveName, eventName);
     return {
         restrict: 'A',
         compile: function ($element, attr) {
@@ -25,9 +24,7 @@ function createEventDirective($parse, $rootScope, $exceptionHandler, directiveNa
             // etc. This is OK, because expressions are not sandboxed any more (and the expression
             // sandbox was never meant to be a security feature anyway).
             var fn = $parse(attr[directiveName]);
-            console.log("fn", fn);
             return function ngEventHandler(scope, element) {
-                console.log("in event mechanic :", element);
                 element.on(eventName, function (event) {
                     var callback = function () {
                         fn(scope, { $event: event });
@@ -78,7 +75,6 @@ export const scrapbookEditorImageLayerDirective = ng.directive('scrapbookEditorI
             $scope.onload = function (e: Event) {
                 const imageElement: HTMLImageElement = e.target as HTMLImageElement;
                 $scope.ratio = imageElement.naturalWidth / imageElement.naturalHeight;
-                console.log('computed ratio :', $scope.ratio);
                 $scope.$safeApply();
             }
         }],

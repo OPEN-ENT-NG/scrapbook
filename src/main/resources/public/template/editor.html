@@ -82,14 +82,12 @@
 				move-to-top="moveToTop"
 				display="display"
 			></scrapbook-editor-image-layer>
-			<placed-block draggable resizable draggable-prevent-scroll class="clip media adaptable" ng-if="layer.media.type === 'video'"
-						  resize-thickness="[[display.resizeThickness]]"
-						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-				<i class="close" ng-click="removeLayer(layer)"></i>
-				<div bind-html="layer.media.src"></div>
-				<div class="absolute"></div>
-				<div class="resize"><i class="resize-full" style="pointer-events: none;"></i></div>
-			</placed-block>
+			<scrapbook-editor-video-layer ng-if="layer.media.type === 'video'"
+				layer="layer"
+				remove-layer="removeLayer"
+				move-to-top="moveToTop"
+				display="display"
+			></scrapbook-editor-video-layer>
 			<placed-block class="reduce-block-six media" draggable draggable-prevent-scroll ng-if="layer.media.type === 'audio'"
 						  resize-thickness="[[display.resizeThickness]]"
 						  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" loading-panel="scrapbook-[[layer.id]]">

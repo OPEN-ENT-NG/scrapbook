@@ -47,12 +47,30 @@
 	<div class="toolbuttons right-magnet">
 		<button class="right-magnet" ng-click="saveScrapbook()"><i18n>save</i18n></button>
 		<button class="right-magnet" ng-click="viewScrapbook()"><i18n>show</i18n></button>
+		<div class="right-magnet" ng-if="scrapbook && display.fullscreen">
+			<a class="cell right-magnet top-spacing-twice right-spacing-twice"
+				ng-click="toggleFullscreen()"
+			>
+				<i class="fullscreen-off"></i>
+				<!-- Switcher le bouton en on / off + changement de texte -->
+				Quitter le plein écran
+			</a>
+		</div>
 	</div>
 </nav>
 <nav class="scrapbook-buttons row" ng-if="scrapbook.pageIndex === 0">
 	<div class="toolbuttons right-magnet">
 		<button class="right-magnet" ng-click="saveScrapbook()"><i18n>save</i18n></button>
 		<button class="right-magnet" ng-click="viewScrapbook()"><i18n>show</i18n></button>
+		<div class="right-magnet" ng-if="scrapbook && display.fullscreen">
+			<a class="cell right-magnet top-spacing-twice right-spacing-twice"
+				ng-click="toggleFullscreen()"
+			>
+				<i class="fullscreen-off"></i>
+				<!-- Switcher le bouton en on / off + changement de texte -->
+				Quitter le plein écran
+			</a>
+		</div>
 	</div>
 </nav>
 <section class="scrapbook" ng-class="{ cover: scrapbook.pageIndex === 0 }" ng-style="{width: display.baseWidth, height: display.baseHeight}">

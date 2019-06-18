@@ -22,6 +22,7 @@ interface MainControllerScope extends ScrapbookControllerScope, FolderController
 		baseWidth?: number; // Base width of a scrap-book. 900px;
 		baseHeight?: number; // Base height of a scrap-book. 630px;
 		isEditable?: boolean; // Editable when in landscape orientation with enough width;
+		fullscreen?: boolean;
 	}
 	viewList(): void;
 	openView(name: string, container: string): void;
@@ -31,6 +32,8 @@ interface MainControllerScope extends ScrapbookControllerScope, FolderController
 	 * Updates the display scale of the scrapbook. Call it whenever the <div#scrapbook-wrapper> can be resized.
 	 */
 	computeScale: () => void;
+	toggleFullscreen: () => void;
+	handleFullscreenKeydown: (e: Event) => void;
 }
 export const mainController = ng.controller('MainController', ['$scope', '$rootScope', '$window', 'model', 'route', ($scope: MainControllerScope, $rootScope, $window, model, route) => {
 	$scope.viewsContainers = {};
@@ -94,22 +97,49 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		return moment(dateStr).format('DD MMMM YYYY')
 	};
 
+	var w = angular.element($window);
 	$scope.computeScale = () => {
 		const wrapperElement = document.getElementById("scrapbook-wrapper");
 		if (!wrapperElement) return;
 		const actualWidth = wrapperElement.offsetWidth;
-		$scope.display.scale = actualWidth / $scope.display.baseWidth;
+		const scaleWidth = actualWidth / $scope.display.baseWidth;
+		if ($scope.display.fullscreen) {
+			const actualHeight = (wrapperElement.closest('article') as Element).clientHeight - wrapperElement.offsetTop - 24; // 24px margin-bottom
+			const scaleHeight = actualHeight / $scope.display.baseHeight;
+			$scope.display.scale = Math.min(scaleWidth, scaleHeight);
+		} else {
+			$scope.display.scale = scaleWidth;
+		}
+
 		if (!$scope.display.scale) return;
+
 		$scope.display.scale = $scope.display.scale > 1 ? 1 : $scope.display.scale;
 		$scope.display.isEditable = (window.screen as any).orientation.type.startsWith("landscape");
 		$scope.display.transformStyle = `scale(${$scope.display.scale})`;
 		$scope.display.transformStyleInverse = `scale(${1 / $scope.display.scale})`;
 		$scope.safeApply();
 	}
-	var w = angular.element($window);
+
 	w.bind('resize', function () {
 		$scope.computeScale();
 	});
+
+	$scope.toggleFullscreen = () => {
+		$scope.display.fullscreen = !$scope.display.fullscreen;
+		setTimeout(() => $scope.computeScale());
+
+		if ($scope.display.fullscreen) {
+			w.on('keyup', $scope.handleFullscreenKeydown);
+		} else {
+			w.off('keyup', $scope.handleFullscreenKeydown);
+		}
+	}
+
+	$scope.handleFullscreenKeydown = (e: any) => {
+		if (e.key === "Escape") {
+			$scope.toggleFullscreen();
+		}
+	}
 
 	//start delegate after
 	FolderDelegate($scope, $rootScope);

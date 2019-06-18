@@ -24,6 +24,15 @@
 				<button ng-if="!display.isEditable" ng-click="editScrapbook()" class="right-magnet" disabled tooltip="scrapbook.editLandscapeOnly"><i18n>edit</i18n></button>
 			</resource-right>
 		</div>
+		<div class="right-magnet" ng-if="scrapbook && display.fullscreen">
+			<a class="cell right-magnet top-spacing-twice right-spacing-twice"
+				ng-click="toggleFullscreen()"
+			>
+				<i class="fullscreen-off"></i>
+				<!-- Switcher le bouton en on / off + changement de texte -->
+				Quitter le plein écran
+			</a>
+		</div>
 		<h2>[[scrapbook.title]]</h2>
 		<em translate content="scrapbook.infos"></em>
 	</header>
@@ -33,7 +42,8 @@
 <hr>
 
 <div class="scrapbook-wrapper" id="scrapbook-wrapper" ng-style="{height: display.baseHeight * display.scale + 'px'}">
-	<section class="scrapbook" ng-init="computeScale()" ng-class="{ cover: scrapbook.pageIndex === 0 }" ng-style="{'transform': display.transformStyle, width: display.baseWidth, height: display.baseHeight}">
+	<section class="scrapbook" ng-init="computeScale()" ng-class="{ cover: scrapbook.pageIndex === 0 }"
+	ng-style="{'transform': display.transformStyle, 'transform-origin': display.fullscreen ? 'top center' : 'top left' , width: display.baseWidth, height: display.baseHeight}">
 
 		<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
 

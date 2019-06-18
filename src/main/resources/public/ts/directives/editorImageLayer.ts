@@ -73,8 +73,27 @@ export const scrapbookEditorImageLayerDirective = ng.directive('scrapbookEditorI
             };
 
             $scope.onload = function (e: Event) {
+                // Compute image ratio
                 const imageElement: HTMLImageElement = e.target as HTMLImageElement;
                 $scope.ratio = imageElement.naturalWidth / imageElement.naturalHeight;
+
+                // Set max width / height if necessary
+                if (!$scope.layer.w || !$scope.layer.h) {
+                    const container = imageElement.closest('.drawing-zone') as Element;
+
+                    const expectedWidth = Math.max(imageElement.naturalWidth, imageElement.naturalHeight * $scope.ratio);
+                    if (expectedWidth + $scope.layer.x > container.clientWidth) {
+                        $scope.layer.w = container.clientWidth - $scope.layer.x;
+                        $scope.layer.h = $scope.layer.w / $scope.ratio;
+                    }
+                    const expectedHeight = Math.max(imageElement.naturalHeight, imageElement.naturalWidth / $scope.ratio);
+                    if (expectedHeight + $scope.layer.y > container.clientHeight) {
+                        $scope.layer.h = container.clientHeight - $scope.layer.y;
+                        $scope.layer.w = $scope.layer.h * $scope.ratio;
+                    }
+                }
+
+                // Apply changes
                 $scope.$safeApply();
             }
         }],

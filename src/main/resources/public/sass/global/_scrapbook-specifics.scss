@@ -251,7 +251,7 @@ section.scrapbook {
             cursor: text !important;
         }
         & article {
-          overflow: hidden;
+            overflow: hidden;
             max-height: 100%;
             max-width: 100%;
             img {
@@ -410,9 +410,9 @@ section.scrapbook {
                 @include run-transition(opacity);
               }
             }
-            & .image-container {
+            /* & .image-container {
                 overflow: hidden;
-            }
+            } */
         }
         &.orange {
             background-color: $orange;

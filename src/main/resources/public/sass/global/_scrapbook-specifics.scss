@@ -340,7 +340,7 @@ section.scrapbook {
         overflow: visible;
         article.media {
             padding: 1px;
-            border: 2px dashed rgba($grey,0.5);
+            border: 2px dashed rgba($grey,0.5)!important;
             border-radius: 0;
             cursor: grab;
             &:active {
@@ -417,7 +417,7 @@ section.scrapbook {
         &.orange {
             background-color: $orange;
             article.media {
-              border-color: rgba($white, 0.5);
+              border-color: rgba($white, 0.5)!important;
               &:hover {
                 border-color: $white!important;
               }
@@ -426,7 +426,7 @@ section.scrapbook {
         &.pink {
             background-color: $red;
             article.media {
-              border-color: rgba($white, 0.5);
+              border-color: rgba($white, 0.5)!important;
               &:hover {
                 border-color: $white!important;
               }
@@ -435,7 +435,7 @@ section.scrapbook {
         &.purple {
             background-color: $purple;
             article.media {
-              border-color: rgba($white, 0.5);
+              border-color: rgba($white, 0.5)!important;
               &:hover {
                 border-color: $white!important;
               }
@@ -444,7 +444,7 @@ section.scrapbook {
         &.blue {
             background-color: $cyan;
             article.media {
-              border-color: rgba($white, 0.5);
+              border-color: rgba($white, 0.5)!important;
               &:hover {
                 border-color: $white!important;
               }
@@ -453,7 +453,7 @@ section.scrapbook {
         &.green {
             background-color: $green;
             article.media {
-              border-color: rgba($white, 0.5);
+              border-color: rgba($white, 0.5)!important;
               &:hover {
                 border-color: $white!important;
               }
@@ -462,7 +462,7 @@ section.scrapbook {
         &.black {
             background-color: $black;
             article.media {
-              border-color: rgba($white, 0.5);
+              border-color: rgba($white, 0.5)!important;
               &:hover {
                 border-color: $white!important;
               }

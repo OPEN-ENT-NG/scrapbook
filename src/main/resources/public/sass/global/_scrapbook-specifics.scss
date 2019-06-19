@@ -251,7 +251,7 @@ section.scrapbook {
             cursor: text !important;
         }
         & article {
-            overflow: hidden;
+          overflow: initial;
             max-height: 100%;
             max-width: 100%;
             img {

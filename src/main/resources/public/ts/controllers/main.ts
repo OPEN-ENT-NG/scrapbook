@@ -1,4 +1,4 @@
-import { moment, template, angular } from "entcore";
+import { moment, template, angular, ui } from "entcore";
 import { ng } from "entcore";
 import { FolderDelegate, FolderControllerScope } from "./folder";
 import { ScrapbookControllerScope } from "./scrapbook";
@@ -114,7 +114,7 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		if (!$scope.display.scale) return;
 
 		$scope.display.scale = $scope.display.scale > 1 ? 1 : $scope.display.scale;
-		$scope.display.isEditable = (window.screen as any).orientation.type.startsWith("landscape");
+		$scope.display.isEditable = !ui.breakpoints.checkMaxWidth("wideScreen");
 		$scope.display.transformStyle = `scale(${$scope.display.scale})`;
 		$scope.display.transformStyleInverse = `scale(${1 / $scope.display.scale})`;
 		$scope.safeApply();

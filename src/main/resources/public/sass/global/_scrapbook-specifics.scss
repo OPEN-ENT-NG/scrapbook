@@ -468,18 +468,39 @@ section.scrapbook {
               }
             }
         }
+
         &.white {
             background-color: $white;
             .resize {
               background-color: $orange!important;
               color: $white;
+              &:hover {
+                background-color: darken($orange, 10%);
+              }
+            }
+            .editor-edit-action {
+              background-color: $orange;
+              color: white;
+              &:hover {
+                background-color: darken($orange, 10%);
+              }
             }
         }
         &.transparent {
             background-color: transparent;
             .resize {
-              background-color: $orange!important;
-              color: $white;
+                background-color: $orange!important;
+                color: $white;
+                &:hover {
+                    background-color: darken($orange, 10%);
+                }
+            }
+            .editor-edit-action {
+                background-color: $orange;
+                color: white;
+                &:hover {
+                    background-color: darken($orange, 10%);
+                }
             }
         }
     }

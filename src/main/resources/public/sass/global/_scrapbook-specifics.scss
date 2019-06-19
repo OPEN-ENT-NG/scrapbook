@@ -506,6 +506,10 @@ section.scrapbook {
     }
 }
 
+.scrapbook-layer-text {
+  overflow: hidden;
+}
+
 .fullscreen {
   position: fixed;
   z-index: 1000000;

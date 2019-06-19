@@ -62,6 +62,7 @@ export const scrapbookEditorTextLayerDirective = ng.directive('scrapbookEditorTe
         <placed-block ng-attr-draggable="[[!isFocused]]" ng-attr-resizable="[[!isFocused]]" draggable-prevent-scroll resize-thickness="[[display.resizeThickness]]"
             class="clip media adaptable editor-media"
             x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z"
+            style="min-width: 112px"
         >
             <i class="close" ng-click="removeLayer(layer)"></i>
             <editor inline ng-model="layer.media.src" confirm-focus></editor>

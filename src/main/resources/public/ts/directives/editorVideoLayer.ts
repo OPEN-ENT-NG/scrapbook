@@ -48,7 +48,7 @@ export const scrapbookEditorVideoLayerDirective = ng.directive('scrapbookEditorV
         }],
         controllerAs: '$ctrl',
         template: `
-        <placed-block draggable resizable draggable-prevent-scroll class="clip media adaptable"
+        <placed-block draggable resizable draggable-prevent-scroll class="clip media adaptable scrapbook-layer-video"
             resize-thickness="[[display.resizeThickness]]" preserve-ratio
             x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z"
         >

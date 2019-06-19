@@ -99,7 +99,7 @@ export const scrapbookEditorImageLayerDirective = ng.directive('scrapbookEditorI
         }],
         controllerAs: '$ctrl',
         template: `
-        <placed-block draggable resizable draggable-prevent-scroll class="media"
+        <placed-block draggable resizable draggable-prevent-scroll class="media scrapbook-layer-image"
                       resize-thickness="[[display.resizeThickness]]" ratio="[[ratio]]" preserve-ratio
                       x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
             <i class="close" ng-click="removeLayer(layer)"></i>

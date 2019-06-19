@@ -60,7 +60,7 @@ export const scrapbookEditorTextLayerDirective = ng.directive('scrapbookEditorTe
         controllerAs: '$ctrl',
         template: `
         <placed-block ng-attr-draggable="[[!isFocused]]" ng-attr-resizable="[[!isFocused]]" draggable-prevent-scroll resize-thickness="[[display.resizeThickness]]"
-            class="clip media adaptable editor-media"
+            class="clip media adaptable editor-media scrapbook-layer-text"
             x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z"
             style="min-width: 112px"
         >

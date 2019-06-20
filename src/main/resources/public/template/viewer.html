@@ -60,13 +60,13 @@
 		</div>
 		<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()" ng-if="scrapbook.pageIndex !== 0">
 			<div ng-repeat="layer in layers.all">
-				<placed-block ng-if="layer.media.type !== 'audio'" x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+				<placed-block ng-if="layer.media.type !== 'audio'" x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" class="scrapbook-layer-[[layer.media.type]]">
 					<div class="image-container" ng-if="layer.media.type === 'image'">
 						<img ng-src="[[layer.media.src]]" />
 					</div>
 					<div ng-if="layer.media.type === 'text' || layer.media.type === 'video'" bind-html="layer.media.src"></div>
 				</placed-block>
-				<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
+				<placed-block class="reduce-block-six scrapbook-layer-audio" ng-if="layer.media.type === 'audio'"
 							x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 					<audio ng-src="[[layer.media.src]]" controls />
 				</placed-block>
@@ -88,19 +88,19 @@
 					<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
 					<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl(page) }" ng-class="getBackgroundColor(page)">
 						<div ng-repeat="layer in page.layers.all">
-							<placed-block class="clip adaptable" ng-if="layer.media.type === 'text'"
+							<placed-block class="clip adaptable scrapbook-layer-text" ng-if="layer.media.type === 'text'"
 										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 								<div bind-html="layer.media.src"></div>
 							</placed-block>
-							<placed-block class="clip adaptable" ng-if="layer.media.type === 'video'"
+							<placed-block class="clip adaptable scrapbook-layer-video" ng-if="layer.media.type === 'video'"
 										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 								<img skin-src="/img/icons/video-large.png" />
 							</placed-block>
-							<placed-block ng-if="layer.media.type === 'image'"
+							<placed-block class="scrapbook-layer-image" ng-if="layer.media.type === 'image'"
 										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 								<img class="cell" ng-src="[[layer.media.src]]?thumbnail=50x50" ng-if="layer.media.src" />
 							</placed-block>
-							<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
+							<placed-block class="reduce-block-six scrapbook-layer-audio" ng-if="layer.media.type === 'audio'"
 										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
 								<img skin-src="/img/icons/audio-large.png" />
 							</placed-block>

@@ -304,7 +304,7 @@ section.scrapbook {
             display: block;
             margin: 25px auto;
             border: 10px solid $white;
-            @include box-shadow(5px,5px,10px);
+            @include box-shadow(5px, 5px, 10px);
         }
         h2 {
             font-size: 27px;
@@ -333,7 +333,7 @@ section.scrapbook {
       bottom: calc(100% + 15px)!important;
       left: -2px;
       min-width: 410px;
-      @include box-shadow(1px,1px,5px);
+      @include box-shadow(1px, 1px, 5px);
     }
 
     .drawing-zone {

@@ -17,7 +17,7 @@ nav.scrapbook-buttons {
         border-radius: 5px;
         padding: 5px;
         margin: 5px 0;
-        @include box-shadow(1px,1px,5px);
+        @include box-shadow3(1px,1px,5px);
         p {
             color: $darkest-grey;
             line-height: 33px;

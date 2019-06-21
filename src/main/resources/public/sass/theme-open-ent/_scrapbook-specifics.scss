@@ -4,7 +4,7 @@ section.scrapbook{
     margin-top: 65px;
     .drawing-zone {
       .placed-block--dragging {
-        @include box-shadow(2px, 2px, 10px);
+        @include box-shadow3(2px, 2px, 10px);
       }
       article.media {
         border-width: 1px;
@@ -16,7 +16,7 @@ section.scrapbook{
           height: 30px;
           line-height: 18px;
           text-align: center;
-          @include box-shadow;
+          @include box-shadow3;
         }
       }
     }

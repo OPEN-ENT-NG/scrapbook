@@ -310,7 +310,7 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 	};
 
 	$scope.restore = async () => {
-		await Folders.trash.restoreSelection();
+		await $scope.currentFolder.restoreSelection();
 		$scope.safeApply();
 	};
 

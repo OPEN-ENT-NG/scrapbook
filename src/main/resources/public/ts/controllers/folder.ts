@@ -212,7 +212,11 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 		$scope.openView('library/icons-list', 'list');
 		if($scope.currentFolder){
             await $scope.currentFolder.sync();
-        }
+		}
+		if(isNew){
+			Filters.mine = true;//enable filter to see the new scrapbook
+            $scope.currentFolder.ressources.refreshFilters();
+		}
 		$scope.safeApply();
 	};
 

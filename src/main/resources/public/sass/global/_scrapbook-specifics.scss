@@ -231,7 +231,7 @@ nav.scrapbook-buttons{
 
 section.scrapbook {
     position: relative;
-    margin: 55px auto 15px;
+    margin: 15px auto 15px;
     padding: 20px 45px 35px 65px;
     box-sizing: border-box;
     max-width: initial !important;
@@ -522,4 +522,8 @@ section.scrapbook {
   article {
     border: none!important;
   }
+}
+
+header.infos-block {
+    position: initial !important;
 }

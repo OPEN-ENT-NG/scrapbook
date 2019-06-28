@@ -17,6 +17,8 @@ interface MainControllerScope extends ScrapbookControllerScope, FolderController
 		moveScrapbooks?: boolean
 		searchText?: string
 		scale?: number;
+		scaleX?: number;
+		scaleY?: number;
 		transformStyle?: string;
 		transformStyleInverse?: string;
 		baseWidth?: number; // Base width of a scrap-book. 900px;
@@ -102,13 +104,14 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		const wrapperElement = document.getElementById("scrapbook-wrapper");
 		if (!wrapperElement) return;
 		const actualWidth = wrapperElement.offsetWidth;
-		const scaleWidth = actualWidth / $scope.display.baseWidth;
+		$scope.display.scaleX = actualWidth / $scope.display.baseWidth;
 		if ($scope.display.fullscreen) {
 			const actualHeight = (wrapperElement.closest('article') as Element).clientHeight - wrapperElement.offsetTop - 24; // 24px margin-bottom
-			const scaleHeight = actualHeight / $scope.display.baseHeight;
-			$scope.display.scale = Math.min(scaleWidth, scaleHeight);
+			$scope.display.scaleY = actualHeight / $scope.display.baseHeight;
+			$scope.display.scale = Math.min($scope.display.scaleX, $scope.display.scaleY);
 		} else {
-			$scope.display.scale = scaleWidth;
+			$scope.display.scale = $scope.display.scaleX;
+			$scope.display.scaleY = 1;
 		}
 
 		if (!$scope.display.scale) return;

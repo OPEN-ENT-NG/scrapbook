@@ -133,3 +133,7 @@ nav.scrapbook-buttons {
 app-title {
   float: none;
 }
+
+.top-spacing-custom {
+    @extend .top-spacing-twice
+}

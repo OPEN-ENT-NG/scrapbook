@@ -6,34 +6,41 @@
 	<script src="/scrapbook/public/dist/entcore/ng-app.js" type="text/javascript" id="context"></script>
 	<script src="/scrapbook/public/dist/application.js" type="text/javascript"></script>
 	<style>
-		@media print {@page {size: A4 landscape;margin-bottom:0.5cm}}
+		@media print {
+			@page {size: A4 landscape;margin-bottom:0.5cm}
+		}
+		.cover, .drawing-zone {
+			position: static !important;
+		}
 	</style>
 </head>
-<body ng-controller="ScrapbookController">
+<body ng-controller="MainController">
 	<portal-styles></portal-styles>
-	<section class="scrapbook" ng-class="{ cover: $index === 0 }" ng-repeat="page in scrapbook.pages.all | orderBy:'index'">
-		<div class="cover" ng-if="$index === 0">
-			<h1 class="printview">[[scrapbook.title]]</h1>
-			<h2 class="printview">[[scrapbook.subTitle]]</h2>
-			<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
-		</div>
-		<div class="drawing-zone" ng-if="$index > 0" ng-style="{ 'background-image' : getBackgroundImageUrl($index) }" ng-class="getBackgroundColor($index)">
-			<div ng-repeat="layer in page.layers.all">
-				<placed-block ng-if="layer.media.type !== 'audio'"
-							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
-					<img ng-if="layer.media.type === 'image'" class="cell"
-						 ng-src="[[layer.media.src]]" />
-					<div ng-if="layer.media.type === 'text' || layer.media.type === 'video'" bind-html="layer.media.src"></div>
-				</placed-block>
-				<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
-							  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" style="padding-right: 35px">
-					<audio ng-src="[[layer.media.src]]" controls />
-				</placed-block>
+	<article ng-controller="ScrapbookController">
+		<section class="scrapbook" ng-class="{ cover: $index === 0 }" ng-repeat="page in scrapbook.pages.all | orderBy:'index'" style="width: 900px; height: 630px;">
+			<div class="cover" ng-if="$index === 0">
+				<h1 class="printview">[[scrapbook.title]]</h1>
+				<h2 class="printview">[[scrapbook.subTitle]]</h2>
+				<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
 			</div>
-			<div class="scrapbook-pagination">
-				[[$index]] / [[scrapbook.pages.length() - 1]]
+			<div class="drawing-zone" ng-if="$index > 0" ng-style="{ 'background-image' : getBackgroundImageUrl($index) }" ng-class="getBackgroundColor($index)">
+				<div ng-repeat="layer in page.layers.all">
+					<placed-block ng-if="layer.media.type !== 'audio'"
+								  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+						<img ng-if="layer.media.type === 'image'" class="cell"
+							 ng-src="[[layer.media.src]]" />
+						<div ng-if="layer.media.type === 'text' || layer.media.type === 'video'" bind-html="layer.media.src"></div>
+					</placed-block>
+					<placed-block class="reduce-block-six" ng-if="layer.media.type === 'audio'"
+								  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" style="padding-right: 35px">
+						<audio ng-src="[[layer.media.src]]" controls />
+					</placed-block>
+				</div>
+				<div class="scrapbook-pagination">
+					[[$index]] / [[scrapbook.pages.length() - 1]]
+				</div>
 			</div>
-		</div>
-	</section>
+		</section>
+	</article>
 </body>
 </html>

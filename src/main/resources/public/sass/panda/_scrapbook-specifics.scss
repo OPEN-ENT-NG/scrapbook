@@ -184,3 +184,25 @@ section.scrapbook {
 .top-spacing-custom {
     @extend .top-spacing-four
 }
+
+.infotip--scrapbook-no-mobile {
+    display: flex !important;
+    flex-direction: row-reverse;
+}
+
+.infotip--scrapbook-no-mobile .close {
+    position: static;
+    background: none;
+}
+
+.app.app--scrapbook {
+    article.icons-view > header + div {
+        border: 0;
+    }
+    article.icons-view {
+        border: 1px solid #ccc;
+        border-top-left-radius: 5px;
+        overflow: hidden;
+        border-top-right-radius: 5px;
+    }
+}

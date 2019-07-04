@@ -135,6 +135,7 @@ app-title {
 }
 
 // Fix top position because .scrapbook-buttons is position: absolute.
+.scrapbook-buttons + .scrapbook-wrapper,
 .scrapbook-buttons + .scrapbook {
     margin-top: 65px;
 }

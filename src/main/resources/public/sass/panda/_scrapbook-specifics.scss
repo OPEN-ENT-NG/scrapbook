@@ -181,6 +181,11 @@ section.scrapbook {
     }
 }
 
+// Fix top position because .scrapbook-buttons is position: absolute.
+.scrapbook-buttons + .scrapbook {
+    margin-top: 70px;
+}
+
 .top-spacing-custom {
     @extend .top-spacing-four
 }

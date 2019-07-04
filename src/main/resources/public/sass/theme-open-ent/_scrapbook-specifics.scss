@@ -134,6 +134,11 @@ app-title {
   float: none;
 }
 
+// Fix top position because .scrapbook-buttons is position: absolute.
+.scrapbook-buttons + .scrapbook {
+    margin-top: 65px;
+}
+
 .top-spacing-custom {
     @extend .top-spacing-twice
 }

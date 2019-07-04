@@ -66,7 +66,7 @@
 			</section>
 			<section class="eight cell twelve-mobile">
 				<!--FILTERS-->
-				<div class="seven cell chips twelve-mobile">
+				<div class="seven cell chips" style="float: left">
 					<label class="chip" ng-click="currentFolder.ressources.refreshFilters()"
 						ng-class="{ selected: filters.mine }">
 						<i class="mine" tooltip="filters.mine"></i>
@@ -80,12 +80,12 @@
 						<input type="checkbox" ng-model="filters.shared" />
 					</label>
 				</div>
+				<button ng-click="newScrapbook()" workflow="scrapbook.create" ng-disabled="isTrashFolder()" class="create-btn">
+					<i class="add"></i><span translate content="create"></span>
+				</button>
 				<!--CONTENT-->
 				<!--MENU LIST VIEW-->
-				<nav class="five cell twelve-mobile">
-					<button ng-click="newScrapbook()" workflow="scrapbook.create" ng-disabled="isTrashFolder()" class="create-btn">
-						<i class="add"></i><span translate content="create"></span>
-					</button>
+				<nav class="twelve cell twelve-mobile">
 					<div class="display-buttons">
 						<div class="choice-view">
 							<i class="show-icons" ng-class="{ selected: containsView('list', 'library/icons-list') }"

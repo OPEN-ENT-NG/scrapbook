@@ -45,11 +45,16 @@ export const scrapbookEditorVideoLayerDirective = ng.directive('scrapbookEditorV
                 }
             });
 
+            $scope.isVideoFunc = () => {
+                let videoRegex = /(youtube)|(youtu\.be)|(dailymotion)|(dai\.ly)|(vimeo)/;
+                return $scope.layer.media.src.match(videoRegex) ? 'true' : '';
+            };
+
         }],
         controllerAs: '$ctrl',
         template: `
         <placed-block draggable resizable draggable-prevent-scroll class="clip media adaptable scrapbook-layer-video"
-            resize-thickness="[[display.resizeThickness]]" preserve-ratio
+            resize-thickness="[[display.resizeThickness]]" preserve-ratio="[[isVideoFunc()]]"
             x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z"
         >
             <i class="close" ng-click="removeLayer(layer)"></i>

@@ -1,4 +1,4 @@
-import { ng, notify, idiom } from 'entcore';
+import { ng, notify, idiom, template } from 'entcore';
 import { Folder, Root, Folders, Filters, ScrapBook, BaseFolder, scrapbook } from '../model';
 import { ScrapBookModel } from "./commons";
 
@@ -56,7 +56,8 @@ export interface FolderControllerScope {
 	openScrapbook(scrapbook: ScrapBook): void;
 	restore(): void;
 	getCoverColor(): string;
-    isTrashFolder(): boolean;
+	isTrashFolder(): boolean;
+	showToasterOnPropertiesView(): boolean;
 	//
 	safeApply: any
 	$parent: any
@@ -321,6 +322,10 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 	$scope.getCoverColor = function () {
 		return $scope.scrapbook.coverColor ? $scope.scrapbook.coverColor : "";
 	};
+
+	$scope.showToasterOnPropertiesView = function() {
+		return !$scope.hasSelectedElements() || template.contains('list', 'scrapbook-infos');
+	}
 
 
 };

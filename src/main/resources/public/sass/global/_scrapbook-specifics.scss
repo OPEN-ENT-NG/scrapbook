@@ -390,6 +390,7 @@ section.scrapbook {
               right: -15px;
               bottom: -15px;
               background-color: white;
+              color: $grey;
               border-radius: 50%;
               width: 30px;
               height: 30px;
@@ -398,6 +399,10 @@ section.scrapbook {
               transform: rotate(90deg);
               @include box-shadow3;
               @include run-transition(opacity);
+              &:hover {
+                background-color: $cyan;
+                color: white;
+              }
             }
             .editor-edit-action {
               position: absolute;
@@ -405,6 +410,11 @@ section.scrapbook {
               left: -10px;
               opacity: 0;
               @include run-transition(opacity);
+              background-color: white;
+              &:hover {
+                background-color: $cyan;
+                color: white;
+              }
             }
             &:hover {
               border-color: $grey!important;
@@ -476,37 +486,9 @@ section.scrapbook {
 
         &.white {
             background-color: $white;
-            .resize {
-              background-color: $orange!important;
-              color: $white;
-              &:hover {
-                background-color: darken($orange, 10%);
-              }
-            }
-            .editor-edit-action {
-              background-color: $orange;
-              color: white;
-              &:hover {
-                background-color: darken($orange, 10%);
-              }
-            }
         }
         &.transparent {
             background-color: transparent;
-            .resize {
-                background-color: $orange!important;
-                color: $white;
-                &:hover {
-                    background-color: darken($orange, 10%);
-                }
-            }
-            .editor-edit-action {
-                background-color: $orange;
-                color: white;
-                &:hover {
-                    background-color: darken($orange, 10%);
-                }
-            }
         }
     }
 }
@@ -530,30 +512,28 @@ section.scrapbook {
 }
 
 header.infos-block {
-    position: initial !important;
+  position: initial !important;
 }
 
-@media screen and(max-width: $tablette) {
+@media screen and (max-width: $tablette) {
+  .icons-view explorer {
+    height: initial;
+    width: 100%;
+  }
 
-    .icons-view explorer {
-        height: initial;
-        width: 100%;
-    }
+  article header.infos-block {
+    padding: 0;
+  }
 
-    article header.infos-block {
-        padding: 0;
-    }
+  section.scrapbook {
+    margin-top: 0;
+  }
 
-    section.scrapbook {
-        margin-top: 0;
-    }
-
-    article header.infos-block h2 {
-        padding: 4px;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        overflow: hidden;
-        width: auto;
-    }
-
+  article header.infos-block h2 {
+    padding: 4px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    width: auto;
+  }
 }

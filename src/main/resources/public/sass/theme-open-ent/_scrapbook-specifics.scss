@@ -17,6 +17,9 @@ section.scrapbook{
           line-height: 18px;
           text-align: center;
           @include box-shadow3;
+          &:hover {
+            background-color: darken($red, 10%);
+          }
         }
       }
     }

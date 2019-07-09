@@ -533,7 +533,11 @@ header.infos-block {
     position: initial !important;
 }
 
-.icons-view explorer {
-    height: initial;
-    width: 100%;
+@media screen and(max-width: $tablette) {
+
+    .icons-view explorer {
+        height: initial;
+        width: 100%;
+    }
+
 }

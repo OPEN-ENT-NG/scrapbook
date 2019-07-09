@@ -277,7 +277,30 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 				$scope.display.pickVideo = false;
 				var layer = new scrapbook.Layer('video');
 				layer.media.src = videoSource;
+				computeSizeVideoLayer(layer);
 				$scope.layers.addLayer(layer);
+			}
+		};
+
+		const computeSizeVideoLayer = (layer) => {
+			// create tmp element
+			const template = document.createElement('template');
+			template.innerHTML = layer.media.src;
+			const mediaElement = template.content.firstChild as HTMLIFrameElement;
+			// get container element
+			const container = document.querySelector("section.scrapbook .drawing-zone");
+			// compute width & height
+			const width = mediaElement.width || mediaElement.style.width;
+			const height = mediaElement.height || mediaElement.style.height;
+			if (width && height) {
+				const widthPercentMatches = width.match(/(\d+)%/);
+				const widthPercent = widthPercentMatches && widthPercentMatches[1];
+				const widthPx = widthPercent ? parseFloat(widthPercent) / 100 * container.clientWidth : parseFloat(width.match(/(\d+)\w*/)[1]);
+				const heightPercentMatches = height.match(/(\d+)%/);
+				const heightPercent = heightPercentMatches && heightPercentMatches[1];
+				const heightPx = heightPercent ? parseFloat(heightPercent) / 100 * container.clientHeight : parseFloat(height.match(/(\d+)\w*/)[1]);
+				layer.w = widthPx;
+				layer.h = heightPx;
 			}
 		};
 

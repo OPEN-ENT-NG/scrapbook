@@ -14,6 +14,28 @@ export interface EditorVideoLayerScope {
     }
 }
 
+export const scrapbookEditorVideoLayerCompileDirective = ng.directive('compile', ['$compile', function ($compile) {
+    return function(scope, element, attrs) {
+        scope.$watch(
+            function(scope) {
+                // watch the 'compile' expression for changes
+                return scope.$eval(attrs.compile);
+            },
+            function(value) {
+                // when the 'compile' expression changes
+                // assign it into the current DOM
+                element.html(value);
+
+                // compile the new DOM and link it to the current
+                // scope.
+                // NOTE: we only compile .childNodes so that
+                // we don't get into infinite loop compiling ourselves
+                $compile(element.contents())(scope);
+            }
+        );
+    };
+}])
+
 export const scrapbookEditorVideoLayerDirective = ng.directive('scrapbookEditorVideoLayer', () => {
     return {
         restrict: 'E',
@@ -36,14 +58,30 @@ export const scrapbookEditorVideoLayerDirective = ng.directive('scrapbookEditorV
             };
 
             $scope.$on('resizing', function(event, data) {
+                $scope.onResize(data);
+            });
+
+            $scope.onResize = (data: {w: string, h: string, target: HTMLElement}) => {
                 const iframeElement = (data.target as Element).querySelector('iframe');
                 if (iframeElement) {
                     iframeElement.setAttribute('width', data.w);
                     iframeElement.setAttribute('height', data.h);
-                    $scope.layer.media.src = $scope.layer.media.src.replace(/(<iframe.+width=")(\d+)(")/i, `$1${data.w}$3`);
-                    $scope.layer.media.src = $scope.layer.media.src.replace(/(<iframe.+height=")(\d+)(")/i, `$1${data.h}$3`);
+                    iframeElement.style.width = "";
+                    iframeElement.style.height = "";
+                    $scope.layer.media.src = iframeElement.outerHTML;
                 }
-            });
+            }
+
+            $scope.layerSrc = $scope.layer.media.src.replace(/^(<.+)(>.+)$/, '$1 ng-load="onload($event)" $2');
+
+            $scope.onload = function (e: Event) {
+                const data = {
+                    w: $scope.layer.w,
+                    h: $scope.layer.h,
+                    target: (e.target as HTMLElement).closest('article')
+                }
+                $scope.onResize(data);
+            }
 
             $scope.isVideoFunc = () => {
                 let videoRegex = /(youtube)|(youtu\.be)|(dailymotion)|(dai\.ly)|(vimeo)/;
@@ -58,7 +96,7 @@ export const scrapbookEditorVideoLayerDirective = ng.directive('scrapbookEditorV
             x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z"
         >
             <i class="close" ng-click="removeLayer(layer)"></i>
-            <div bind-html="layer.media.src"></div>
+            <div compile="layerSrc"></div>
             <div class="absolute"></div>
             <div class="resize"><i class="resize-full" style="pointer-events: none;"></i></div>
         </placed-block>

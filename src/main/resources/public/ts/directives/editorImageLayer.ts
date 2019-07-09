@@ -81,16 +81,20 @@ export const scrapbookEditorImageLayerDirective = ng.directive('scrapbookEditorI
                 if (!$scope.layer.w || !$scope.layer.h) {
                     const container = imageElement.closest('.drawing-zone') as Element;
 
-                    const expectedWidth = Math.max(imageElement.naturalWidth, imageElement.naturalHeight * $scope.ratio);
-                    if (expectedWidth + $scope.layer.x > container.clientWidth) {
-                        $scope.layer.w = container.clientWidth - $scope.layer.x;
-                        $scope.layer.h = $scope.layer.w / $scope.ratio;
+                    const widthOverflow = imageElement.naturalWidth + $scope.layer.x > container.clientWidth;
+                    const heightOverflow = imageElement.naturalHeight + $scope.layer.y > container.clientHeight;
+                    let expectedWidth, expectedHeight, expectedWidth2, expectedHeight2;
+
+                    if (widthOverflow) {
+                        expectedWidth = container.clientWidth - $scope.layer.x;
+                        expectedHeight = expectedWidth / $scope.ratio;
                     }
-                    const expectedHeight = Math.max(imageElement.naturalHeight, imageElement.naturalWidth / $scope.ratio);
-                    if (expectedHeight + $scope.layer.y > container.clientHeight) {
-                        $scope.layer.h = container.clientHeight - $scope.layer.y;
-                        $scope.layer.w = $scope.layer.h * $scope.ratio;
+                    if (heightOverflow) {
+                        expectedHeight2 = container.clientHeight - $scope.layer.y;
+                        expectedWidth2 = expectedHeight2 * $scope.ratio;
                     }
+                    $scope.layer.w = Math.min(expectedWidth, expectedWidth2);
+                    $scope.layer.h = Math.min(expectedHeight, expectedHeight2);
                 }
 
                 // Apply changes
@@ -100,7 +104,7 @@ export const scrapbookEditorImageLayerDirective = ng.directive('scrapbookEditorI
         controllerAs: '$ctrl',
         template: `
         <placed-block draggable resizable draggable-prevent-scroll class="media scrapbook-layer-image"
-                      resize-thickness="[[display.resizeThickness]]" ratio="[[ratio]]" preserve-ratio
+                      resize-thickness="[[display.resizeThickness]]" ratio="[[ratio]]" preserve-ratio="true"
                       x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
             <i class="close" ng-click="removeLayer(layer)"></i>
             <div class="image-container">

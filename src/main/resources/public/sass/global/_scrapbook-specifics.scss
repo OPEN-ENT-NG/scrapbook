@@ -540,4 +540,20 @@ header.infos-block {
         width: 100%;
     }
 
+    article header.infos-block {
+        padding: 0;
+    }
+
+    section.scrapbook {
+        margin-top: 0;
+    }
+
+    article header.infos-block h2 {
+        padding: 4px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+        width: auto;
+    }
+
 }

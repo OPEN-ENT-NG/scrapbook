@@ -106,7 +106,7 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		const actualWidth = wrapperElement.offsetWidth;
 		$scope.display.scaleX = actualWidth / $scope.display.baseWidth;
 		if ($scope.display.fullscreen) {
-			const actualHeight = (wrapperElement.closest('article') as Element).clientHeight - wrapperElement.offsetTop - 24; // 24px margin-bottom
+			const actualHeight = (wrapperElement.closest('article') as Element).clientHeight - wrapperElement.offsetTop - ($scope.display.fullscreen ? 0 : 24); // 24px margin-bottom
 			$scope.display.scaleY = actualHeight / $scope.display.baseHeight;
 			$scope.display.scale = Math.min($scope.display.scaleX, $scope.display.scaleY);
 		} else {

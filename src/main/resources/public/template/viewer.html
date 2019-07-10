@@ -14,7 +14,7 @@
 				<resource-right name="manager" resource="scrapbook">
 					<button ng-click="openPagesReorderDialog()"><i18n>scrapbook.pages.organize</i18n></button>
 					<button ng-click="duplicatePage();saveScrapbook()"><i18n>scrapbook.pages.duplicate</i18n></button>
-					<button ng-click="copyPageIn()"><i18n>copy</i18n></button>
+					<button ng-click="openCopyPageDialog()" ng-if="scrapbook.pageIndex > 0"><i18n>copy.page</i18n></button>
 					<button ng-click="removePage(saveScrapbook)"><i18n>scrapbook.pages.remove</i18n></button>
 				</resource-right>
 				<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>
@@ -110,4 +110,25 @@
 		</ul>
 	</div>
 
+</lightbox>
+
+<lightbox show="display.copyPage" on-close="display.copyPage = false">
+	<h2><i18n>copy.page</i18n></h2>
+	<p class="info"><i18n>copy.page.help</i18n></p>
+	<ul class="illustrated-list">
+		<li ng-repeat="scrapbook in writeableScrapbooks">
+			<input type="checkbox" ng-model="scrapbook.selected" />
+			<img skin-src="/img/illustrations/scrapbook.png" ng-if="scrapbook.icon === undefined || scrapbook.icon.trim().length === 0" />
+			<img ng-src="[[scrapbook.icon]]?thumbnail=120x120" ng-if="scrapbook.icon !== undefined && scrapbook.icon.trim().length > 0" />
+			[[scrapbook.title]]
+		</li>
+	</ul>
+	<div class="row ng-scope">
+		<button class="right-magnet" ng-click="copyPageIn()">
+			<i18n><span class="no-style ng-scope">Copier</span></i18n>
+		</button>
+		<button class="right-magnet cancel" ng-click="display.copyPage = false">
+			<i18n><span class="no-style ng-scope">Annuler</span></i18n>
+		</button>
+	</div>
 </lightbox>

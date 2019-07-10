@@ -49,6 +49,7 @@ export interface ScrapbookControllerScope  {
 	saveScrapbook(): void;
 	shareScrapbook(): void;
 	openPagesReorderDialog(): void;
+	openCopyPageDialog(): void;
 	//
 	safeApply:any
 	$parent: any;
@@ -97,11 +98,26 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			}
 		});
 
-		$scope.writeableScrapbooks = model.myScrapbooks.scrapbooks.all.concat(
-			model.sharedScrapbooks.scrapbooks.filter(function (scrapbook) {
-				return scrapbook.myRights.contrib;
-			})
-		);
+		$scope.openCopyPageDialog = async function(){
+			$scope.display.copyPage = true;
+			// Init promises
+			await Promise.all([
+				new Promise((resolve, reject) => {
+					model.myScrapbooks.scrapbooks.on('sync', () => { resolve(); });
+					model.myScrapbooks.sync();
+				}),
+				new Promise((resolve, reject) => {
+					model.sharedScrapbooks.scrapbooks.on('sync', () => { resolve(); });
+					model.sharedScrapbooks.sync();
+				}),
+			]);
+			// Compute writable scrapbooks
+			$scope.writeableScrapbooks = model.myScrapbooks.scrapbooks.all.concat(
+				model.sharedScrapbooks.scrapbooks.all.filter(function (scrapbook) {
+					return scrapbook.myRights.contrib;
+				})
+			);
+		}
 
 		if ($rootScope.currentFolder) {
 			$scope.scrapbook = $rootScope.currentFolder.scrapbooks.current;

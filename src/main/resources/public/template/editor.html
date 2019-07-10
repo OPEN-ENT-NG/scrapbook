@@ -1,16 +1,3 @@
-<lightbox show="display.copyPage" on-close="display.copyPage = false">
-	<h2><i18n>copy.page</i18n></h2>
-	<p class="info"><i18n>copy.page.help</i18n></p>
-	<ul class="illustrated-list">
-		<li ng-repeat="scrapbook in writeableScrapbooks">
-			<input type="checkbox" ng-model="scrapbook.selected" />
-			<img skin-src="/img/illustrations/scrapbook.png" ng-if="scrapbook.icon === undefined || scrapbook.icon.trim().length === 0" />
-			<img ng-src="[[scrapbook.icon]]?thumbnail=120x120" ng-if="scrapbook.icon !== undefined && scrapbook.icon.trim().length > 0" />
-			[[scrapbook.title]]
-		</li>
-	</ul>
-</lightbox>
-
 <embedder ng-model="video.src" on-change="confirm(video.src)" show="display.pickVideo"></embedder>
 
 <nav class="scrapbook-buttons row" ng-if="scrapbook.pageIndex > 0">
@@ -127,9 +114,6 @@
 		<div class="scrapbook-addpage right-magnet">
 			<button ng-click="removePage()"><i18n>scrapbook.pages.remove</i18n></button>
 			<button ng-click="newPage()"><i18n>scrapbook.pages.add</i18n></button>
-			<!-- <plus>
-				<button ng-click="display.copyPage = true" ng-if="scrapbook.pageIndex > 0"><i18n>copy.page</i18n></button>
-			</plus> -->
 		</div>
 	</div>
 </section>

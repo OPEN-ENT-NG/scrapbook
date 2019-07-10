@@ -512,7 +512,7 @@ section.scrapbook {
 }
 
 header.infos-block {
-  position: initial !important;
+  position: static !important; // position: initial doesn't work in IE
 }
 
 @media screen and (max-width: $tablette) {

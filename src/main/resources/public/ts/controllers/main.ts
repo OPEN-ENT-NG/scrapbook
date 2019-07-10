@@ -1,10 +1,11 @@
 import { moment, template, angular, ui } from "entcore";
 import { ng } from "entcore";
 import { FolderDelegate, FolderControllerScope } from "./folder";
-import { ScrapbookControllerScope } from "./scrapbook";
 import { scrapbook, ScrapBook } from "../model";
 
-interface MainControllerScope extends ScrapbookControllerScope, FolderControllerScope {
+export interface MainControllerScope extends FolderControllerScope {
+	fullscreenable: boolean,
+	setFullscreenable: (v: boolean) => void,
 	viewsContainers: {
 		lightbox?: string
 	}
@@ -38,6 +39,11 @@ interface MainControllerScope extends ScrapbookControllerScope, FolderController
 	handleFullscreenKeydown: (e: Event) => void;
 }
 export const mainController = ng.controller('MainController', ['$scope', '$rootScope', '$window', 'model', 'route', ($scope: MainControllerScope, $rootScope, $window, model, route) => {
+	$scope.fullscreenable = true;
+	$scope.setFullscreenable = function(value: boolean): void {
+		$scope.fullscreenable = value;
+		$scope.safeApply();
+	};
 	$scope.viewsContainers = {};
 	$scope.display = {
 		scale: 1,
@@ -57,6 +63,7 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 	};
 	route({
 		viewScrapbook: function (params) {
+			$scope.setFullscreenable(true);
 			const _scrapbook = new ScrapBook({ _id: params.scrapbookId as string } as any);
             _scrapbook.sync().then(async () => {
 				$rootScope.currentFolder = model.myScrapbooks;

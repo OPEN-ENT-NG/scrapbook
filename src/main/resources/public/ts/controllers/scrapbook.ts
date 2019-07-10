@@ -1,9 +1,9 @@
-import { ng, ui, notify, _ } from "entcore";
+import { _, ng, notify, ui } from "entcore";
 import { scrapbook } from '../model/model';
-import { FolderDelegate, FolderControllerScope } from "./folder";
-import { ScrapBookModel, LayersModel, LayerModel } from "./commons";
+import { LayersModel, ScrapBookModel } from "./commons";
+import { MainControllerScope } from "./main";
 
-export interface ScrapbookControllerScope  {
+export interface ScrapbookControllerScope extends MainControllerScope {
 	display: {
 		copyPage?: boolean,
 		orderPages?: boolean,
@@ -341,6 +341,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.editInfos = function () {
+			$scope.setFullscreenable(false);
 			$scope.openView('scrapbook-infos', 'scrapbook');
 		};
 
@@ -349,6 +350,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.closeInfos = function () {
+			$scope.setFullscreenable(true);
 			$scope.openView('viewer', 'scrapbook');
 		};
 

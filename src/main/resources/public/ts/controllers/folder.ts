@@ -42,7 +42,7 @@ export interface FolderControllerScope {
 	switchAll(): void;
 	newScrapbook(): void;
 	editInfos(): void
-	saveInfos(): void
+	saveInfos(scrapbook:ScrapBookModel): void
 	closeInfos(): void;
 	removeIcon(): void;
 	openTrash(): void;
@@ -196,8 +196,8 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 		$scope.scrapbook = new scrapbook.Scrapbook();
 	};
 
-	$scope.saveInfos = async function () {
-		const json = $scope.scrapbook.toJSON();
+	$scope.saveInfos = async function (oldScrap) {
+		const json = oldScrap.toJSON();
 		const original = Folders.root.findRessource(json._id) || new ScrapBook();
 		const isNew = !original._id;
 		const _scrapbook = original.fromOldModel(json)

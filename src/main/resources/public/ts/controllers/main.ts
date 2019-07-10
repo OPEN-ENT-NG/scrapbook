@@ -61,7 +61,7 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
             _scrapbook.sync().then(async () => {
 				$rootScope.currentFolder = model.myScrapbooks;
 				$rootScope.currentFolder.scrapbooks.current = new scrapbook.Scrapbook(_scrapbook);
-				$rootScope.currentFolder.scrapbooks.current.behaviours()
+				$rootScope.currentFolder.scrapbooks.current.behaviours('scrapbook');
 				model.trigger('set-scrapbook', _scrapbook);
 				$scope.openView('scrapbook', 'main');
 				$scope.safeApply();

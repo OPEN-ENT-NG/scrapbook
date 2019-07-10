@@ -88,10 +88,14 @@ export const scrapbookEditorImageLayerDirective = ng.directive('scrapbookEditorI
                     if (widthOverflow) {
                         expectedWidth = container.clientWidth - $scope.layer.x;
                         expectedHeight = expectedWidth / $scope.ratio;
+                    } else {
+                        expectedWidth = expectedWidth2 = imageElement.naturalWidth;
                     }
                     if (heightOverflow) {
                         expectedHeight2 = container.clientHeight - $scope.layer.y;
                         expectedWidth2 = expectedHeight2 * $scope.ratio;
+                    } else {
+                        expectedHeight = expectedHeight2 = imageElement.naturalHeight;
                     }
                     $scope.layer.w = Math.min(expectedWidth, expectedWidth2);
                     $scope.layer.h = Math.min(expectedHeight, expectedHeight2);

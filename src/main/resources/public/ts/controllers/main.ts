@@ -125,6 +125,10 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		$scope.safeApply();
 	}
 
+	angular.element(document).bind('ready', function () {
+		$scope.computeScale();
+	});
+
 	w.bind('resize', function () {
 		$scope.computeScale();
 	});

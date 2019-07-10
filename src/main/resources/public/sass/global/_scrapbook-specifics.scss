@@ -218,10 +218,10 @@ nav.scrapbook-buttons{
 
             .scrapbook {
                 transform: scale(0.13);
-                transform-origin: center !important;
+                transform-origin: top left !important;
                 position: absolute;
-                top: -327px;
-                left: -391px;
+                top: 0;
+                left: 0;
                 background-color: $white;
                 max-width: none;
             }

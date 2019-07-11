@@ -238,7 +238,7 @@ section.scrapbook {
     margin: 15px auto 15px;
     padding: 20px 45px 35px 65px;
     box-sizing: border-box;
-    max-width: initial !important;
+    max-width: none !important;
     // transform-origin: top left !important; // Defined manually in template
     .drawing-zone {
         width: 100%;
@@ -255,7 +255,7 @@ section.scrapbook {
             cursor: text !important;
         }
         & article {
-          overflow: initial;
+          overflow: visible;
             max-height: 100%;
             max-width: 100%;
             img {
@@ -328,7 +328,7 @@ section.scrapbook {
         }
     }
     editor.focus {
-      cursor: initial;
+      cursor: auto;
       &>div {
           overflow: auto !important;
       }
@@ -517,7 +517,7 @@ header.infos-block {
 
 @media screen and (max-width: $tablette) {
   .icons-view explorer {
-    height: initial;
+    height: auto;
     width: 100%;
   }
 

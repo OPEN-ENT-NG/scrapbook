@@ -1,4 +1,4 @@
-import { _ } from 'entcore';
+import { _, Rights } from 'entcore';
 import { http, notify, model as baseModel, Collection, idiom, BaseModel } from 'entcore';
 
 interface ScrapbookModel extends BaseModel{
@@ -77,9 +77,10 @@ export const scrapbook = {
 		}
 	},
 	Scrapbook: function(data?){
+		this.rights = new Rights(this)
 		Object.defineProperty(this, "myRights",{get : function(){
-			return this.rights ? this.rights.myRights : {};
-		}})
+			return this.rights.myRights;
+		},set:function(m){this.rights.myRights = m}})
 		this.collection(scrapbook.Page, {});
 
 		if(data){
@@ -94,6 +95,8 @@ export const scrapbook = {
 				this.pages.load(data.pages);
 			}
 		}
+
+		this.behaviours("scrapbook");
 	},
 	Folder: function(api){
 		this.updateData(api);

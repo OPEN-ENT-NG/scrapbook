@@ -121,11 +121,15 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			// Init promises
 			await Promise.all([
 				new Promise((resolve, reject) => {
-					model.myScrapbooks.scrapbooks.on('sync', () => { resolve(); });
+					model.myScrapbooks.scrapbooks.on('sync', () => {
+						resolve();
+					});
 					model.myScrapbooks.sync();
 				}),
 				new Promise((resolve, reject) => {
-					model.sharedScrapbooks.scrapbooks.on('sync', () => { resolve(); });
+					model.sharedScrapbooks.scrapbooks.on('sync', () => {
+						resolve();
+					});
 					model.sharedScrapbooks.sync();
 				}),
 			]);

@@ -117,6 +117,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 					return scrapbook.myRights.contrib;
 				})
 			);
+			$scope.safeApply();
 		}
 
 		if ($rootScope.currentFolder) {

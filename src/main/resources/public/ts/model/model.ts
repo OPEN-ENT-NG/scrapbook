@@ -77,7 +77,9 @@ export const scrapbook = {
 		}
 	},
 	Scrapbook: function(data?){
-		Object.defineProperty(this, "myRights",{get : function(){ return this.rights.myRights; }})
+		Object.defineProperty(this, "myRights",{get : function(){
+			return this.rights ? this.rights.myRights : {};
+		}})
 		this.collection(scrapbook.Page, {});
 
 		if(data){

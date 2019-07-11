@@ -3,6 +3,8 @@ import { scrapbook } from '../model/model';
 import { LayersModel, ScrapBookModel } from "./commons";
 import { MainControllerScope } from "./main";
 
+declare var jQuery;
+
 export interface ScrapbookControllerScope extends MainControllerScope {
 	display: {
 		copyPage?: boolean,
@@ -18,6 +20,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	scrapbook: ScrapBookModel
 	layers: LayersModel
 	writeableScrapbooks: any[]
+	printed: boolean
 	createOrGetNextPage(): void;
 	copyPageIn(): void;
 	newPage(): void;
@@ -66,13 +69,28 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 				$scope.scrapbook.get();
 				$scope.scrapbook.on('pages.change', function () {
 					$scope.$apply('pages');
-					setTimeout(function () {
-						if ((window as any).noPrint) {
-							return;
+					setTimeout(()=>{
+						const imgs = jQuery(document).find("img").toArray();
+						for(let img of imgs){
+							img.onerror=(()=>{
+								img.error = true;
+							})
 						}
-						(window as any).noPrint = true;
-						window.print();
-					}, 500);
+						const isComplete = (img)=>{
+							return img.complete || (img.context && img.context.complete)
+						}
+						$scope.printed = false;
+						const it = setInterval(()=>{
+							const pending = imgs.filter(img=>!img.error && !isComplete(img));
+							if(pending.length == 0){
+								clearInterval(it);
+								if(!$scope.printed){
+									$scope.printed = true;
+									window.print()
+								}
+							}
+						},100)
+					},500)
 				});
 
 			},

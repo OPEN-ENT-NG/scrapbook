@@ -59,6 +59,10 @@
 				</nav>
 			</section>
 			<section class="eight cell twelve-mobile">
+				<!--MOBILE BUTTON-->
+						<button ng-click="newScrapbook()" workflow="scrapbook.create" ng-disabled="isTrashFolder()" class="right-magnet zero-desktop">
+							<span translate content="scrapbook.create"></span>
+						</button>
 				<!--FILTERS-->
 				<div class="seven cell chips" style="float: left">
 					<label class="chip" ng-click="currentFolder.ressources.refreshFilters()"
@@ -74,7 +78,7 @@
 						<input type="checkbox" ng-model="filters.shared" />
 					</label>
 				</div>
-				<button ng-click="newScrapbook()" workflow="scrapbook.create" ng-disabled="isTrashFolder()" class="create-btn">
+				<button ng-click="newScrapbook()" workflow="scrapbook.create" ng-disabled="isTrashFolder()" class="create-btn zero-mobile">
 					<span translate content="scrapbook.create"></span>
 				</button>
 				<!--CONTENT-->

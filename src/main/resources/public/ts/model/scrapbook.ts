@@ -2,7 +2,7 @@ import { Selectable, Model, Selection, Eventer, Mix } from 'entcore-toolkit';
 import http from "axios";
 import { Shareable, Rights, notify, moment, model, idiom } from 'entcore';
 import { Folders, Folder, Filters } from './folder';
-type ScrapBookData = { _id: string, owner: { userId: string, displayName: string }, trashed: number | boolean, title: string, thumbnail: string, icon: string };
+type ScrapBookData = { _id: string, owner: { userId: string, displayName: string }, trashed: number, title: string, thumbnail: string, icon: string };
 export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable {
     static eventer = new Eventer();
     _id: string;
@@ -13,7 +13,7 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
     ownerId: string;
     owner: { userId: string, displayName: string };
     shared: any;
-    trashed: boolean = false;
+    trashed: number = 0;
     title: string;
     subTitle: string;
     pages: any;
@@ -70,8 +70,8 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
             }
             this._id = data._id;
             this.owner = data.owner as any;
-            if (typeof data.trashed == "number") {
-                this.trashed = data.trashed != 0;
+            if (typeof data.trashed == "boolean") {
+                this.trashed = data.trashed? 1 : 0;
             }
             this.shortenedTitle = data.title || '';
             if (this.shortenedTitle.length > 40) {
@@ -120,7 +120,7 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
     }
     async restore(){
         if(this.owner.userId==model.me.userId || this.myRights.manager){
-            this.trashed = false;
+            this.trashed = 0;
             await this.save();
             const shouldUnlink = await this.isParentTrashed();
             if(shouldUnlink){
@@ -130,7 +130,7 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
     }
     async toTrash() {
         if(this.owner.userId==model.me.userId || this.myRights.manager){
-            this.trashed = true;
+            this.trashed = 1;
             await this.save();
             Folders.trash.sync();
         }else{

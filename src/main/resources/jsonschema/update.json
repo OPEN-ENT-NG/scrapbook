@@ -7,7 +7,7 @@
 		"subTitle"	: 	{ "type": "string" },
 		"icon"		: 	{ "type": "string" },
 		"coverColor": 	{ "type": "string" },
-		"trashed"		: 	{ "type": "boolean" },
+		"trashed"		: 	{ "type": "number" },
 		"pages": {
 			"type" : "array",
 			"items" : {

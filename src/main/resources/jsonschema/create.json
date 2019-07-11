@@ -16,7 +16,7 @@
 			"type": "string"
 		},
 		"trashed": 	{
-			"type": "boolean"
+			"type": "number"
 		}
  	},
 	"required": [ "title" ]

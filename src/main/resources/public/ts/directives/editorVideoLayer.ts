@@ -88,6 +88,22 @@ export const scrapbookEditorVideoLayerDirective = ng.directive('scrapbookEditorV
                 return $scope.layer.media.src.match(videoRegex) ? 'true' : '';
             };
 
+            // Closest polyfill for IE (from https://developer.mozilla.org/fr/docs/Web/API/Element/closest)
+            if (!Element.prototype.matches)
+                Element.prototype.matches = (Element.prototype as any).msMatchesSelector ||
+                                            Element.prototype.webkitMatchesSelector;
+
+            if (!Element.prototype.closest)
+                Element.prototype.closest = function(s) {
+                    var el = this;
+                    if (!document.documentElement.contains(el)) return null;
+                    do {
+                        if (el.matches(s)) return el;
+                        el = el.parentElement || el.parentNode;
+                    } while (el !== null && el.nodeType == 1);
+                    return null;
+                };
+
         }],
         controllerAs: '$ctrl',
         template: `

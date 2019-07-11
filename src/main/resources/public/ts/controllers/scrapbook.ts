@@ -300,9 +300,18 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 		const computeSizeVideoLayer = (layer) => {
 			// create tmp element
-			const template = document.createElement('template');
-			template.innerHTML = layer.media.src;
-			const mediaElement = template.content.firstChild as HTMLIFrameElement;
+			let template = document.createElement('template');
+			let templateIE;
+			if (!template.content) {
+				// For IE
+				templateIE = document.createElement('div');
+				templateIE.setAttribute('type', 'x-template');
+				templateIE.innerHTML = layer.media.src;
+				template = undefined;
+			} else {
+				template.innerHTML = layer.media.src;
+			}
+			const mediaElement = template ? template.content.firstChild as HTMLIFrameElement : templateIE.firstChild as HTMLIFrameElement;
 			// get container element
 			const container = document.querySelector("section.scrapbook .drawing-zone");
 			// compute width & height

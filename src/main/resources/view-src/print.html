@@ -7,10 +7,40 @@
 	<script src="/scrapbook/public/dist/application.js" type="text/javascript"></script>
 	<style>
 		@media print {
-			@page {size: A4 landscape;margin-bottom:0.5cm}
+			@page {
+				size: A4 landscape!important;
+				margin-bottom:0.5cm;
+			}
+			.scrapbook {
+				margin-top: 2cm;
+				height: 100vh;
+			}
+		}
+		article {
+			border: none!important;
 		}
 		.cover, .drawing-zone {
 			position: static !important;
+		}
+		.cover .printview {
+			color: #2f343f!important;
+			text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+		}
+		.drawing-zone {
+			padding: 25px;
+		}
+		.scrapbook {
+			padding: 0!important;
+			-webkit-print-color-adjust: exact;
+			background: inherit;
+			margin: 40px auto!important;
+			box-shadow: 5px 5px 15px rgba(0,0,0,0.15);
+			border: 1px solid rgba(0,0,0,0.1);
+			background-origin: border-box;
+		}
+		.scrapbook-pagination {
+			bottom: 0!important;
+			right: 0!important;
 		}
 	</style>
 </head>

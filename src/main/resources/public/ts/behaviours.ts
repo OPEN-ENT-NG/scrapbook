@@ -19,6 +19,7 @@ Behaviours.register('scrapbook', {
 			view: 'fr.wseduc.scrapbook.controllers.ScrapbookController|view',
 			create: 'fr.wseduc.scrapbook.controllers.ScrapbookController|createScrapbook',
 			print: 'fr.wseduc.scrapbook.controllers.ScrapbookController|print',
+			publish: 'fr.wseduc.scrapbook.controllers.ScrapbookController|publishToLibrary',
 			createFolder: "fr.wseduc.scrapbook.controllers.FolderController|add"
 		},
 		resource: {

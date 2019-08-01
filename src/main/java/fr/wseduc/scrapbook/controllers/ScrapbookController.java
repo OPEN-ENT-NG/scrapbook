@@ -19,8 +19,11 @@ import fr.wseduc.webutils.Either;
 import fr.wseduc.webutils.request.RequestUtils;
 
 import io.vertx.core.Vertx;
+import org.entcore.common.appregistry.LibraryUtils;
 import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
+import org.entcore.common.http.filter.OwnerOnly;
+import org.entcore.common.http.filter.ResourceFilter;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
@@ -43,7 +46,8 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		print				= "scrapbook.print",
 		manage_ressource	= "scrapbook.manager",
 		contrib_ressource	= "scrapbook.contrib",
-		view_ressource		= "scrapbook.read";
+		view_ressource		= "scrapbook.read",
+		publish      		= "scrapbook.publish";
 
 	public ScrapbookController(String collection, Vertx vertx) {
 		super(collection);
@@ -292,6 +296,14 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	/////////////////
 	//// SHARING ////
 	/////////////////
+
+
+	@Post("/:id/library")
+	@SecuredAction(publish)
+	@ResourceFilter(OwnerOnly.class)
+	public void publishToLibrary(final HttpServerRequest request) {
+		LibraryUtils.share(eb, request);
+	}
 
 	/**
 	 * Lists sharing rights.

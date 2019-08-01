@@ -4,6 +4,12 @@ import { ng, routes } from "entcore";
 
 import * as directives from './directives';
 
+ng.configs.push(ng.config(['libraryServiceProvider', function(libraryServiceProvider) {
+	libraryServiceProvider.setApplicationShareToLibraryEndpointFn(function(id: string) {
+		return `/scrapbook/${id}/library`;
+	});
+}]));
+
 routes.define(function($routeProvider){
 	$routeProvider
 		.when('/print-scrapbook/:scrapbookId', {

@@ -203,9 +203,9 @@
 						</button>
 					</resource-right>
 					<resource-right name="manager" resource="currentFolder.selection">
-						<button class="cell" workflow="scrapbook.publish" library item="[[currentFolder.selection[0]._id]]"
+						<button class="cell" workflow="scrapbook.publish" library-resource="currentFolder.selection[0]"
 								ng-if="!isTrashFolder() && hasOneElement() && !hasSelectedFolders()">
-							<i18n>publish.in.bpr</i18n>
+							<i18n>bpr.publish</i18n>
 						</button>
 					</resource-right>
 					<resource-right name="manager" resource="currentFolder.selection">

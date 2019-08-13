@@ -299,12 +299,17 @@ public class ScrapbookController extends MongoDbControllerHelper {
 
 
 	@Post("/:id/library")
-	@SecuredAction(publish)
-	@ResourceFilter(OwnerOnly.class)
+	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
 	public void publishToLibrary(final HttpServerRequest request) {
-		LibraryUtils.share(eb, request);
+		LibraryUtils.publish("ScrapBook", eb, request);
 	}
 
+	@Get("/library")
+	@SecuredAction(publish)
+	public void publish(final HttpServerRequest request) {
+		// This route is used to create publish Workflow right, nothing to do
+		return;
+	}
 	/**
 	 * Lists sharing rights.
 	 * @param request Client request containing the id of the notebook.

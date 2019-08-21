@@ -47,7 +47,7 @@
 <body class="app app--scrapbook" ng-controller="MainController">
 	<portal-styles></portal-styles>
 	<article ng-controller="ScrapbookController">
-		<section class="scrapbook" ng-class="{ cover: $index === 0 }" ng-repeat="page in scrapbook.pages.all | orderBy:'index'" style="width: 900px; height: 630px;">
+		<section class="scrapbook" ng-class="$index === 0? 'cover '+getCoverColor() : ''" ng-repeat="page in scrapbook.pages.all | orderBy:'index'" style="width: 900px; height: 630px;">
 			<div class="cover" ng-if="$index === 0">
 				<h1 class="printview">[[scrapbook.title]]</h1>
 				<h2 class="printview">[[scrapbook.subTitle]]</h2>

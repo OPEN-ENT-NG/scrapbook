@@ -82,6 +82,55 @@
 					<span translate content="scrapbook.create"></span>
 				</button>
 				<!--CONTENT-->
+        <!-- 1D Création -->
+        <div class="emptyscreen no-2d">
+            <h2 class="emptyscreen-header"><i18n>empty.scrapbook.creation.title</i18n></h2>
+            <img class="emptyscreen-image__mini" src="/scrapbook/public/img/empty-scrapbook.svg">
+            <p class="emptyscreen-footer">
+                <i18n>empty.scrapbook.creation</i18n>
+            </p>
+            <a class="button" ng-click="newScrapbook()" workflow="scrapbook.create"><i18n>scrapbook.create</i18n></a>
+        </div>
+        <!-- 1D Consultation -->
+        <div class="emptyscreen no-2d">
+            <h2 class="emptyscreen-header"><i18n>empty.scrapbook.consultation.title</i18n></h2>
+            <img class="emptyscreen-image__mini" src="/scrapbook/public/img/empty-scrapbook.svg">
+            <p class="emptyscreen-footer">
+                <i18n>empty.scrapbook.consultation</i18n>
+            </p>
+        </div>
+        <!-- 2D Création -->
+        <div class="emptyscreen no-1d">
+            <h2 class="emptyscreen-header"><i18n>empty.scrapbook.creation.title</i18n></h2>
+            <img class="emptyscreen-image__mini" src="/scrapbook/public/img/empty-scrapbook.svg">
+            <p class="emptyscreen-footer">
+                <i18n>empty.scrapbook.creation</i18n>
+            </p>
+            <a class="button" ng-click="newScrapbook()" workflow="scrapbook.create"><i18n>scrapbook.create</i18n></a>
+        </div>
+        <!-- 2D Consultation -->
+        <div class="emptyscreen no-1d">
+            <h2 class="emptyscreen-header"><i18n>empty.scrapbook.consultation.title</i18n></h2>
+            <img class="emptyscreen-image__mini" src="/scrapbook/public/img/empty-scrapbook.svg">
+            <p class="emptyscreen-footer">
+                <i18n>empty.scrapbook.consultation</i18n>
+            </p>
+        </div>
+        <!-- Si les filtres sont tous désactivés -->
+        <div class="emptyscreen">
+            <h2 class="emptyscreen-header"><i18n>empty.filters.title</i18n></h2>
+            <img class="emptyscreen-image__mini" src="/assets/themes/entcore-css-lib/images/empty-filters.svg">
+            <p class="emptyscreen-footer">
+                <i18n>empty.filters</i18n>
+            </p>
+        </div>
+        <!-- Si la corbeille est vide -->
+        <div class="emptyscreen" ng-if="isTrashFolder()">
+            <img class="emptyscreen-image" src="/assets/themes/entcore-css-lib/images/empty-trash.svg">
+            <p class="emptyscreen-footer">
+                <i18n>empty.trash4</i18n>
+            </p>
+        </div>
 				<!--MENU LIST VIEW-->
 				<nav class="twelve cell twelve-mobile">
 					<div class="display-buttons">

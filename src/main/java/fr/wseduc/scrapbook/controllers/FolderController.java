@@ -75,16 +75,6 @@ public class FolderController extends MongoDbControllerHelper {
 			badRequest(request);
 			return;
 		}
-		folderService.deleteFolder(folderId, new Handler<Either<String, JsonObject>>() {
-			@Override
-			public void handle(Either<String, JsonObject> event) {
-				if(event.isRight()){
-					scrapbookService.removeScrapbookFolder(folderId, defaultResponseHandler(request));
-				}else{
-					JsonObject error = new JsonObject().put("error", event.left().getValue());
-					renderJson(request, error, 400);
-				}
-			}
-		});
+		folderService.deleteFolder(folderId, defaultResponseHandler(request));
 	}
 }

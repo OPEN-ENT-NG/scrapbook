@@ -232,8 +232,7 @@ scrapbook.Scrapbook.prototype.toJSON = function(){
 		subTitle: this.subTitle,
 		coverColor: this.coverColor,
 		icon: this.icon,
-		pages: this.pages.all,
-		userFolderId: this.userFolderId
+		pages: this.pages.all
 	};
 }
 scrapbook.Scrapbook.prototype.save = function(cb, sendNotification){
@@ -242,8 +241,7 @@ scrapbook.Scrapbook.prototype.save = function(cb, sendNotification){
 		subTitle: this.subTitle,
 		coverColor: this.coverColor,
 		icon: this.icon,
-		pages: this.pages.all,
-		userFolderId: this.userFolderId
+		pages: this.pages.all
 	};
 	http().putJson('/scrapbook/' + this._id, content).done(function(){
 		if(typeof cb === 'function'){
@@ -268,7 +266,6 @@ scrapbook.Scrapbook.prototype.create = function(cb){
 		title: this.title,
 		subTitle: this.subTitle,
 		icon: this.icon,
-		userFolderId: this.userFolderId,
 		coverColor: this.coverColor
 	};
 
@@ -297,14 +294,6 @@ scrapbook.UserFolder.prototype.toJSON = function(){
 	return {
 		title: this.title
 	}
-};
-
-scrapbook.UserFolder.prototype.empty = function(){
-	model.myScrapbooks.scrapbooks.inUserFolder(this).forEach(function(scrapbook){
-		scrapbook.userFolderId = undefined;
-		scrapbook.save();
-		scrapbook.trash();
-	});
 };
 
 model.build = function(){
@@ -343,14 +332,9 @@ model.build = function(){
 	                    title: content.title,
 	                    subTitle: content.subTitle,
 	                    icon: content.icon,
-						userFolderId: content.userFolderId,
 						pages: content.pages,
 						ownerId: content.owner.userId
 	                };
-
-	                if (copyInRoot) {
-	                    postObj.userFolderId = undefined;
-	                }
 
 	                http().postJson('/scrapbook/copy/' + item.data._id, postObj).done(function(reply){
 	                    model.myScrapbooks.sync();
@@ -377,9 +361,4 @@ model.build = function(){
 			Collection.prototype.removeSelection.call(this);
 		}
 	});
-	this.myScrapbooks.scrapbooks.inUserFolder = function(userFolder){
-		return this.filter(function(scrapbook){
-			return (!userFolder && !scrapbook.userFolderId) || (userFolder && userFolder._id === scrapbook.userFolderId);
-		});
-	};
 };

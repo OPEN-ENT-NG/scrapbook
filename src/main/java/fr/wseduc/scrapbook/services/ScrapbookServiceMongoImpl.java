@@ -204,15 +204,4 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		data.put("trashed", 0);
 		super.update(id, data, handler);
 	}
-
-	@Override
-	public void removeScrapbookFolder(String folderId, Handler<Either<String, JsonObject>> handler){
-		QueryBuilder query = QueryBuilder.start("userFolderId").is(folderId);
-		MongoUpdateBuilder modifier = new MongoUpdateBuilder();
-		modifier.set("trashed", 1)
-				.set("modified", MongoDb.now())
-				.unset("shared")
-				.unset("userFolderId");
-		mongo.update(collection, MongoQueryBuilder.build(query), modifier.build(),false, true, MongoDbResult.validActionResultHandler(handler));
-	}
 }

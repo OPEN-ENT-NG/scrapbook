@@ -28,8 +28,7 @@ export type ScrapBookModel = {
         subTitle: string,
         coverColor: string,
         icon: string
-        pages: PageModel[],
-        userFolderId: string
+        pages: PageModel[]
     }
 }
 export type LayerModel = {

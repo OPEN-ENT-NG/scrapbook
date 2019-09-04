@@ -97,7 +97,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			viewScrapbook: function (params) {
 				model.on('set-scrapbook', () => {
 					$scope.scrapbook = $rootScope.currentFolder.scrapbooks.current;
-
+					$scope.scrapbook.pageIndex = 0;
 					$scope.scrapbook.on('change', function () {
 						var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
 						$scope.layers = page.layers;

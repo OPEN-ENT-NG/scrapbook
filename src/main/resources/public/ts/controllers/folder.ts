@@ -192,7 +192,7 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 	};
 
 	$scope.newScrapbook = function () {
-		$scope.openView('scrapbook-infos', 'list');
+		$scope.openView('scrapbook-infos', 'main');
 		$scope.scrapbook = new scrapbook.Scrapbook();
 	};
 

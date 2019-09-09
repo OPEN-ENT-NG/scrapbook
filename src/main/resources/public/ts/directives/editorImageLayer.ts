@@ -97,8 +97,8 @@ export const scrapbookEditorImageLayerDirective = ng.directive('scrapbookEditorI
                     } else {
                         expectedHeight = expectedHeight2 = imageElement.naturalHeight;
                     }
-                    $scope.layer.w = Math.min(expectedWidth, expectedWidth2);
-                    $scope.layer.h = Math.min(expectedHeight, expectedHeight2);
+                    $scope.layer.w = Math.min(expectedWidth, expectedWidth2 || expectedWidth);
+                    $scope.layer.h = Math.min(expectedHeight, expectedHeight2 || expectedHeight);
                 }
 
                 // Apply changes

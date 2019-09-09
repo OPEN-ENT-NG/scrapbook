@@ -64,6 +64,9 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 	route({
 		viewScrapbook: function (params) {
 			$scope.setFullscreenable(true);
+			if ($scope.display.fullscreen) {
+				$scope.toggleFullscreen();
+			}
 			const _scrapbook = new ScrapBook({ _id: params.scrapbookId as string } as any);
             _scrapbook.sync().then(async () => {
 				$rootScope.currentFolder = model.myScrapbooks;

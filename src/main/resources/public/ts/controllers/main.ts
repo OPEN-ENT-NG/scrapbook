@@ -26,6 +26,7 @@ export interface MainControllerScope extends FolderControllerScope {
 		baseHeight?: number; // Base height of a scrap-book. 630px;
 		isEditable?: boolean; // Editable when in landscape orientation with enough width;
 		fullscreen?: boolean;
+		isEditingInfos?: boolean;
 	}
 	viewList(): void;
 	openView(name: string, container: string): void;
@@ -94,6 +95,13 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		else if (name === 'lightbox') {
 			$scope.display.lightbox = true;
 		}
+
+		if (view === "scrapbook-infos") {
+			$scope.display.isEditingInfos = true;
+		} else {
+			$scope.display.isEditingInfos = false;
+		}
+
 		template.open(name, view)
 	};
 

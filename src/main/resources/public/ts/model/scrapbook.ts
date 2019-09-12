@@ -107,6 +107,8 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
             Folders.root.ressources.all.push(this);
             Folders.root.ressources.refreshFilters();
             Folder.eventer.trigger('refresh');
+
+            Folders.onChange.next(!((await Folders.ressources()).length || (await Folders.folders()).length)); // ICI
         }
         ScrapBook.eventer.trigger('save');
     }
@@ -117,6 +119,7 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
     async  remove() {
         Folders.unprovide(this);
         await http.delete('/scrapbook/' + this._id);
+        Folders.onChange.next(!((await Folders.ressources()).length || (await Folders.folders()).length)); // ICI
     }
     async restore(){
         if(this.owner.userId==model.me.userId || this.myRights.manager){

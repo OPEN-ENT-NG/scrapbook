@@ -58,9 +58,11 @@ export interface FolderControllerScope {
 	getCoverColor(): string;
 	isTrashFolder(): boolean;
 	showToasterOnPropertiesView(): boolean;
+	hasFiltersActive(): boolean;
 	//
-	safeApply: any
-	$parent: any
+	safeApply: any;
+	$parent: any;
+	empty: boolean;
 }
 export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 	$scope.safeApply = function (fn?) {
@@ -327,5 +329,13 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 		return !$scope.hasSelectedElements() || template.contains('list', 'scrapbook-infos');
 	}
 
+	$scope.hasFiltersActive = () => {
+		return $scope.filters.mine || $scope.filters.shared
+	}
+
+	$scope.empty = true;
+	Folders.onChange.subscribe((isEmpty: boolean) => {
+		$scope.empty = isEmpty;
+	});
 
 };

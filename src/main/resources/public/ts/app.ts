@@ -7,9 +7,6 @@ import { IdAndLibraryResourceInformation, LibraryServiceProvider } from "entcore
 import { ScrapBook } from "./model";
 
 ng.configs.push(ng.config(['libraryServiceProvider', function (libraryServiceProvider: LibraryServiceProvider<ScrapBook>) {
-    libraryServiceProvider.setPublishUrlGetterFromId(function (id: string) {
-        return `/scrapbook/${id}/library`;
-    });
     libraryServiceProvider.setInvokableResourceInformationGetterFromResource(function () {
         return function (resource: ScrapBook): IdAndLibraryResourceInformation {
             return {id: resource._id, resourceInformation: {cover: resource.icon, title: resource.title}}

@@ -298,7 +298,13 @@ export class ScrapBooks {
                 return Filters.shared && w.owner.userId != model.me.userId
                     || Filters.mine && w.owner.userId == model.me.userId;
             }
-        );
+        ).sort((a,b)=>{
+            try{
+                return (a.modified.$date - b.modified.$date)*-1;
+            }catch(e){
+                return 0;
+            }
+        });
     }
 
     selectAll() {

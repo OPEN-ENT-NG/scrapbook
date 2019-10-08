@@ -91,10 +91,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 		JsonObject projection = new JsonObject();
 		projection.put("pages", 0);
-
-		JsonObject sort = new JsonObject().put("modified", -1);
-
-		mongo.find(collection, MongoQueryBuilder.build(query), sort, projection, MongoDbResult.validResultsHandler(handler));
+		mongo.find(collection, MongoQueryBuilder.build(query), null, projection, MongoDbResult.validResultsHandler(handler));
 	}
 
 	@Override

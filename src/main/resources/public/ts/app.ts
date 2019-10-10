@@ -3,14 +3,23 @@ import { scrapbookController } from "./controllers/scrapbook";
 import { ng, routes } from "entcore";
 
 import * as directives from './directives';
-import { IdAndLibraryResourceInformation, LibraryServiceProvider } from "entcore/types/src/ts/library/library.service";
+import { LibraryServiceProvider } from "entcore/types/src/ts/library/library.service";
+import { IdAndLibraryResourceInformation } from "entcore/types/src/ts/library/library.types";
 import { ScrapBook } from "./model";
 
 ng.configs.push(ng.config(['libraryServiceProvider', function (libraryServiceProvider: LibraryServiceProvider<ScrapBook>) {
     libraryServiceProvider.setInvokableResourceInformationGetterFromResource(function () {
         return function (resource: ScrapBook): IdAndLibraryResourceInformation {
-            return {id: resource._id, resourceInformation: {cover: resource.icon, title: resource.title}}
-        }
+            return {
+                id: resource._id, 
+                resourceInformation: {
+                    title: resource.title, 
+                    cover: resource.thumbnail,
+                    application: "ScrapBook",
+                    pdfUri: `/scrapbook/print#/print-scrapbook/${resource._id}`
+                }
+            };
+        };
     });
 }]));
 

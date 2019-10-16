@@ -415,6 +415,7 @@ export class Folders {
         }
         if (model.me) {
             ressources = await this.ressourceProvider.data();
+            // console.log("resources", ressources);
         }
         else {
             //TODO
@@ -424,6 +425,7 @@ export class Folders {
 
         Folders.cacheLength.ressource = ressources.length;
         Folders.onChange.next(!ressources.length && !Folders.cacheLength.folders); // ICI
+        // console.log("Folders ressources", ressources.length, "Folders (cache) folders", Folders.cacheLength.folders);
 
         return ressources;
     }
@@ -432,6 +434,7 @@ export class Folders {
         let folders: Folder[] = await this.folderProvider.data();
         Folders.cacheLength.folders = folders.length;
         Folders.onChange.next(!folders.length && !Folders.cacheLength.ressource); // ICI
+        // console.log("Folders (cache) ressources", Folders.cacheLength.ressource, "Folders folders", folders.length);
         return folders;
     }
 

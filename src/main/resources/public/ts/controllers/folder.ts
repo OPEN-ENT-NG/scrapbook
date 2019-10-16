@@ -330,7 +330,7 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 	}
 
 	$scope.hasFiltersActive = () => {
-		return $scope.filters.mine || $scope.filters.shared
+		return $scope.filters.mine && $scope.filters.shared
 	}
 
 	$scope.empty = true;

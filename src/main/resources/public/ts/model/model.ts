@@ -322,39 +322,6 @@ model.build = function(){
 		this.scrapbooks.removeSelection();
 	};
 
-	var copyScrapbooks = function(copyInRoot){
-	    return function (callback){
-	        this.scrapbooks.selection().forEach(function(item){
-	            http().get('/scrapbook/get/' + item._id).done(function(content){
-	                content._id = undefined;
-	                content.title = content.title + idiom.translate('copy.title');
-	                var postObj = {
-	                    title: content.title,
-	                    subTitle: content.subTitle,
-	                    icon: content.icon,
-						pages: content.pages,
-						ownerId: content.owner.userId
-	                };
-
-	                http().postJson('/scrapbook/copy/' + item.data._id, postObj).done(function(reply){
-	                    model.myScrapbooks.sync();
-	                    model.myScrapbooks.scrapbooks.one('change', function(){
-	                        if(typeof callback === 'function'){
-	                            callback();
-							}
-							notify.info('copy.done');
-	                    });
-					}.bind(this))
-					.error(function(){
-						notify.error("copy.error");
-					});
-	            });
-	        });
-	    };
-	};
-
-	this.sharedScrapbooks.copyInMyScrapbooks = copyScrapbooks(true);
-	this.myScrapbooks.copyInMyScrapbooks = copyScrapbooks(false);
 	this.myScrapbooks.collection(scrapbook.UserFolder, {
 		sync: '/scrapbook/folder/list/all',
 		removeSelection: function(){

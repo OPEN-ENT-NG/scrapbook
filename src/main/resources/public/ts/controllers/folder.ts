@@ -263,7 +263,7 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 	};
 
 	$scope.copyInMyScrapbooks = function () {
-		notify.info("copy.ongoing")
+		notify.info("duplicate.start")
 		const scraps = $scope.currentFolder.ressources.sel.selected;
 		if ($scope.currentFolder instanceof Root) {
 			ScrapBook.copyToRoot(scraps);

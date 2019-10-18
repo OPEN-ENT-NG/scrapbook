@@ -196,21 +196,11 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
     private static copyScrapbooks(scrapbooks: ScrapBook[], folder?: Folder) {
         return async (callback?: () => void) => {
             try {
-                for (let item of scrapbooks) {
-                    const data = await http.get('/scrapbook/get/' + item._id);
-                    const content = data.data;
-                    content._id = undefined;
-                    content.title = content.title + idiom.translate('copy.title');
-                    const postObj: Partial<ScrapBook> = {
-                        title: content.title,
-                        subTitle: content.subTitle,
-                        icon: content.icon,
-                        pages: content.pages,
-                        ownerId: content.owner.userId
-                    };
-                    const dataReply = await http.post('/scrapbook/copy/' + item._id, postObj);
+                for (let item of scrapbooks)
+                {
+                    const dataReply = await http.post('/archive/duplicate', { application: "scrapbook", resourceId: item._id });
                     const reply = dataReply.data;
-                    const id: string = reply._id;
+                    const id: string = reply.duplicateId;
                     if (folder) {
                         folder.ressourceIds.push(id)
                     } else {
@@ -223,12 +213,14 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
                 }
                 if (folder) {
                     await folder.save();
+                    await folder.sync();
                 }
-                await Folders.root.sync();
+                else
+                    await Folders.root.sync();
                 callback && callback();
-                notify.info('copy.done');
+                notify.info('duplicate.done');
             } catch (e) {
-                notify.error("copy.error");
+                notify.error("duplicate.error");
             }
         };
     }

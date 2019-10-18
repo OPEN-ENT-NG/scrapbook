@@ -21,7 +21,6 @@
 			</plus>
 			<resource-right resource="scrapbook" name="contrib" class="right-magnet cell">
 				<button ng-if="display.isEditable" ng-click="editScrapbook()" class="right-magnet"><i18n>edit</i18n></button>
-				<button ng-if="!display.isEditable" ng-click="editScrapbook()" class="right-magnet" disabled="disabled" tooltip="scrapbook.editLandscapeOnly"><i18n>edit</i18n></button>
 			</resource-right>
 		</div>
 		<div class="right-magnet" ng-if="scrapbook && display.fullscreen">
@@ -33,6 +32,9 @@
 				<i18n>scrapbook.exit.fullscreen</i18n>
 			</a>
 		</div>
+		<infotip name="scrapbook-no-mobile" display="flex" class="warning zero-desktop infotip--scrapbook-no-mobile" style="margin-right: 70px;">
+      <i18n>warning.no.mobile</i18n>
+    </infotip>
 		<hr class="zero-desktop" ng-if="!display.fullscreen"/>
 		<h2>[[scrapbook.title]]</h2>
 		<em translate content="scrapbook.infos" ng-if="!display.fullscreen"></em>

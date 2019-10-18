@@ -517,6 +517,10 @@ header.infos-block {
   position: static !important; // position: initial doesn't work in IE
 }
 
+.infotip--scrapbook-no-mobile i.close {
+  display: none;
+}
+
 @media screen and (max-width: $tablette) {
   .icons-view explorer {
     height: auto;

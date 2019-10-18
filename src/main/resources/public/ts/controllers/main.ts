@@ -137,7 +137,7 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		if (!$scope.display.fullscreen) {
 			$scope.display.scale = $scope.display.scale > 1 ? 1 : $scope.display.scale;
 		}
-		$scope.display.isEditable = !ui.breakpoints.checkMaxWidth(1000);
+		$scope.display.isEditable = !ui.breakpoints.checkMaxWidth(800);
 		$scope.display.transformStyle = `scale(${$scope.display.scale})`;
 		$scope.display.transformStyleInverse = `scale(${1 / $scope.display.scale})`;
 		$scope.safeApply();

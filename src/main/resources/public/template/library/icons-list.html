@@ -17,7 +17,7 @@
 	<div class="icons-view">
 		<!--folders -->
 		<div ng-repeat="userFolder in currentFolder.children.all | filter:searchFolder" class="element">
-			<explorer ng-model="userFolder.selected" on-open="openFolder(userFolder)"
+			<explorer ng-model="userFolder.selected" on-open="!isTrashFolder() && openFolder(userFolder)"
 				dragdrop="dropTo(userFolder, $originalEvent)">
 				<div dragstart ng-model="userFolder._id">
 					<div class="img container">

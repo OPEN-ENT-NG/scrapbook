@@ -22,7 +22,7 @@
 				</div>
 			</td>
 			<td class="content" colspan="2">
-                <a ng-click="openFolder(userFolder)">[[userFolder.title]]</a>
+                <a ng-click="!isTrashFolder() && openFolder(userFolder)">[[userFolder.title]]</a>
             </td>
 			<td class="date">[[$root.longDate(userFolder.modified.$date)]]</td>
 		</tr>

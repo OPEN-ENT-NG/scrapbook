@@ -104,58 +104,34 @@
 						<i18n>filters.shared</i18n>
 						<input type="checkbox" ng-model="filters.shared" />
 					</label>
+
 					<!-- Empty screen Création -->
 					<div class="emptyscreen"
-						ng-if="!display.isEditingInfos && !empty && !isTrashFolder() && hasFiltersActive() && !currentFolder.ressources.all.length && !currentFolder.children.arr.length && currentFolder === root"
+						ng-if="!display.isEditingInfos && !empty && !isTrashFolder() && hasFiltersActive() && !currentFolder.ressources.all.length && !currentFolder.children.arr.length"
 						workflow="scrapbook.create">
 						<h2 class="emptyscreen-header">
-							<i18n>empty.scrapbook.creation.title</i18n>
+							<i18n ng-if="currentFolder === root">empty.scrapbook.creation.title</i18n>
+							<i18n ng-if="currentFolder !== root">empty.scrapbook.subfolder.title</i18n>
 						</h2>
 						<img class="emptyscreen-image__mini" src="/scrapbook/public/img/empty-scrapbook.svg">
 						<p class="emptyscreen-footer">
-							<i18n>empty.scrapbook.creation</i18n>
+							<i18n ng-if="currentFolder === root">empty.scrapbook.creation</i18n>
 						</p>
-						<a class="button" ng-click="newScrapbook()" workflow="scrapbook.create">
+						<a class="button" ng-click="newScrapbook()" workflow="scrapbook.create" ng-if="!isTrashFolder()">
 							<i18n>scrapbook.create</i18n>
 						</a>
 					</div>
 					<!-- Empty screen Consultation -->
 					<div class="emptyscreen"
-						ng-if="!display.isEditingInfos && !empty && !isTrashFolder() && hasFiltersActive() && !currentFolder.ressources.all.length && !currentFolder.children.arr.length && currentFolder === root"
+						ng-if="!display.isEditingInfos && !empty && !isTrashFolder() && hasFiltersActive() && !currentFolder.ressources.all.length && !currentFolder.children.arr.length"
 						workflow-not="scrapbook.create">
 						<h2 class="emptyscreen-header">
-							<i18n>empty.scrapbook.consultation.title</i18n>
+							<i18n ng-if="currentFolder === root">empty.scrapbook.consultation.title</i18n>
+							<i18n ng-if="currentFolder !== root">empty.scrapbook.subfolder.title</i18n>
 						</h2>
 						<img class="emptyscreen-image__mini" src="/scrapbook/public/img/empty-scrapbook.svg">
 						<p class="emptyscreen-footer">
-							<i18n>empty.scrapbook.consultation</i18n>
-						</p>
-					</div>
-					<!-- Empty screen Subfolder Création -->
-					<div class="emptyscreen"
-						ng-if="!display.isEditingInfos && !empty && !isTrashFolder() && hasFiltersActive() && !currentFolder.ressources.all.length && !currentFolder.children.arr.length && currentFolder !== root"
-						workflow="scrapbook.create">
-						<h2 class="emptyscreen-header">
-							<i18n>empty.scrapbook.subfolder.title</i18n>
-						</h2>
-						<img class="emptyscreen-image__mini" src="/scrapbook/public/img/empty-scrapbook.svg">
-						<p class="emptyscreen-footer">
-							<i18n>empty.scrapbook.creation</i18n>
-						</p>
-						<a class="button" ng-click="newScrapbook()" workflow="scrapbook.create">
-							<i18n>scrapbook.create</i18n>
-						</a>
-					</div>
-					<!-- Empty screen Subfolder Consultation -->
-					<div class="emptyscreen"
-						ng-if="!display.isEditingInfos && !empty && !isTrashFolder() && hasFiltersActive() && !currentFolder.ressources.all.length && !currentFolder.children.arr.length && currentFolder !== root"
-						workflow-not="scrapbook.create">
-						<h2 class="emptyscreen-header">
-							<i18n>empty.scrapbook.subfolder.title</i18n>
-						</h2>
-						<img class="emptyscreen-image__mini" src="/scrapbook/public/img/empty-scrapbook.svg">
-						<p class="emptyscreen-footer">
-							<i18n>empty.scrapbook.consultation</i18n>
+							<i18n ng-if="currentFolder === root">empty.scrapbook.consultation</i18n>
 						</p>
 					</div>
 					<!-- Si les filtres sont tous désactivés -->

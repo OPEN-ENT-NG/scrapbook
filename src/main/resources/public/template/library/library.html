@@ -113,7 +113,9 @@
 							<i18n ng-if="currentFolder === root">empty.scrapbook.creation.title</i18n>
 							<i18n ng-if="currentFolder !== root">empty.scrapbook.subfolder.title</i18n>
 						</h2>
-						<img class="emptyscreen-image__mini" src="/scrapbook/public/img/empty-scrapbook.svg">
+						<img ng-if="currentFolder === root" class="emptyscreen-image__mini" src="/scrapbook/public/img/empty-scrapbook.svg">
+						<img ng-if="currentFolder !== root" class="emptyscreen-image__mini"
+							src="/assets/themes/entcore-css-lib/images/empty-search.svg">
 						<p class="emptyscreen-footer">
 							<i18n ng-if="currentFolder === root">empty.scrapbook.creation</i18n>
 						</p>
@@ -129,7 +131,9 @@
 							<i18n ng-if="currentFolder === root">empty.scrapbook.consultation.title</i18n>
 							<i18n ng-if="currentFolder !== root">empty.scrapbook.subfolder.title</i18n>
 						</h2>
-						<img class="emptyscreen-image__mini" src="/scrapbook/public/img/empty-scrapbook.svg">
+						<img ng-if="currentFolder === root" class="emptyscreen-image__mini" src="/scrapbook/public/img/empty-scrapbook.svg">
+						<img ng-if="currentFolder !== root" class="emptyscreen-image__mini"
+							src="/assets/themes/entcore-css-lib/images/empty-search.svg">
 						<p class="emptyscreen-footer">
 							<i18n ng-if="currentFolder === root">empty.scrapbook.consultation</i18n>
 						</p>

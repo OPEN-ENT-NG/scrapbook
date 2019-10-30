@@ -207,10 +207,7 @@
 						ng-if="!isTrashFolder()">
 						<i18n>move</i18n>
 					</button>
-					<a ng-if="hasOneElement() && !isTrashFolder() && hasOneScrapbook()" class="button"
-						ng-href="/scrapbook/print#/print-scrapbook/[[currentFolder.selection[0]._id]]" target="_blank"
-						translate content="print" workflow="scrapbook.print"></a>
-          			<resource-right name="manager" resource="currentFolder.selection">
+					<resource-right name="manager" resource="currentFolder.selection">
 						<button class="cell" workflow="scrapbook.publish" library-resource="currentFolder.selection[0]"
 								ng-if="!isTrashFolder() && hasOneElement() && !hasSelectedFolders()">
 							<i18n>bpr.publish</i18n>

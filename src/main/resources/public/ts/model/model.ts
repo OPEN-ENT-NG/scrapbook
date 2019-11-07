@@ -1,5 +1,6 @@
-import { _, Rights } from 'entcore';
+import { _, Rights, httpPromisy } from 'entcore';
 import { http, notify, model as baseModel, Collection, idiom, BaseModel } from 'entcore';
+import { LayerModel, PageModel, ScrapBookModel } from '../controllers/commons';
 
 interface ScrapbookModel extends BaseModel{
 	myScrapbooks: any;
@@ -11,15 +12,51 @@ interface ScrapbookModel extends BaseModel{
 const model = baseModel as ScrapbookModel;
 const drawzoneW = 790, drawzoneH = 575;
 
+function createPropertyFromExample<T>(example:T, updateProperty="lastUpdate"):T{
+	const object:any = {};
+	for(const name in example){
+		Object.defineProperty(object,name, {
+			get: function(){
+				return object["_" + name];
+			},
+			set: function(value){
+				object[updateProperty] = new Date();
+				return object["_" + name] =  value;
+			}
+		})
+		object[name] = example[name];
+	}
+	return object;
+}
+function createProperty(object: any, name:string, updateProperty="lastUpdate"){
+	Object.defineProperty(object,name, {
+		get: function(){
+			return object["_" + name];
+		},
+		set: function(value){
+			object[updateProperty] = new Date();
+			return object["_" + name] =  value;
+		}
+	})
+	return object;
+}
+
+function createProperties(object: any, names:string[], updateProperty="lastUpdate"){
+	names.forEach(name=>createProperty(object,name,updateProperty));
+	return object;
+}
+
 export const scrapbook = {
 	Layer: function(type){
+		const self :LayerModel = this;
+		createProperties(self,["x","y","z","w","h","media"]);
 		if(typeof type === 'string'){
-			this.media = {
+			self.media = createPropertyFromExample({
 				type: type
-			};
+			});
 			if(type === 'text'){
-				this.h = 200;
-				this.w = 330;
+				self.h = 200;
+				self.w = 330;
 			}
 		}
 		else if(typeof type === 'object'){
@@ -28,8 +65,15 @@ export const scrapbook = {
 			}
 			this.updateData(type);
 		}
+		self.hasChanged = function(since:Date){
+			if(self.lastUpdate > since) return true;
+			else if(self.media && self.media.lastUpdate > since) return true;
+			return false;
+		}
 	},
 	Page: function(data?){
+		const self :PageModel = this;
+		createProperties(self,["background", "backgroundColor", "index","layers"]);
 		this.collection(scrapbook.Layer, {
 			moveToTop: function(layer){
 				layer.z = this.nextLayerIndex();
@@ -48,6 +92,7 @@ export const scrapbook = {
 				this.push(layer);
 				this.moveToTop(layer);
 				this.autoPlaceLayer(layer);
+				this.lastUpdate = new Date();
 			},
 			autoPlaceLayer: function(layer){
 				const isThereALayerHere = function(x: number, y: number) {
@@ -75,17 +120,27 @@ export const scrapbook = {
 		if(data && data.layers){
 			this.layers.load(data.layers);
 		}
+
+		self.hasChanged = function(since:Date){
+			if(self.lastUpdate > since) return true;
+			for(const layer of self.layers.all){
+				if(layer.hasChanged(since)) return true;
+			}
+			return false;
+		}
 	},
 	Scrapbook: function(data?){
-		this.rights = new Rights(this)
-		Object.defineProperty(this, "myRights",{get : function(){
-			return this.rights.myRights;
-		},set:function(m){this.rights.myRights = m}})
+		const self :ScrapBookModel = this;
+		createProperties(self,["title","subTitle","coverColor","icon","pages"])
+		self.rights = new Rights(self)
+		Object.defineProperty(self, "myRights",{get : function(){
+			return self.rights.myRights;
+		},set:function(m){self.rights.myRights = m}})
 		this.collection(scrapbook.Page, {});
 
 		if(data){
-			if(!this.pageIndex){
-				this.pageIndex = 0;
+			if(!self.pageIndex){
+				self.pageIndex = 0;
 			}
 
 			if(data._id){
@@ -97,6 +152,21 @@ export const scrapbook = {
 		}
 
 		this.behaviours("scrapbook");
+		self.hasChanged = function(since:Date){
+			if(self.lastUpdate > since) return true;
+			for(const page of self.pages.all){
+				if(page.hasChanged(since)) return true;
+			}
+			return false;
+		}
+		self.guardObjectReset = function(){
+			self.lastUpdate = new Date();
+			self.lastReset = new Date();
+		}
+		self.guardObjectIsDirty = function() {
+			return self.hasChanged(self.lastReset);
+		}
+		self.lastReset = new Date();//set reset date
 	},
 	Folder: function(api){
 		this.updateData(api);
@@ -243,7 +313,7 @@ scrapbook.Scrapbook.prototype.save = function(cb, sendNotification){
 		icon: this.icon,
 		pages: this.pages.all
 	};
-	http().putJson('/scrapbook/' + this._id, content).done(function(){
+	const promise = httpPromisy().putJson('/scrapbook/' + this._id, content).then(function(){
 		if(typeof cb === 'function'){
 			cb();
 		}
@@ -251,7 +321,7 @@ scrapbook.Scrapbook.prototype.save = function(cb, sendNotification){
 	if(sendNotification){
 		notify.info('scrapbook.saved');
 	}
-
+	return promise;
 };
 
 scrapbook.Scrapbook.prototype.trash = function(){

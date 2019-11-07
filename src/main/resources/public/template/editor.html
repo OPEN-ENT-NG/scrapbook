@@ -32,7 +32,7 @@
 		<color-select ng-model="scrapbook.getPage(scrapbook.pageIndex).backgroundColor" tooltip="scrapbook.addBackgroundColor"></color-select>
 	</div>
 	<div class="toolbuttons right-magnet">
-		<button class="right-magnet" ng-click="saveScrapbook()"><i18n>save</i18n></button>
+		<button class="right-magnet" reset-guard="saveScrapbook()"><i18n>save</i18n></button>
 		<button class="right-magnet" ng-click="viewScrapbook()"><i18n>show</i18n></button>
 		<div class="right-magnet" ng-if="scrapbook && display.fullscreen">
 			<a class="cell right-magnet top-spacing-twice right-spacing-twice"
@@ -47,7 +47,7 @@
 </nav>
 <nav class="scrapbook-buttons row" ng-if="scrapbook.pageIndex === 0">
 	<div class="toolbuttons right-magnet">
-		<button class="right-magnet" ng-click="saveScrapbook()"><i18n>save</i18n></button>
+		<button class="right-magnet" reset-guard="saveScrapbook()"><i18n>save</i18n></button>
 		<button class="right-magnet" ng-click="viewScrapbook()"><i18n>show</i18n></button>
 		<div class="right-magnet" ng-if="scrapbook && display.fullscreen">
 			<a class="cell right-magnet top-spacing-twice right-spacing-twice"

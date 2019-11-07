@@ -49,7 +49,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	editInfos(): void;
 	removeIcon(): void;
 	closeInfos(): void;
-	saveScrapbook(): void;
+	saveScrapbook(): Promise<void>;
 	shareScrapbook(): void;
 	openPagesReorderDialog(): void;
 	openCopyPageDialog(): void;

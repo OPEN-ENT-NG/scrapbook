@@ -15,6 +15,7 @@ export type PagesModel = {
     forEach(cb: (p: PageModel, index: number) => void): void
 }
 export type ScrapBookModel = Shareable & IObjectGuardDelegate & {
+    _id: string;
     coverColor: string;
     pageIndex: number;
     pages: PagesModel

@@ -139,6 +139,10 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 					return scrapbook.myRights.contrib;
 				})
 			);
+			// Remove the current scrapbook from the list
+			for(let i = $scope.writeableScrapbooks.length; i-- > 0;)
+				if($scope.writeableScrapbooks[i]._id == $scope.scrapbook._id)
+					$scope.writeableScrapbooks.splice(i, 1);
 			$scope.safeApply();
 		}
 

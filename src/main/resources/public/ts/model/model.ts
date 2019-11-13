@@ -2,14 +2,14 @@ import { _, Rights, httpPromisy } from 'entcore';
 import { http, notify, model as baseModel, Collection, idiom, BaseModel } from 'entcore';
 import { LayerModel, PageModel, ScrapBookModel } from '../controllers/commons';
 
-interface ScrapbookModel extends BaseModel{
+interface ScrapbookModelModel extends BaseModel{
 	myScrapbooks: any;
 	sharedScrapbooks: any;
 	trash: any;
 	build: any;
 }
 
-const model = baseModel as ScrapbookModel;
+const model = baseModel as ScrapbookModelModel;
 const drawzoneW = 790, drawzoneH = 575;
 
 function createPropertyFromExample<T>(example:T, updateProperty="lastUpdate"):T{

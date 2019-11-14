@@ -22,10 +22,10 @@
 	</style>
 </head>
 <script type="text/ng-template" id="empty"></script>
-<body guard-root class="app app--scrapbook" library-root ng-controller="MainController" ng-style="display.fullscreen && {'overscroll-behavior-y': 'contain'}">
+<body guard-root guard-ignore-template class="app app--scrapbook" library-root ng-controller="MainController" ng-style="display.fullscreen && {'overscroll-behavior-y': 'contain'}">
 <portal>
 	<section class="twelve cell">
-		<container template="main"></container>
+		<container template="main" guard-trigger-template></container>
 	</section>
 </portal>
 <lightbox show="display.lightbox" on-close="display.lightbox = false;">

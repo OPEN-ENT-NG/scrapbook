@@ -366,6 +366,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		$scope.editScrapbook = function () {
 			if ($scope.scrapbook.pageIndex === 0) {
 				$scope.createOrGetNextPage();
+				$scope.scrapbook.guardObjectReset();//dont consider it as change
 			}
 			$rootScope.pageIndex = $scope.scrapbook.pageIndex;
 			$scope.$parent.openView('editor', 'scrapbook');

@@ -14,7 +14,7 @@ ng.configs.push(ng.config(['libraryServiceProvider', function (libraryServicePro
                 id: resource._id, 
                 resourceInformation: {
                     title: resource.title, 
-                    cover: resource.thumbnail,
+                    cover: resource.icon,
                     application: "ScrapBook",
                     pdfUri: `/scrapbook/print#/print-scrapbook/${resource._id}`
                 }

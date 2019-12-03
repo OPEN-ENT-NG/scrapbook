@@ -4,7 +4,7 @@
 			<plus class="right-magnet" ng-if="scrapbook.pageIndex === 0">
 				<resource-right name="manager" resource="scrapbook">
 					<button ng-click="shareScrapbook()"><i18n>share</i18n></button>
-					<button ng-click="editInfos()"><i18n>properties</i18n></button>
+					<button ng-click="editCurrentScrapbook()"><i18n>properties</i18n></button>
 					<button ng-click="openPagesReorderDialog()"><i18n>scrapbook.pages.organize</i18n></button>
 				</resource-right>
 				<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>

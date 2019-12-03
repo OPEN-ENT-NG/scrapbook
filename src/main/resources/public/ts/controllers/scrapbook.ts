@@ -46,7 +46,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	addAudioLayer(): void;
 	editScrapbook(): void;
 	viewScrapbook(): void;
-	editInfos(): void;
+	editCurrentScrapbook(): void;
 	removeIcon(): void;
 	closeInfos(): void;
 	saveScrapbook(): Promise<void>;
@@ -377,7 +377,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.$parent.openView('viewer', 'scrapbook');
 		};
 
-		$scope.editInfos = function () {
+		$scope.editCurrentScrapbook = function () {
 			$scope.setFullscreenable(false);
 			$scope.openView('scrapbook-infos', 'scrapbook');
 		};
@@ -387,6 +387,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.closeInfos = function () {
+			$scope.scrapbook.guardObjectReset();
 			$scope.setFullscreenable(true);
 			$scope.openView('viewer', 'scrapbook');
 		};

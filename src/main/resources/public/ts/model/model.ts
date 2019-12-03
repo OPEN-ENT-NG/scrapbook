@@ -46,6 +46,14 @@ function createProperties(object: any, names:string[], updateProperty="lastUpdat
 	return object;
 }
 
+function createPropertiesFromExample<T>(object: any, names:string[], example:T, updateProperty="lastUpdate"){
+	names.forEach(name=>{
+		createProperty(object,name,updateProperty);
+		if(example) object[name] = example[name];
+	});
+	return object;
+}
+
 export const scrapbook = {
 	Layer: function(type){
 		const self :LayerModel = this;
@@ -73,7 +81,7 @@ export const scrapbook = {
 	},
 	Page: function(data?){
 		const self :PageModel = this;
-		createProperties(self,["background", "backgroundColor", "index","layers"]);
+		createPropertiesFromExample(self,["background", "backgroundColor", "index","layers"], data);
 		this.collection(scrapbook.Layer, {
 			moveToTop: function(layer){
 				layer.z = this.nextLayerIndex();
@@ -131,7 +139,7 @@ export const scrapbook = {
 	},
 	Scrapbook: function(data?){
 		const self :ScrapBookModel = this;
-		createProperties(self,["title","subTitle","coverColor","icon","pages"])
+		createPropertiesFromExample(self,["title","subTitle","coverColor","icon","pages"], data)
 		self.rights = new Rights(self)
 		Object.defineProperty(self, "myRights",{get : function(){
 			return self.rights.myRights;

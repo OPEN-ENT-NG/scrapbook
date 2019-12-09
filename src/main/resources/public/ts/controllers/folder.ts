@@ -43,6 +43,7 @@ export interface FolderControllerScope {
 	newScrapbook(): void;
 	editInfos(): void
 	saveInfos(scrapbook:ScrapBookModel): void
+	closeInfos(): Promise<void>;
 	removeIcon(): void;
 	openTrash(): void;
 	removeSelection(): void;
@@ -228,6 +229,14 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 		const _scrapbook = $scope.currentFolder.selection[0];
 		$scope.scrapbook = new scrapbook.Scrapbook({ _id: _scrapbook._id });
 		$scope.scrapbook.get();
+	};
+
+	$scope.closeInfos = function (): Promise<void> {
+		$scope.scrapbook.guardObjectReset();
+		$scope.openView('viewer', 'scrapbook');
+		$scope.openView('library/library', 'main');
+		$scope.openView('library/icons-list', 'list');
+		return Promise.resolve();
 	};
 
 	$scope.removeIcon = function () {

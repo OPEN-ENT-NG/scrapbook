@@ -48,7 +48,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	viewScrapbook(): void;
 	editCurrentScrapbook(): void;
 	removeIcon(): void;
-	closeInfos(): void;
+	closeInfos(): Promise<void>;
 	saveScrapbook(): Promise<void>;
 	shareScrapbook(): void;
 	openPagesReorderDialog(): void;
@@ -386,10 +386,11 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.scrapbook.removeIcon();
 		};
 
-		$scope.closeInfos = function () {
+		$scope.closeInfos = function (): Promise<void> {
 			$scope.scrapbook.guardObjectReset();
 			$scope.setFullscreenable(true);
 			$scope.openView('viewer', 'scrapbook');
+			return Promise.resolve();
 		};
 
 		$scope.saveScrapbook = function (silent: boolean = false) {

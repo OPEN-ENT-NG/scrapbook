@@ -211,6 +211,7 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 			await _scrapbook.moveTo($scope.currentFolder as Folder);
 		 }
 		notify.info('scrapbook.saved');
+		$scope.openView('library/library', 'main');
 		$scope.openView('library/icons-list', 'list');
 		if($scope.currentFolder){
             await $scope.currentFolder.sync();

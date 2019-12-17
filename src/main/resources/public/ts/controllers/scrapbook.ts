@@ -50,6 +50,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	removeIcon(): void;
 	closeInfos(): Promise<void>;
 	saveScrapbook(): Promise<void>;
+	saveScrapbookForOrder(): Promise<void>;
 	shareScrapbook(): void;
 	openPagesReorderDialog(): void;
 	openCopyPageDialog(): void;
@@ -395,6 +396,25 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 		$scope.saveScrapbook = function (silent: boolean = false) {
 			if (!silent) notify.info('scrapbook.saved');
+			return $scope.scrapbook.save();
+		};
+
+		$scope.saveScrapbookForOrder = function () {
+			let incIndex:boolean = false;
+			$scope.scrapbook.pages.forEach((p, i) => {
+				if (i !== 0 && p.index === 0) {
+					incIndex = true;
+				}
+			});
+
+			if (incIndex) {
+				$scope.scrapbook.pages.forEach((p, i) => {
+					if (i !== 0) {
+						p.index++;
+					}
+				});
+			}
+
 			return $scope.scrapbook.save();
 		};
 

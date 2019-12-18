@@ -76,12 +76,12 @@
   "folder.remove.confirm": "Voulez-vous vraiment supprimer ce(s) dossier(s) ?",
   "scrapbook.remove.confirm": "Voulez-vous vraiment supprimer ce(s) cahier(s) multimédia(s) ?",
   "video.embed": "Au préalable, votre vidéo doit être enregistrée sur une plateforme de partage (Youtube, Vimeo, ScolaWebTV, etc.). Pour l'insérer ici, copiez le lien de partage \"embed\" et collez-le ci-dessous.",
-  "tuto.title": "Naviguez au sein de vos Cahiers Multimedias en vue vignettes :",
+  "tuto.title": "Naviguez au sein de vos Cahiers Multimédias en vue vignettes :",
   "tuto.action.select": "Cliquez",
   "tuto.text.select": "pour sélectionner et accéder au menu d'options,",
   "tuto.action.open": "Double-cliquez",
   "tuto.text.open": "pour ouvrir un dossier ou un cahier.",
-  "warning.no.mobile": "Pour toute modification, nous vous prions d'utiliser un ordinateur ou une tablette en format paysage",
+  "warning.no.mobile": "L'édition du cahier multimédia n'est pas optimisée pour les téléphones mobiles. Pour toute modification, nous vous recommandons d'utiliser un ordinateur ou une tablette en format paysage",
   "rename": "Renommer",
   "filters.mine": "Mes cahiers",
   "filters.public": "Cahiers publics",
@@ -95,7 +95,7 @@
   "tooltip.read": "Lecteur",
   "scrapbook.folder.placeholder": "Nom du dossier",
   "scrapbook.share.varyingrights": "Attention, vous allez modifier des droits de partage sur plusieurs cahiers : tous les cahiers sélectionnés seront affectés, leurs partages respectifs actuels seront écrasés.",
-  "scrapbook.editLandscapeOnly": "Orientez votre écran en mode paysage pour modifier de cahier multimédia",
+  "scrapbook.editLandscapeOnly": "Orientez votre écran en mode paysage pour modifier le cahier multimédia",
   "scrapbook.exit.fullscreen": "Quitter le plein écran",
   "scrapbook.display.fullscreen": "Afficher en plein écran"
 }

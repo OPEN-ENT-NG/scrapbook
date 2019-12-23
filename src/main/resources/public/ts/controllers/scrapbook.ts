@@ -399,7 +399,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			return $scope.scrapbook.save();
 		};
 
-		$scope.saveScrapbookForOrder = function () {
+		$scope.saveScrapbookForOrder = async function () {
 			let incIndex:boolean = false;
 			$scope.scrapbook.pages.forEach((p, i) => {
 				if (i !== 0 && p.index === 0) {
@@ -415,7 +415,8 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 				});
 			}
 
-			return $scope.scrapbook.save();
+			await $scope.scrapbook.save();
+			$scope.scrapbook.guardObjectReset();
 		};
 
 		$scope.shareScrapbook = function () {

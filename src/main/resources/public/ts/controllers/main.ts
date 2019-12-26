@@ -80,6 +80,26 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
                 $scope.openView('notfound', 'main');
             })
 		},
+		editScrapbook: function (params) {
+			$scope.setFullscreenable(true);
+			if ($scope.display.fullscreen) {
+				$scope.toggleFullscreen();
+			}
+			const _scrapbook = new ScrapBook({ _id: params.scrapbookId as string } as any);
+            _scrapbook.sync().then(async () => {
+				$rootScope.currentFolder = model.myScrapbooks;
+				$rootScope.currentFolder.scrapbooks.current = new scrapbook.Scrapbook(_scrapbook);
+				$rootScope.currentFolder.scrapbooks.current.behaviours('scrapbook');
+				$scope.openView('scrapbook', 'main');
+				$scope.setFullscreenable(false);
+				setTimeout(()=>{
+					$scope.openView('scrapbook-infos', 'scrapbook');
+					$scope.safeApply();
+				}, 500)
+            }).catch(e => {
+                $scope.openView('notfound', 'main');
+            })
+		},
 		includedView: function () {
 			$rootScope.currentFolder = model.myScrapbooks;
 			$scope.openView('library/library', 'main');

@@ -379,19 +379,25 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.editCurrentScrapbook = function () {
-			$scope.setFullscreenable(false);
-			$scope.openView('scrapbook-infos', 'scrapbook');
+			const scrapbook = $scope.scrapbook;
+			window.location.hash = '/edit-scrapbook/' + scrapbook._id;
 		};
 
 		$scope.removeIcon = function () {
 			$scope.scrapbook.removeIcon();
 		};
 
-		$scope.closeInfos = function (): Promise<void> {
+		$scope.closeInfos = async function () {
 			$scope.scrapbook.guardObjectReset();
 			$scope.setFullscreenable(true);
-			$scope.openView('viewer', 'scrapbook');
-			return Promise.resolve();
+			window.history.back();
+			//HACK => angularjs not triggering route action on back
+			if((window.location.hash ||"").indexOf("view-scrapbook") > -1){
+				$scope.openView('viewer', 'scrapbook');
+			}else{	                
+				$scope.currentFolder.deselectAll();
+				$scope.openView('library/library', 'main');
+			}
 		};
 
 		$scope.saveScrapbook = function (silent: boolean = false) {

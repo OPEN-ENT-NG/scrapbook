@@ -22,6 +22,7 @@ export interface FolderControllerScope {
 	}
 	filters: typeof Filters
 	scrapbook: ScrapBookModel;
+	editCurrentScrapbook(): void;
 	openElement(el: Folder | ScrapBook): void
 	domove(): void;
 	selectionContains(folder: Folder): boolean;
@@ -208,35 +209,30 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 			return;
 		}
 		await _scrapbook.save();
-		if(isNew && $scope.currentFolder && $scope.currentFolder._id){
-			await _scrapbook.moveTo($scope.currentFolder as Folder);
-		 }
-		notify.info('scrapbook.saved');
-		$scope.openView('library/library', 'main');
-		$scope.openView('library/icons-list', 'list');
-		if($scope.currentFolder){
-            await $scope.currentFolder.sync();
-		}
-		if(isNew){
-			Filters.mine = true;//enable filter to see the new scrapbook
-            $scope.currentFolder.ressources.refreshFilters();
-		}
-		$scope.safeApply();
+		//change view after reset guard
+		setTimeout(async ()=>{
+			if(isNew && $scope.currentFolder && $scope.currentFolder._id){
+				await _scrapbook.moveTo($scope.currentFolder as Folder);
+			 }
+			notify.info('scrapbook.saved');
+			$scope.openView('library/library', 'main');
+			$scope.openView('library/icons-list', 'list');
+			if($scope.currentFolder){
+				await $scope.currentFolder.sync();
+				$scope.currentFolder.deselectAll();
+			}
+			if(isNew){
+				Filters.mine = true;//enable filter to see the new scrapbook
+				$scope.currentFolder.ressources.refreshFilters();
+			}
+			window.location.hash="";
+			$scope.safeApply();
+		})
 	};
 
 	$scope.editInfos = async function () {
-		$scope.openView('scrapbook-infos', 'list');
-		const _scrapbook = $scope.currentFolder.selection[0];
-		$scope.scrapbook = new scrapbook.Scrapbook({ _id: _scrapbook._id });
-		$scope.scrapbook.get();
-	};
-
-	$scope.closeInfos = function (): Promise<void> {
-		$scope.scrapbook.guardObjectReset();
-		$scope.openView('viewer', 'scrapbook');
-		$scope.openView('library/library', 'main');
-		$scope.openView('library/icons-list', 'list');
-		return Promise.resolve();
+		const scrapbook = $scope.currentFolder.selection[0];
+		window.location.hash = '/edit-scrapbook/' + scrapbook._id;
 	};
 
 	$scope.removeIcon = function () {

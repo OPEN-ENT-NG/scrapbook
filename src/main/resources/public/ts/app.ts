@@ -31,6 +31,9 @@ routes.define(function ($routeProvider) {
         .when('/view-scrapbook/:scrapbookId', {
             action: 'viewScrapbook'
         })
+        .when('/edit-scrapbook/:scrapbookId', {
+            action: 'editScrapbook'
+        })
         .otherwise({
             action: 'includedView'
         })

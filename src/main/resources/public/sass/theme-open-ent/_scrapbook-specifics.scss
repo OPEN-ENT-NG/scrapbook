@@ -119,6 +119,10 @@ nav.scrapbook-buttons {
 }
 
 .scrapbook {
+    input[type="button"].pick-file {
+      background-color: $orange;
+      color: white;
+    }
     editor {
         editor-toolbar {
             bottom: 100% !important;

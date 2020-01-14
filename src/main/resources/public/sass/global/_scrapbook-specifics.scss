@@ -520,6 +520,9 @@ header.infos-block {
 .infotip--scrapbook-no-mobile i.close {
   display: none;
 }
+.scrapbook [contenteditable="true"] {
+  padding: inherit!important;
+}
 
 @media screen and (max-width: $tablette) {
   .icons-view explorer {

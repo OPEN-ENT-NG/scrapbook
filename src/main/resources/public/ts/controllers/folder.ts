@@ -1,4 +1,4 @@
-import { ng, notify, idiom, template } from 'entcore';
+import { Behaviours, ng, notify, idiom, template, model } from 'entcore';
 import { Folder, Root, Folders, Filters, ScrapBook, BaseFolder, scrapbook } from '../model';
 import { ScrapBookModel } from "./commons";
 
@@ -60,6 +60,7 @@ export interface FolderControllerScope {
 	isTrashFolder(): boolean;
 	showToasterOnPropertiesView(): boolean;
 	hasFiltersActive(): boolean;
+	displayLibraryIncentive(): boolean;
 	//
 	safeApply: any;
 	$parent: any;
@@ -338,5 +339,10 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 	Folders.onChange.subscribe((isEmpty: boolean) => {
 		$scope.empty = isEmpty;
 	});
+
+	$scope.displayLibraryIncentive = function(): boolean {
+		return model.me.hasWorkflow(Behaviours.applicationsBehaviours.scrapbook.rights.workflow.publish)
+		&& $scope.root.myResourcesLength >= 5;
+	}
 
 };

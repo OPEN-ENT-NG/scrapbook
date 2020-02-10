@@ -80,12 +80,21 @@
 						workflow="scrapbook.createFolder">
 						<i18n>create.folder</i18n>
 					</a>
+					<a class="button vertical-spacing-four zero-desktop" 
+						ng-click="newScrapbook()" 
+						ng-if="isTrashFolder()"
+						workflow="scrapbook.create">
+						<i18n>scrapbook.create</i18n>
+					</a>
 				</nav>
 			</section>
 			<section class="eight cell twelve-mobile">
 				<!--MOBILE BUTTON-->
-				<button ng-click="newScrapbook()" workflow="scrapbook.create" ng-disabled="isTrashFolder()"
-					class="right-magnet zero-desktop" ng-if="currentFolder.ressources.filtered.length || currentFolder.children.arr.length">
+				<button ng-click="newScrapbook()" 
+					workflow="scrapbook.create" 
+					ng-hide="isTrashFolder()"
+					class="right-magnet zero-desktop" 
+					ng-if="currentFolder.ressources.filtered.length || currentFolder.children.arr.length">
 					<span translate content="scrapbook.create"></span>
 				</button>
 				<!--FILTERS-->
@@ -157,8 +166,9 @@
 						<img class="emptyscreen-image" src="/assets/themes/entcore-css-lib/images/empty-trash.svg">
 					</div>
 				</div>
-				<button ng-click="newScrapbook()" workflow="scrapbook.create" ng-hide="isTrashFolder()"
-					class="create-btn zero-mobile" ng-if="!empty && (currentFolder.ressources.all.length || currentFolder.children.arr.length)">
+				<button ng-click="newScrapbook()" 
+						workflow="scrapbook.create"
+						class="create-btn zero-mobile">
 					<span translate content="scrapbook.create"></span>
 				</button>
 				<!--CONTENT-->

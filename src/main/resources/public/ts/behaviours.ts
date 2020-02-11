@@ -61,7 +61,7 @@ Behaviours.register('scrapbook', {
 		return ['read', 'contrib', 'manager']
 	},
 	loadResources: function(callback){
-		http().get('/scrapbook/list/listOwner').done(function(scrapbooks){
+		http().get('/scrapbook/list/all').done(function(scrapbooks){
 			this.resources = _.map(scrapbooks, function(scrapbook){
 				scrapbook.icon = scrapbook.icon || '/img/illustrations/scrapbook.png';
 				return {

@@ -167,6 +167,7 @@
 					</div>
 				</div>
 				<button ng-click="newScrapbook()" 
+						ng-if="currentFolder.ressources.all.length || currentFolder.children.arr.length"
 						workflow="scrapbook.create"
 						class="create-btn zero-mobile">
 					<span translate content="scrapbook.create"></span>

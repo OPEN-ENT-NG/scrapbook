@@ -98,5 +98,6 @@
   "scrapbook.editLandscapeOnly": "Orientez votre écran en mode paysage pour modifier le cahier multimédia",
   "scrapbook.exit.fullscreen": "Quitter le plein écran",
   "scrapbook.display.fullscreen": "Afficher en plein écran",
-  "scrapbook.save.error": "Une erreur est survenue, veuillez réessayer ultérieurement."
+  "scrapbook.save.error": "Une erreur est survenue, veuillez réessayer ultérieurement.",
+  "scrapbook.library.prompt.title": "Cahiers multimédias"
 }

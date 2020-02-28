@@ -12,6 +12,7 @@ export interface FolderControllerScope {
 		all: boolean
 	}
 	display: {
+		isEditingInfos? :boolean
 		createFolder?: boolean
 		moveScrapbooks?: boolean
 		searchText?: string
@@ -61,6 +62,13 @@ export interface FolderControllerScope {
 	showToasterOnPropertiesView(): boolean;
 	hasFiltersActive(): boolean;
 	displayLibraryIncentive(): boolean;
+	showScrapbookLoader():boolean;
+	showEmptyScreenForScrapbookEditor():boolean;
+	showEmptyScreenForScrapbookViewer():boolean;
+	showEmptyScreenForCreate():boolean;
+	showEmptyScreenForView():boolean;
+	showEmptyScreenForFilters():boolean;
+	showEmptyScreenForTrash():boolean;
 	//
 	safeApply: any;
 	$parent: any;
@@ -194,7 +202,7 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 			$scope.currentFolder.ressources.deselectAll();
 		}
 	};
-
+	
 	$scope.newScrapbook = function () {
 		$scope.openView('scrapbook-infos', 'main');
 		$scope.scrapbook = new scrapbook.Scrapbook();
@@ -345,4 +353,55 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 		&& $scope.root.myResourcesLength >= 5;
 	}
 
+	$scope.showScrapbookLoader = () => {
+		return !$scope.root.folderSync || !$scope.root.resourceSync;
+	}
+
+	$scope.showEmptyScreenForScrapbookEditor = () => {
+		if($scope.showScrapbookLoader())return false;
+		return !$scope.display.isEditingInfos && $scope.empty;
+	}
+
+	$scope.showEmptyScreenForScrapbookViewer = () =>{
+		if($scope.showScrapbookLoader())return false;
+		return !$scope.display.isEditingInfos && $scope.empty;
+	}
+
+	$scope.showEmptyScreenForCreate = () =>{
+		if($scope.showScrapbookLoader())return false;
+		return !$scope.display.isEditingInfos 
+			&& !$scope.empty 
+			&& !$scope.isTrashFolder() 
+			&& $scope.hasFiltersActive() 
+			&& !$scope.currentFolder.ressources.all.length 
+			&& !$scope.currentFolder.children.all.length;
+	}
+
+	$scope.showEmptyScreenForView = () =>{
+		if($scope.showScrapbookLoader())return false;
+		return !$scope.display.isEditingInfos 
+			&& !$scope.empty 
+			&& !$scope.isTrashFolder() 
+			&& $scope.hasFiltersActive() 
+			&& !$scope.currentFolder.ressources.all.length 
+			&& !$scope.currentFolder.children.all.length;
+	}
+
+	$scope.showEmptyScreenForFilters = () =>{
+		if($scope.showScrapbookLoader())return false;
+		return !$scope.display.isEditingInfos 
+			&& !$scope.empty 
+			&& !$scope.hasFiltersActive() 
+			&& !$scope.currentFolder.ressources.filtered.length 
+			&& !$scope.currentFolder.children.all.length;
+	}
+
+	$scope.showEmptyScreenForTrash =  () => {
+		if($scope.showScrapbookLoader())return false;
+		return !$scope.display.isEditingInfos 
+			&& !$scope.empty 
+			&& $scope.isTrashFolder() 
+			&& !$scope.currentFolder.ressources.all.length 
+			&& !$scope.currentFolder.children.all.length;
+	}
 };

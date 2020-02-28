@@ -25,8 +25,13 @@
 		</div>
 		<!--APP BODY-->
 		<div class="row top-spacing-twice">
+			<div class="emptyscreen" ng-if="showScrapbookLoader()">
+				<div class="absolute">
+					<img skin-src="/img/illustrations/loading.gif" />
+				</div>
+			</div>
 			<!-- Empty Création -->
-			<div class="emptyscreen" ng-if="!display.isEditingInfos && empty" workflow="scrapbook.create">
+			<div class="emptyscreen" ng-if="showEmptyScreenForScrapbookEditor()" workflow="scrapbook.create">
 				<h2 class="emptyscreen-header">
 					<i18n>empty.scrapbook.creation.title</i18n>
 				</h2>
@@ -39,7 +44,7 @@
 				</a>
 			</div>
 			<!-- Empty Consultation -->
-			<div class="emptyscreen" ng-if="!display.isEditingInfos && empty" workflow-not="scrapbook.create">
+			<div class="emptyscreen" ng-if="showEmptyScreenForScrapbookViewer()" workflow-not="scrapbook.create">
 				<h2 class="emptyscreen-header">
 					<i18n>empty.scrapbook.consultation.title</i18n>
 				</h2>
@@ -116,7 +121,7 @@
 
 					<!-- Empty screen Création -->
 					<div class="emptyscreen"
-						ng-if="!display.isEditingInfos && !empty && !isTrashFolder() && hasFiltersActive() && !currentFolder.ressources.all.length && !currentFolder.children.arr.length"
+						ng-if="showEmptyScreenForCreate()"
 						workflow="scrapbook.create">
 						<h2 class="emptyscreen-header">
 							<i18n ng-if="currentFolder === root">empty.scrapbook.creation.title</i18n>
@@ -134,7 +139,7 @@
 					</div>
 					<!-- Empty screen Consultation -->
 					<div class="emptyscreen"
-						ng-if="!display.isEditingInfos && !empty && !isTrashFolder() && hasFiltersActive() && !currentFolder.ressources.all.length && !currentFolder.children.arr.length"
+						ng-if="showEmptyScreenForView()"
 						workflow-not="scrapbook.create">
 						<h2 class="emptyscreen-header">
 							<i18n ng-if="currentFolder === root">empty.scrapbook.consultation.title</i18n>
@@ -148,7 +153,7 @@
 						</p>
 					</div>
 					<!-- Si les filtres sont tous désactivés -->
-					<div class="emptyscreen" ng-if="!display.isEditingInfos && !empty && !hasFiltersActive() && !currentFolder.ressources.filtered.length && !currentFolder.children.arr.length ">
+					<div class="emptyscreen" ng-if="showEmptyScreenForFilters()">
 						<h2 class="emptyscreen-header">
 							<i18n>empty.filters.title</i18n>
 						</h2>
@@ -159,7 +164,7 @@
 					</div>
 					<!-- Si la corbeille est vide -->
 					<div class="emptyscreen"
-						ng-if="!display.isEditingInfos && !empty && isTrashFolder() && !currentFolder.ressources.all.length && !currentFolder.children.all.length">
+						ng-if="showEmptyScreenForTrash()">
 						<h2 class="emptyscreen-header">
 							<i18n>empty.trash4</i18n>
 						</h2>

@@ -306,7 +306,8 @@ export class Folder extends HierarchicalFolder implements Shareable {
 }
 
 export class Root extends HierarchicalFolder {
-
+    resourceSync? = false;
+    folderSync? = false;
     myResourcesLength?: number;
 
     constructor() {
@@ -318,7 +319,9 @@ export class Root extends HierarchicalFolder {
 
     async sync(): Promise<void> {
         let ressources = await Folders.ressources();
+        this.resourceSync = true;
         let folders = await Folders.folders();
+        this.folderSync = true;
         this.ressources.all = [];
         this.myResourcesLength = 0;
         ressources.forEach((w) => {

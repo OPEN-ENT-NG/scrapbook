@@ -235,11 +235,11 @@
 							<i18n>duplicate</i18n>
 						</button>
 					</resource-right>
-          <button class="cell" ng-if="hasOneElement() && !isTrashFolder() && hasOneScrapbook()"
-					   class="button"
-					   ng-href="/scrapbook/print#/print-scrapbook/[[currentFolder.selection[0]._id]]"
-					   target="_blank" translate content="print" workflow="scrapbook.print"
-					></button>
+          				<button class="cell" ng-if="hasOneElement() && !isTrashFolder() && hasOneScrapbook()"
+						class="button"
+						ng-click="printScrapbook(currentFolder.selection[0])"
+						target="_blank" translate content="print" workflow="scrapbook.print"
+						></button>
 					<resource-right name="manager" resource="currentFolder.selection">
 						<button class="cell" ng-click="trashSelection()" ng-if="!isTrashFolder()">
 							<i18n>remove</i18n>

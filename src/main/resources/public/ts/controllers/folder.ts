@@ -23,6 +23,7 @@ export interface FolderControllerScope {
 	}
 	filters: typeof Filters
 	scrapbook: ScrapBookModel;
+	printScrapbook(scrapbook:ScrapBookModel):void;
 	editCurrentScrapbook(): void;
 	openElement(el: Folder | ScrapBook): void
 	domove(): void;
@@ -145,6 +146,11 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 		$scope.currentFolder = folder;
 		$scope.currentFolder.sync();
 	};
+	$scope.printScrapbook = (scrapbook) => {
+		if(scrapbook){
+			window.open(`/scrapbook/print#/print-scrapbook/${scrapbook._id}`, '_blank');
+		}
+	}
 
 	$scope.selectionContains = (folder: Folder) => {
 		let contains = false;

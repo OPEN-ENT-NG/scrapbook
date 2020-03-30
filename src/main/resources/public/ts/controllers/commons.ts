@@ -30,7 +30,7 @@ export type ScrapBookModel = Shareable & IObjectGuardDelegate & {
     removePage(index: number): void
     trigger(event: string): void
     newPage(): PageModel
-    save(cb?): Promise<void>
+    save(cb?, errorCb?): Promise<void>
     toJSON(): {
         _id:string,
         title: string,

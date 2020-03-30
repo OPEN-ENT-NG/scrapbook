@@ -313,7 +313,7 @@ scrapbook.Scrapbook.prototype.toJSON = function(){
 		pages: this.pages.all
 	};
 }
-scrapbook.Scrapbook.prototype.save = function(cb, sendNotification){
+scrapbook.Scrapbook.prototype.save = function(cb, errorCb){
 	var content = {
 		title: this.title,
 		subTitle: this.subTitle,
@@ -325,10 +325,11 @@ scrapbook.Scrapbook.prototype.save = function(cb, sendNotification){
 		if(typeof cb === 'function'){
 			cb();
 		}
+	}, function() {
+		if(typeof errorCb === 'function'){
+			errorCb();
+		}
 	});
-	if(sendNotification){
-		notify.info('scrapbook.saved');
-	}
 	return promise;
 };
 

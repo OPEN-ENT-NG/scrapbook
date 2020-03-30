@@ -97,5 +97,6 @@
   "scrapbook.share.varyingrights": "Attention, vous allez modifier des droits de partage sur plusieurs cahiers : tous les cahiers sélectionnés seront affectés, leurs partages respectifs actuels seront écrasés.",
   "scrapbook.editLandscapeOnly": "Orientez votre écran en mode paysage pour modifier le cahier multimédia",
   "scrapbook.exit.fullscreen": "Quitter le plein écran",
-  "scrapbook.display.fullscreen": "Afficher en plein écran"
+  "scrapbook.display.fullscreen": "Afficher en plein écran",
+  "scrapbook.save.error": "Une erreur est survenue, veuillez réessayer ultérieurement."
 }

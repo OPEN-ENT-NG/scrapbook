@@ -401,8 +401,12 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.saveScrapbook = function (silent: boolean = false) {
-			if (!silent) notify.info('scrapbook.saved');
-			return $scope.scrapbook.save();
+			let promise = $scope.scrapbook.save(function() {
+				if (!silent) notify.info('scrapbook.saved');
+			}, function() {
+				if (!silent) notify.error('scrapbook.save.error');
+			});
+			return promise;
 		};
 
 		$scope.saveScrapbookForOrder = async function () {

@@ -202,7 +202,7 @@ section.scrapbook {
 
 .app.app--scrapbook {
     .container {
-        @extend .max-width960;
+        min-width: 960px!important;
     }
     article.icons-view > header + div {
         border: 0;

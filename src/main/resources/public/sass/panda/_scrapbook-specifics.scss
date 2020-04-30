@@ -201,7 +201,7 @@ section.scrapbook {
 }
 
 .app.app--scrapbook {
-    .container {
+    portal > .container {
         min-width: 960px!important;
     }
     article.icons-view > header + div {

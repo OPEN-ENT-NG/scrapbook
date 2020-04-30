@@ -201,6 +201,9 @@ section.scrapbook {
 }
 
 .app.app--scrapbook {
+    .container {
+        @extend .max-width960;
+    }
     article.icons-view > header + div {
         border: 0;
     }

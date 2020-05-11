@@ -286,7 +286,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		}
 
 		$scope.deleteBackgroundImage = function () {
-			delete $scope.scrapbook.getPage($scope.scrapbook.pageIndex).background
+			$scope.scrapbook.getPage($scope.scrapbook.pageIndex).background = undefined
 		}
 
 		$scope.hasBackgroundImage = function () {

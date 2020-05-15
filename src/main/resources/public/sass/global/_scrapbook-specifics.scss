@@ -524,6 +524,10 @@ header.infos-block {
   padding: inherit!important;
 }
 
+.print .cover.pink {
+    background: $red;
+}
+
 @media screen and (max-width: $tablette) {
   .icons-view explorer {
     height: auto;

@@ -550,3 +550,22 @@ header.infos-block {
     width: auto;
   }
 }
+
+.app--scrapbook  {
+    .create-btn {
+        position: absolute;
+        top: -55px;
+        right: 0;
+    }
+    .display-buttons {
+        margin-top: -35px;
+    }
+}
+@media screen and (max-width: $tablette) {
+    .app--scrapbook  {
+        .display-buttons {
+            margin-top: 0;
+        }
+    }
+}
+

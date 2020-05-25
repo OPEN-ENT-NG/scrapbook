@@ -214,3 +214,11 @@ section.scrapbook {
         border-top-right-radius: 5px;
     }
 }
+
+@media screen and (max-width: $tablette) {
+    .app--scrapbook  {
+        portal > .container {
+            min-width: inherit!important;
+        }
+    }
+}

@@ -216,7 +216,7 @@ section.scrapbook {
 }
 
 @media screen and (max-width: $tablette) {
-    .app--scrapbook  {
+    .app.app--scrapbook  {
         portal > .container {
             min-width: inherit!important;
         }

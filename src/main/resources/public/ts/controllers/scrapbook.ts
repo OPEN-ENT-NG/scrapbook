@@ -1,6 +1,6 @@
 import { _, ng, notify, ui } from "entcore";
 import { scrapbook } from '../model/model';
-import { LayersModel, ScrapBookModel } from "./commons";
+import { LayersModel, ScrapBookModel, PageModel } from "./commons";
 import { MainControllerScope } from "./main";
 
 declare var jQuery;
@@ -21,6 +21,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	layers: LayersModel
 	writeableScrapbooks: any[]
 	printed: boolean
+	getPagesForSorting():PageModel[]
 	createOrGetNextPage(): void;
 	copyPageIn(): void;
 	newPage(): void;
@@ -116,7 +117,13 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 			}
 		});
-
+		$scope.getPagesForSorting = () => {
+			if($scope.scrapbook.pages.all[0].index){
+				return $scope.scrapbook.pages.all.slice(0);
+			}else{
+				return $scope.scrapbook.pages.all.slice(1);
+			}
+		}
 		$scope.openCopyPageDialog = async function(){
 			$scope.display.copyPage = true;
 			// Init promises

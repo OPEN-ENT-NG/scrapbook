@@ -83,7 +83,7 @@
 	<h2><i18n>scrapbook.pages.organize</i18n></h2>
 	<div class="row drawing-zone" style="height: auto">
 		<ul sortable-list ng-if="display.orderPages" style="margin-bottom: 120px;" on-change="saveScrapbookForOrder()">
-			<li ng-repeat="page in scrapbook.pages.all.slice(1) | orderBy:'index'" sortable-element ng-model="page.index">
+			<li ng-repeat="page in getPagesForSorting() | orderBy:'index'" sortable-element ng-model="page.index">
 				<section class="scrapbook" ng-style="{width: display.baseWidth, height: display.baseHeight}">
 
 					<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>

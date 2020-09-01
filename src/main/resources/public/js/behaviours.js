@@ -106,7 +106,7 @@
 	    loadResources: function (callback) {
 	        entcore_1.http().get('/scrapbook/list/listOwner').done(function (scrapbooks) {
 	            this.resources = entcore_2._.map(scrapbooks, function (scrapbook) {
-	                scrapbook.icon = scrapbook.icon || '/img/illustrations/scrapbook.png';
+	                scrapbook.icon = scrapbook.icon || '/img/illustrations/scrapbook.svg';
 	                return {
 	                    title: scrapbook.name,
 	                    owner: scrapbook.owner,

@@ -19,6 +19,7 @@ import fr.wseduc.webutils.Either;
 import fr.wseduc.webutils.request.RequestUtils;
 
 import io.vertx.core.Vertx;
+import org.entcore.common.events.EventHelper;
 import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
 import org.entcore.common.http.filter.OwnerOnly;
@@ -32,11 +33,11 @@ import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 
 public class ScrapbookController extends MongoDbControllerHelper {
-
+	static final String RESOURCE_NAME = "scrapbook";
 	//Computation service
 	private final ScrapbookService scrapbookService;
-	private EventStore eventStore;
-	private enum ScrapbookEvent { ACCESS }
+	private EventHelper eventHelper;
+
 
 	//Permissions
 	private static final String
@@ -51,7 +52,8 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	public ScrapbookController(String collection, Vertx vertx) {
 		super(collection);
 		scrapbookService = new ScrapbookServiceMongoImpl(collection, vertx);
-		eventStore = EventStoreFactory.getFactory().getEventStore(Scrapbook.class.getSimpleName());
+		final EventStore eventStore = EventStoreFactory.getFactory().getEventStore(Scrapbook.class.getSimpleName());
+		this.eventHelper = new EventHelper(eventStore);
 	}
 
 	//BASIC VIEWS
@@ -59,7 +61,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@SecuredAction(read_only)
 	public void view(HttpServerRequest request) {
 		renderView(request);
-		eventStore.createAndStoreEvent(ScrapbookEvent.ACCESS.name(), request);
+		eventHelper.onAccess(request);
 	}
 
 	@Get("/print")
@@ -84,7 +86,8 @@ public class ScrapbookController extends MongoDbControllerHelper {
 				if (user != null) {
 					RequestUtils.bodyToJson(request, pathPrefix + "create", new Handler<JsonObject>() {
 						public void handle(JsonObject data) {
-							scrapbookService.createScrapbook(user, data, defaultResponseHandler(request));
+							final Handler<Either<String, JsonObject>> handler = defaultResponseHandler(request);
+							scrapbookService.createScrapbook(user, data, eventHelper.onCreateResource(request, RESOURCE_NAME, handler));
 						}
 					});
 				}

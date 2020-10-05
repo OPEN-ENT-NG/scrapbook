@@ -29,3 +29,5 @@ bower_components
 node_modules
 **/public/temp
 rev-manifest.json
+gradlew*
+gradle/

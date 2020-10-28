@@ -1,6 +1,6 @@
 <div class="row">
 	<header class="infos-block cell block-container">
-		<div class="right-magnet" ng-if="scrapbook || !display.fullscreen">
+		<div class="right-magnet" ng-if="scrapbook && !display.fullscreen">
 			<plus class="right-magnet" ng-if="scrapbook.pageIndex === 0">
 				<resource-right name="manager" resource="scrapbook">
 					<button ng-click="shareScrapbook()"><i18n>share</i18n></button>

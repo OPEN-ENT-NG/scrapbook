@@ -1,6 +1,6 @@
 <div class="row">
 	<header class="infos-block cell block-container">
-		<div class="right-magnet" ng-if="scrapbook">
+		<div class="right-magnet" ng-if="scrapbook" ng-if="!display.fullscreen">
 			<plus class="right-magnet" ng-if="scrapbook.pageIndex === 0">
 				<resource-right name="manager" resource="scrapbook">
 					<button ng-click="shareScrapbook()"><i18n>share</i18n></button>
@@ -32,9 +32,9 @@
 				<i18n>scrapbook.exit.fullscreen</i18n>
 			</a>
 		</div>
-		<infotip name="scrapbook-no-mobile" display="flex" class="warning zero-desktop infotip--scrapbook-no-mobile" style="margin-right: 70px;">
-      <i18n>warning.no.mobile</i18n>
-    </infotip>
+		<infotip  ng-if="!display.fullscreen" name="scrapbook-no-mobile" display="flex" class="warning zero-desktop infotip--scrapbook-no-mobile" style="margin-right: 70px;">
+      		<i18n>warning.no.mobile</i18n>
+   		</infotip>
 		<hr class="zero-desktop" ng-if="!display.fullscreen"/>
 		<h2>[[scrapbook.title]]</h2>
 		<em translate content="scrapbook.infos" ng-if="!display.fullscreen"></em>

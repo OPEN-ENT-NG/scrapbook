@@ -32,9 +32,11 @@
 				<i18n>scrapbook.exit.fullscreen</i18n>
 			</a>
 		</div>
-		<infotip ng-if="!display.fullscreen" name="scrapbook-no-mobile" display="flex" class="warning zero-desktop infotip--scrapbook-no-mobile" style="margin-right: 70px;">
-      		<i18n>warning.no.mobile</i18n>
-   		</infotip>
+		<resource-right resource="scrapbook" name="contrib">
+			<infotip ng-if="!display.fullscreen" name="scrapbook-no-mobile" display="flex" class="warning zero-desktop infotip--scrapbook-no-mobile" style="margin-right: 70px;">
+				  <i18n>warning.no.mobile</i18n>
+			   </infotip>
+		</resource-right>
 		<h2>[[scrapbook.title]]</h2>
 		<em translate content="scrapbook.infos" ng-if="!display.fullscreen"></em>
 	</header>

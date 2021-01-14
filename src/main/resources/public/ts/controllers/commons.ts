@@ -1,4 +1,4 @@
-import { IObjectGuardDelegate, Shareable, Rights } from "entcore";
+import { IObjectGuardDelegate, Shareable, Rights, EditTrackingEvent } from "entcore";
 export type PageModel = {
     lastUpdate:Date
     layers: LayersModel
@@ -22,6 +22,7 @@ export type ScrapBookModel = Shareable & IObjectGuardDelegate & {
     lastUpdate:Date
     lastReset:Date
     rights: Rights<ScrapBookModel>
+    trackingEvent: EditTrackingEvent;
     get(): void
     removeIcon(): void
     on(event: string, cb: () => void): void

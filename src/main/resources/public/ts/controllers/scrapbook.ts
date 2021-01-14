@@ -1,4 +1,4 @@
-import { _, ng, notify, ui } from "entcore";
+import { _, ng, notify, ui, EditTrackingEvent } from "entcore";
 import { scrapbook } from '../model/model';
 import { LayersModel, ScrapBookModel, PageModel } from "./commons";
 import { MainControllerScope } from "./main";
@@ -130,13 +130,13 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			await Promise.all([
 				new Promise((resolve, reject) => {
 					model.myScrapbooks.scrapbooks.on('sync', () => {
-						resolve();
+						resolve(null);
 					});
 					model.myScrapbooks.sync();
 				}),
 				new Promise((resolve, reject) => {
 					model.sharedScrapbooks.scrapbooks.on('sync', () => {
-						resolve();
+						resolve(null);
 					});
 					model.sharedScrapbooks.sync();
 				}),
@@ -375,6 +375,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			if ($scope.scrapbook.pageIndex === 0) {
 				$scope.createOrGetNextPage();
 				$scope.scrapbook.guardObjectReset();//dont consider it as change
+				$scope.scrapbook.trackingEvent.onCancel();
 			}
 			$rootScope.pageIndex = $scope.scrapbook.pageIndex;
 			$scope.$parent.openView('editor', 'scrapbook');
@@ -396,6 +397,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 		$scope.closeInfos = async function () {
 			$scope.scrapbook.guardObjectReset();
+			$scope.scrapbook.trackingEvent.onCancel();
 			$scope.setFullscreenable(true);
 			window.history.back();
 			//HACK => angularjs not triggering route action on back
@@ -408,32 +410,42 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.saveScrapbook = function (silent: boolean = false) {
+			$scope.scrapbook.trackingEvent.onStop();
 			let promise = $scope.scrapbook.save(function() {
 				if (!silent) notify.info('scrapbook.saved');
+				$scope.scrapbook.trackingEvent.onFinish(true);
 			}, function() {
 				if (!silent) notify.error('scrapbook.save.error');
+				$scope.scrapbook.trackingEvent.onFinish(false);
 			});
 			return promise;
 		};
 
 		$scope.saveScrapbookForOrder = async function () {
-			let incIndex:boolean = false;
-			$scope.scrapbook.pages.forEach((p, i) => {
-				if (i !== 0 && p.index === 0) {
-					incIndex = true;
-				}
-			});
-
-			if (incIndex) {
+			try{
+				$scope.scrapbook.trackingEvent.onStop();
+				let incIndex:boolean = false;
 				$scope.scrapbook.pages.forEach((p, i) => {
-					if (i !== 0) {
-						p.index++;
+					if (i !== 0 && p.index === 0) {
+						incIndex = true;
 					}
 				});
-			}
 
-			await $scope.scrapbook.save();
-			$scope.scrapbook.guardObjectReset();
+				if (incIndex) {
+					$scope.scrapbook.pages.forEach((p, i) => {
+						if (i !== 0) {
+							p.index++;
+						}
+					});
+				}
+
+				await $scope.scrapbook.save();
+				$scope.scrapbook.guardObjectReset();
+				$scope.scrapbook.trackingEvent.onFinish(true);
+			}catch(e){
+				$scope.scrapbook.trackingEvent.onFinish(false);
+				throw e;
+			}
 		};
 
 		$scope.shareScrapbook = function () {

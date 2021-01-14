@@ -1,4 +1,5 @@
-import { _, Rights, httpPromisy } from 'entcore';
+import { _, Rights, httpPromisy, trackingService } from 'entcore';
+import * as rx from "rxjs";
 import { http, notify, model as baseModel, Collection, idiom, BaseModel } from 'entcore';
 import { LayerModel, PageModel, ScrapBookModel } from '../controllers/commons';
 
@@ -11,7 +12,7 @@ interface ScrapbookModelModel extends BaseModel{
 
 const model = baseModel as ScrapbookModelModel;
 const drawzoneW = 790, drawzoneH = 575;
-
+const onScrapbookChanges = new rx.Subject();
 function createPropertyFromExample<T>(example:T, updateProperty="lastUpdate"):T{
 	const object:any = {};
 	for(const name in example){
@@ -20,6 +21,7 @@ function createPropertyFromExample<T>(example:T, updateProperty="lastUpdate"):T{
 				return object["_" + name];
 			},
 			set: function(value){
+				onScrapbookChanges.next(this);
 				object[updateProperty] = new Date();
 				return object["_" + name] =  value;
 			}
@@ -34,6 +36,7 @@ function createProperty(object: any, name:string, updateProperty="lastUpdate"){
 			return object["_" + name];
 		},
 		set: function(value){
+			onScrapbookChanges.next(this);
 			object[updateProperty] = new Date();
 			return object["_" + name] =  value;
 		}
@@ -101,6 +104,7 @@ export const scrapbook = {
 				this.moveToTop(layer);
 				this.autoPlaceLayer(layer);
 				this.lastUpdate = new Date();
+				onScrapbookChanges.next(this);
 			},
 			autoPlaceLayer: function(layer){
 				const isThereALayerHere = function(x: number, y: number) {
@@ -141,11 +145,14 @@ export const scrapbook = {
 		const self :ScrapBookModel = this;
 		createPropertiesFromExample(self,["title","subTitle","coverColor","icon","pages"], data)
 		self.rights = new Rights(self)
-		Object.defineProperty(self, "myRights",{get : function(){
-			return self.rights.myRights;
-		},set:function(m){self.rights.myRights = m}})
+		Object.defineProperty(self, "myRights",{
+			get : function(){
+				return self.rights.myRights;
+			},set:function(m){
+				self.rights.myRights = m;
+			}
+		})
 		this.collection(scrapbook.Page, {});
-
 		if(data){
 			if(!self.pageIndex){
 				self.pageIndex = 0;
@@ -174,7 +181,19 @@ export const scrapbook = {
 		self.guardObjectIsDirty = function() {
 			return self.hasChanged(self.lastReset);
 		}
+		self.guardOnUserConfirmNavigate = function(canNavigate){
+			if(canNavigate && self.hasChanged(self.lastReset)){
+				self.trackingEvent.onCancel();
+			}
+		}
 		self.lastReset = new Date();//set reset date
+		self.trackingEvent =trackingService.trackEdition({resourceId:self._id, resourceUri:`/scrapbook/${self._id || 'new'}`}); 
+		//listen changes
+		onScrapbookChanges.subscribe(()=>{
+			if(self.hasChanged(self.lastReset)){
+				self.trackingEvent.onStart(true);
+			}
+		})
 	},
 	Folder: function(api){
 		this.updateData(api);

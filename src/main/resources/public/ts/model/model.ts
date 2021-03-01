@@ -188,6 +188,7 @@ export const scrapbook = {
 		}
 		self.lastReset = new Date();//set reset date
 		self.trackingEvent =trackingService.trackEdition({resourceId:self._id, resourceUri:`/scrapbook/${self._id || 'new'}`}); 
+		self.trackingEvent.disabled = true;//enable only in edit mode
 		//listen changes
 		onScrapbookChanges.subscribe(()=>{
 			if(self.hasChanged(self.lastReset)){

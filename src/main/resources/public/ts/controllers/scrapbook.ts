@@ -372,6 +372,8 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.editScrapbook = function () {
+			//enable tracking
+			$scope.scrapbook.trackingEvent.disabled = false;
 			if ($scope.scrapbook.pageIndex === 0) {
 				$scope.createOrGetNextPage();
 				$scope.scrapbook.guardObjectReset();//dont consider it as change
@@ -382,6 +384,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.viewScrapbook = function () {
+			$scope.scrapbook.trackingEvent.disabled = true;
 			$rootScope.pageIndex = $scope.scrapbook.pageIndex;
 			$scope.$parent.openView('viewer', 'scrapbook');
 		};

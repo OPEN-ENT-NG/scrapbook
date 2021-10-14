@@ -1,6 +1,8 @@
-import { ng, ui } from "entcore";
+import { ng, ui, workspace } from "entcore";
 import { LayerModel } from "../controllers/commons";
+import http from 'axios';
 
+const workspaceService = workspace.v2.service;
 /**
  * Editor text Layer component that handles an reference to its own LayerModel
  */
@@ -9,7 +11,12 @@ export interface EditorImageLayerScope {
     layer: LayerModel;
     removeLayer: (layer: LayerModel) => void;
     moveToTop: (layer: LayerModel) => void;
+    editImage: () => void;
+    fetchDocuments: () => void;
     display: {
+        editImage: boolean;
+        editedImage: any;
+        layerImage: LayerModel;
         resizeThickness?: number;
     }
     ratio?: number;
@@ -58,7 +65,7 @@ export const scrapbookEditorImageLayerDirective = ng.directive('scrapbookEditorI
             layer: '=',
             removeLayer: '=',
             moveToTop: '=',
-            display: '='
+            display: '=',
         },
         controller: ["$scope", function ($scope) {
             $scope.$safeApply = function (fn?) {
@@ -103,16 +110,38 @@ export const scrapbookEditorImageLayerDirective = ng.directive('scrapbookEditorI
 
                 // Apply changes
                 $scope.$safeApply();
+            };
+
+            $scope.editImage = async function () {
+                const id = $scope.layer.media.src.split('/workspace/document/')[1].split('?')[0];
+                $scope.layer.media.src = $scope.layer.media.src.split("?")[0];
+                try {
+                    const response = await workspaceService.fetchDocuments({filter:"all", id});
+                    const image = await response[0];
+                    $scope.displayImageEditor(image);
+                    $scope.$safeApply();
+                } catch (err) {
+                    console.log('fetch failed', err);
+                }
+            }
+
+            $scope.displayImageEditor = function (image) {
+                $scope.display.editImage = true;
+                $scope.display.layerImage = $scope.layer;
+                $scope.display.editedImage = image;
             }
         }],
         controllerAs: '$ctrl',
         template: `
         <placed-block draggable resizable draggable-prevent-scroll class="media scrapbook-layer-image"
-                      resize-thickness="[[display.resizeThickness]]" ratio="[[ratio]]" preserve-ratio="true"
-                      x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+                    resize-thickness="[[display.resizeThickness]]" ratio="[[ratio]]" preserve-ratio="true"
+                    x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
             <i class="close" ng-click="removeLayer(layer)"></i>
             <div class="image-container">
                 <img draggable="false" ng-src="[[layer.media.src]]" ng-load="onload($event)"/>
+            </div>
+            <div class="image-contextual-menu">
+                <button class="edit-image" ng-click="editImage()"><i18n>scrapbook.edit.btn</i18n></button>
             </div>
             <div class="absolute"></div>
             <div class="resize"><i class="resize-full" style="pointer-events: none;"></i></div>

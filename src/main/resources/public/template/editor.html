@@ -74,6 +74,7 @@
 		<img ng-src="[[scrapbook.icon]]" />
 	</div>
 	<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()">
+		<image-editor document="display.editedImage" show="display.editImage" on-save="refreshImage(display.layerImage)"></image-editor>
 		<div ng-repeat="layer in layers.all">
 			<scrapbook-editor-text-layer ng-if="layer.media.type === 'text'"
 				layer="layer"

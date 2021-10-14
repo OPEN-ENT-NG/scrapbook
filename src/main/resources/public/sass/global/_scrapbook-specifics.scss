@@ -205,7 +205,7 @@ nav.scrapbook-buttons{
 
 .scrapbook-thumbnails {
     section.lightbox > div.content {
-        width: 160px;
+        width: 320px;
     }
 
     ul {
@@ -265,6 +265,9 @@ section.scrapbook {
                 max-width: inherit;
             }
         }
+        image-editor .drawing-zone {
+			overflow: hidden !important;
+		}
     }
 
     .flip-left:hover,
@@ -344,7 +347,18 @@ section.scrapbook {
 
     .drawing-zone {
         overflow: visible;
+
+        image-editor & {
+            overflow: hidden !important;
+        }
+
+        .scrapbook-layer-image > div.image-contextual-menu {
+            width: auto;
+            height: auto;
+        }
+
         article.media {
+            margin: 0;
             padding: 1px;
             border: 2px dashed rgba($grey,0.5)!important;
             border-radius: 0;
@@ -386,6 +400,9 @@ section.scrapbook {
                 opacity: 0;
                 line-height: 0.9;
             }
+            .image-contextual-menu {
+                opacity: 0;
+            }
             .resize {
               opacity: 0;
               position: absolute;
@@ -422,6 +439,7 @@ section.scrapbook {
               border-color: $grey!important;
               .resize,
               i.close,
+              .image-contextual-menu,
               .editor-edit-action {
                 opacity: 1;
                 @include run-transition(opacity);
@@ -491,6 +509,17 @@ section.scrapbook {
         }
         &.transparent {
             background-color: transparent;
+        }
+    }
+}
+
+.scrapbook-layer-image {
+    .image-contextual-menu {
+        bottom: -1.2rem;
+        left: -1.2rem;
+        
+        button {
+            padding: 0.3rem;
         }
     }
 }
@@ -568,4 +597,3 @@ header.infos-block {
         }
     }
 }
-

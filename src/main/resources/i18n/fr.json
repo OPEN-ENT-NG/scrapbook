@@ -100,5 +100,6 @@
   "scrapbook.exit.fullscreen": "Quitter le plein écran",
   "scrapbook.display.fullscreen": "Afficher en plein écran",
   "scrapbook.save.error": "Une erreur est survenue, veuillez réessayer ultérieurement.",
-  "scrapbook.library.prompt.title": "Cahiers multimédias"
+  "scrapbook.library.prompt.title": "Cahiers multimédias",
+  "scrapbook.edit.btn": "Retoucher"
 }

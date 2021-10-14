@@ -215,6 +215,10 @@ section.scrapbook {
     }
 }
 
+.scrapbook-layer-image .image-contextual-menu button {
+    padding-top: .1rem;
+}
+
 @media screen and (max-width: $tablette) {
     .app.app--scrapbook  {
         portal > .container {

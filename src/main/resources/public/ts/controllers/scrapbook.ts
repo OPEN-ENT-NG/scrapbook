@@ -1,9 +1,11 @@
-import { _, ng, notify, ui, EditTrackingEvent } from "entcore";
+import { _, ng, notify, ui, EditTrackingEvent, workspace } from "entcore";
 import { scrapbook } from '../model/model';
 import { LayersModel, ScrapBookModel, PageModel } from "./commons";
 import { MainControllerScope } from "./main";
 
 declare var jQuery;
+
+const workspaceService = workspace.v2.service;
 
 export interface ScrapbookControllerScope extends MainControllerScope {
 	display: {
@@ -11,6 +13,8 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 		orderPages?: boolean,
 		pickVideo?: boolean,
 		resizeThickness?: number
+		editedImage: any;
+		editImage: boolean;
 	}
 	media: {
 		image?: string
@@ -21,6 +25,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	layers: LayersModel
 	writeableScrapbooks: any[]
 	printed: boolean
+	//allPages: PageModel[]
 	getPagesForSorting():PageModel[]
 	createOrGetNextPage(): void;
 	copyPageIn(): void;
@@ -37,6 +42,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	removeLayer(layer: any): void;
 	addTextLayer(): void;
 	addImageLayer(): void;
+	updateImageLayer(): void;
 	addBackgroundImage(): void;
 	deleteBackgroundImage(): void;
 	hasBackgroundImage(): boolean;
@@ -55,16 +61,24 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	shareScrapbook(): void;
 	openPagesReorderDialog(): void;
 	openCopyPageDialog(): void;
+	refreshImage(layer, current): void;
+	clean(layer): void;
+	onClose(): void;
+	testPages: any;
+	dropCallback: any;
+	logListEvent: any;
 	//
 	safeApply:any
 	$parent: any;
 	$apply: any;
+	$destroy: any;
+	$watch: any;
 	$on: any;
 	$refs: any;
 }
 
 export let scrapbookController = ng.controller('ScrapbookController', [
-	'$scope', '$rootScope', 'route', 'model', ($scope: ScrapbookControllerScope, $rootScope, route, model) => {
+	'$scope', '$rootScope', 'route', 'model', ($scope: ScrapbookControllerScope , $rootScope, route, model) => {
 		route({
 			printScrapbook: function (params) {
 				$scope.scrapbook = new scrapbook.Scrapbook({ _id: params.scrapbookId });
@@ -458,6 +472,19 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 		$scope.openPagesReorderDialog = function() {
 			$scope.display.orderPages = true;
+			//$scope.allPages = $scope.getPagesForSorting().sort((a,b) => a.index - b.index);
+		}
+
+		$scope.onClose = function() {
+			console.log("close");
+			$scope.display.editImage = false;
+			$scope.display.editedImage = {};
+		}
+
+		$scope.refreshImage = function(layer) {
+			let timestamp = new Date().getTime();
+			layer.media.src = layer.media.src + "?" + timestamp;
+			$scope.safeApply();
 		}
 
 		const setResizeThickness = () => {

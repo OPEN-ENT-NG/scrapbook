@@ -7,8 +7,8 @@ import { LibraryServiceProvider } from "entcore/types/src/ts/library/library.ser
 import { IdAndLibraryResourceInformation } from "entcore/types/src/ts/library/library.types";
 import { ScrapBook } from "./model";
 
-declare var require: any;
-const dndLists = require('angular-drag-and-drop-lists');
+// declare var require: any;
+// const dndLists = require('angular-drag-and-drop-lists');
 
 ng.configs.push(ng.config(['libraryServiceProvider', function (libraryServiceProvider: LibraryServiceProvider<ScrapBook>) {
     libraryServiceProvider.setInvokableResourceInformationGetterFromResource(function () {

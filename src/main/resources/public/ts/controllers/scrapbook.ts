@@ -61,7 +61,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	shareScrapbook(): void;
 	openPagesReorderDialog(): void;
 	openCopyPageDialog(): void;
-	refreshImage(layer, current): void;
+	refreshImage(layer): void;
 	clean(layer): void;
 	onClose(): void;
 	testPages: any;
@@ -476,7 +476,6 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		}
 
 		$scope.onClose = function() {
-			console.log("close");
 			$scope.display.editImage = false;
 			$scope.display.editedImage = {};
 		}

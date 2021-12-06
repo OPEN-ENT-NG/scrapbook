@@ -1,4 +1,4 @@
-import { ng, ui, workspace } from "entcore";
+import { ng, ui, notify, workspace } from "entcore";
 import { LayerModel } from "../controllers/commons";
 import http from 'axios';
 
@@ -11,7 +11,10 @@ export interface EditorImageLayerScope {
     layer: LayerModel;
     removeLayer: (layer: LayerModel) => void;
     moveToTop: (layer: LayerModel) => void;
+    // edit image
     editImage: () => void;
+    // refreshImage(img: workspace.v2.models.Element)
+    // fetch documents
     fetchDocuments: () => void;
     display: {
         editImage: boolean;
@@ -112,13 +115,27 @@ export const scrapbookEditorImageLayerDirective = ng.directive('scrapbookEditorI
                 $scope.$safeApply();
             };
 
+            /**
+                * Edit Image
+            */
+
             $scope.editImage = async function () {
                 const id = $scope.layer.media.src.split('/workspace/document/')[1].split('?')[0];
                 $scope.layer.media.src = $scope.layer.media.src.split("?")[0];
+                
                 try {
                     const response = await workspaceService.fetchDocuments({filter:"all", id});
                     const image = await response[0];
-                    $scope.displayImageEditor(image);
+
+                    console.log(response);
+                    console.log(image);
+
+                    if (response.length == 0) {
+                        notify.error('scrapbook.error.right');
+                        console.warn("[imageEditor] could not found document for id: ", id);
+                    } else {
+                        $scope.displayImageEditor(image);
+                    }
                     $scope.$safeApply();
                 } catch (err) {
                     console.log('fetch failed', err);

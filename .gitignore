@@ -31,3 +31,4 @@ node_modules
 rev-manifest.json
 gradlew*
 gradle/
+package-lock.json

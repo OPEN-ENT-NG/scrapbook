@@ -1,5 +1,7 @@
 package fr.wseduc.scrapbook.services;
 
+import fr.wseduc.scrapbook.to.*;
+import io.vertx.core.Future;
 import org.entcore.common.user.UserInfos;
 import io.vertx.core.Handler;
 import io.vertx.core.json.JsonArray;
@@ -7,21 +9,74 @@ import io.vertx.core.json.JsonObject;
 
 import fr.wseduc.webutils.Either;
 
+import java.util.List;
+import java.util.Optional;
+
 /**
  * Generic REST service for scrapbook backend handling.
  */
 public interface ScrapbookService {
 
 		//CRUD
-		public void createScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler);
-		public void getScrapbook(String id, Handler<Either<String, JsonObject>> handler);
-		public void listScrapbooks(UserInfos user, String filter, Handler<Either<String, JsonArray>> handler);
-		public void updateScrapbook(String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
-		public void deleteScrapbook(String id, Handler<Either<String, JsonObject>> handler);
-		public void copyScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler);
+		void createScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler);
+		void getScrapbook(String id, Handler<Either<String, JsonObject>> handler);
+		void listScrapbooks(UserInfos user, String filter, Handler<Either<String, JsonArray>> handler);
+		void updateScrapbook(String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
+		void deleteScrapbook(String id, Handler<Either<String, JsonObject>> handler);
+		void copyScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler);
 		
 		//TRASHBIN
-		public void trashScrapbook(String id, Handler<Either<String, JsonObject>> handler);
-		public void recoverScrapbook(String id, Handler<Either<String, JsonObject>> handler);
+		void trashScrapbook(String id, Handler<Either<String, JsonObject>> handler);
+		void recoverScrapbook(String id, Handler<Either<String, JsonObject>> handler);
 
+		//CRUD
+		Future<ScrapbookPageView> createPage(final ScrapbookPageCreationRequest page, UserInfos user);
+		Future<ScrapbookPageView> getPage(final String id, final UserInfos userInfos);
+
+	Future<List<ScrapbookPageView>> getPages(final ScrapbookPageSearchRequest searchRequest, final UserInfos userInfos);
+
+	Future<StartScrapbookPageModificationResponse> startModification(final AcquirePageLockRequest startModificationRequest, final UserInfos userInfos);
+
+	Future<ScrapbookPageView> endModification(final String scrapbookPageId, final UserInfos userInfos);
+
+	Future<ScrapbookPageUpdateResponse> updatePage(final String scrapbookId, final String scrapbookPageId, final ScrapbookPageUpdateRequest updateRequest,
+							final UserInfos userInfos);
+
+	Future<KeepAliveResponse> keepAlive(String pageId, UserInfos userInfos);
+
+	Future<ScrapbookDeletePageResponse> deleteScrapbookPage(final String scrapbookId, final String pageId, UserInfos userInfos);
+
+	Future savePageOrder(final String scrapbookId, final List<String> pageOrder, final UserInfos resultAt);
+
+
+	enum ErrorCodes {
+		ACQUIRE_LOCK_FAILED("lock.acquire.failed"),
+		WRONG_VERSION("page.wrong.version"),
+		ALREADY_LOCKED("already.locked"),
+		LOCK_GONE("lock.gone"),
+		LOCK_NOT_OWNED("lock.not.owned"),
+		UPDATE_ERROR("update.error"),
+		NOT_LOCKED("not.locked"),
+		LOCK_UPDATE_ERROR("lock.update.error"),
+		UNKNOWN_ERROR("unknown.error");
+
+		private final String code;
+
+		ErrorCodes(String code) {
+			this.code = code;
+		}
+
+        public static Optional<ErrorCodes> fromCode(String message) {
+			for (ErrorCodes value : values()) {
+				if(value.code.equals(message)) {
+					return Optional.of(value);
+				}
+			}
+			return Optional.empty();
+        }
+
+        public String getCode() {
+			return code;
+		}
+	}
 }

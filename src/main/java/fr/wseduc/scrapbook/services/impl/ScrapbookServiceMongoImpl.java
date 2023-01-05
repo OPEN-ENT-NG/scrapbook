@@ -1,0 +1,804 @@
+package fr.wseduc.scrapbook.services.impl;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.mongodb.DBObject;
+import com.mongodb.QueryBuilder;
+import fr.wseduc.mongodb.MongoDb;
+import fr.wseduc.mongodb.MongoQueryBuilder;
+import fr.wseduc.mongodb.MongoUpdateBuilder;
+import fr.wseduc.scrapbook.Scrapbook;
+import fr.wseduc.scrapbook.services.ScrapbookMetricsRecorder;
+import fr.wseduc.scrapbook.services.ScrapbookMetricsRecorderFactory;
+import fr.wseduc.scrapbook.services.ScrapbookService;
+import fr.wseduc.scrapbook.to.*;
+import fr.wseduc.webutils.Either;
+import fr.wseduc.webutils.Server;
+import io.vertx.core.*;
+import io.vertx.core.eventbus.EventBus;
+import io.vertx.core.eventbus.Message;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+import io.vertx.core.logging.Logger;
+import io.vertx.core.logging.LoggerFactory;
+import org.entcore.common.mongodb.MongoDbResult;
+import org.entcore.common.service.impl.MongoDbCrudService;
+import org.entcore.common.user.UserInfos;
+
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static fr.wseduc.mongodb.MongoDb.isOk;
+import static fr.wseduc.mongodb.MongoDb.toErrorStr;
+import static fr.wseduc.scrapbook.Scrapbook.SCRAPBOOK_COLLECTION;
+import static fr.wseduc.scrapbook.Scrapbook.SCRAPBOOK_PAGE_COLLECTION;
+import static fr.wseduc.scrapbook.services.ScrapbookService.ErrorCodes.ACQUIRE_LOCK_FAILED;
+import static fr.wseduc.scrapbook.services.ScrapbookService.ErrorCodes.ALREADY_LOCKED;
+import static io.vertx.core.Future.failedFuture;
+import static io.vertx.core.Future.succeededFuture;
+import static java.lang.System.currentTimeMillis;
+import static java.util.Collections.emptyList;
+import static java.util.stream.Collectors.toList;
+
+/**
+ * MongoDB implementation of the scrapbook REST service.
+ * Methods are self-explanatory. (CRUD)
+ */
+public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements ScrapbookService {
+	private final static Logger logger = LoggerFactory.getLogger(ScrapbookServiceMongoImpl.class);
+	private final MongoDb mongo;
+	private final EventBus eb;
+	private final long lockDelay;
+	private final ScrapbookMetricsRecorder metricsRecorder;
+
+	public ScrapbookServiceMongoImpl(JsonObject config, Vertx vertx) {
+		super(Scrapbook.SCRAPBOOK_COLLECTION);
+		this.mongo = MongoDb.getInstance();
+		this.eb = Server.getEventBus(vertx);
+		this.lockDelay = config.getLong("lock-delay", TimeUnit.MINUTES.toMillis(10));
+		this.metricsRecorder = ScrapbookMetricsRecorderFactory.getRecorder();
+	}
+
+	@Override
+	public void createScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+		data.put("trashed", 0);
+		data.put("name", data.getString("title"));
+		if (data.getJsonArray("pages") == null)
+			data.put("pages", new JsonArray().add(new JsonObject().put("layers", new JsonArray())));
+		super.create(data, user, handler);
+	}
+
+	@Override
+	public void getScrapbook(String id, Handler<Either<String, JsonObject>> handler) {
+		mongo.findOne(collection, MongoQueryBuilder.build(QueryBuilder.start("_id").is(id)), MongoDbResult.validResultHandler(handler));
+	}
+
+	@Override
+	public void listScrapbooks(UserInfos user, String folder, Handler<Either<String, JsonArray>> handler) {
+		QueryBuilder query = new QueryBuilder();
+
+		switch(folder) {
+			case "all": {
+				//owner
+				final QueryBuilder owner = QueryBuilder.start("owner.userId").is(user.getUserId());
+				//shared
+				final List<DBObject> groups = new ArrayList<>();
+				groups.add(QueryBuilder.start("userId").is(user.getUserId()).get());
+				for (String gpId : user.getGroupsIds()) {
+					groups.add(QueryBuilder.start("groupId").is(gpId).get());
+				}
+				final QueryBuilder sharedQuery = QueryBuilder.start("shared").elemMatch(new QueryBuilder().or(groups.toArray(new DBObject[groups.size()])).get());
+				query = new QueryBuilder().or(owner.get(), sharedQuery.get());
+				break;
+			}
+			case "listShared":
+				List<DBObject> groups = new ArrayList<>();
+				groups.add(QueryBuilder.start("userId").is(user.getUserId()).get());
+				for (String gpId : user.getGroupsIds()) {
+					groups.add(QueryBuilder.start("groupId").is(gpId).get());
+				}
+				query = QueryBuilder.start("shared").elemMatch(new QueryBuilder().or(groups.toArray(new DBObject[groups.size()])).get());
+				break;
+			case "listTrashed":
+				query = QueryBuilder.start("owner.userId").is(user.getUserId()).and(QueryBuilder.start("trashed").is(1).get());
+				break;
+			case "listOwner":
+			default:
+				query = QueryBuilder.start("owner.userId").is(user.getUserId()).and(QueryBuilder.start("trashed").is(0).get());
+				break;
+		}
+
+		JsonObject projection = new JsonObject();
+		projection.put("pages", 0);
+		mongo.find(collection, MongoQueryBuilder.build(query), null, projection, MongoDbResult.validResultsHandler(handler));
+	}
+
+	@Override
+	public void updateScrapbook(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+		String icon = data.getString("icon");
+		data.put("icon", icon == null ? "" : icon);
+		if(data.containsKey("title"))
+			data.put("name", data.getString("title"));
+		super.update(id, data, handler);
+	}
+
+	@Override
+	public void deleteScrapbook(String id, Handler<Either<String, JsonObject>> handler) {
+		super.delete(id, handler);
+	}
+
+	@Override
+	public void copyScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+		createScrapbook(user, data, new Handler<Either<String, JsonObject>>() {
+			@Override
+			public void handle(Either<String, JsonObject> event) {
+				if (event.isRight()) {
+					Set<String> distinctIds = new HashSet<>();
+					JsonObject j = new JsonObject()
+							.put("action", "copyDocument")
+							.put("user", new JsonObject().put("userId", user.getUserId()).put("userName", user.getUsername()))
+							.put("ownerId", data.getString("ownerId"))
+							.put("folder", "media-library")
+							.put("protected", true);
+
+					//Getting distinct ids
+					if (data.getString("icon") != null && data.getString("icon").length() > 20)
+						distinctIds.add(data.getString("icon").substring(20));
+					for (Object p : data.getJsonArray("pages")){
+						JsonObject page = ((JsonObject) p);
+						if (page.getString("background") != null){
+							distinctIds.add(page.getString("background").substring(20));
+						}
+						for (Object l : page.getJsonArray("layers")) {
+							JsonObject layer = ((JsonObject) l);
+							if (layer.getJsonObject("media").getString("src") != null && layer.getJsonObject("media").getString("src").contains("/workspace")) {
+								distinctIds.add(layer.getJsonObject("media").getString("src").substring(20));
+							}
+						}
+					}
+
+					AtomicInteger remainingLayers = new AtomicInteger(distinctIds.size());
+					HashMap<String, String> idsCorrel = new HashMap<>();
+					distinctIds.forEach(resourceId -> {
+						eb.send("org.entcore.workspace", j.copy().put("documentId", resourceId), (Handler<AsyncResult<Message<JsonObject>>>) res -> {
+							if (res.succeeded()) {
+								idsCorrel.put(resourceId, res.result().body().getString("_id"));
+								if (remainingLayers.decrementAndGet() == 0) {
+
+									//Replacement
+									if (data.getString("icon") != null && data.getString("icon").length()>20)
+										data.put("icon", "/workspace/document/" + idsCorrel.get(data.getString("icon").substring((20))));
+									for (Object p : data.getJsonArray("pages")){
+										JsonObject page = ((JsonObject) p);
+										if (page.getString("background") != null){
+											page.put("background", "/workspace/document/" + idsCorrel.get(page.getString("background").substring((20))));
+										}
+										for (Object l : page.getJsonArray("layers")) {
+											JsonObject layer = ((JsonObject) l);
+											if (layer.getJsonObject("media").getString("src") != null && layer.getJsonObject("media").getString("src").contains("/workspace")) {
+												layer.getJsonObject("media").put("src", "/workspace/document/" + idsCorrel.get(layer.getJsonObject("media").getString("src").substring(20)));
+											}
+										}
+									}
+
+									updateScrapbook(event.right().getValue().getString("_id"), data, new Handler<Either<String, JsonObject>>() {
+										@Override
+										public void handle(Either<String, JsonObject> event1) {
+											if (event.isRight())
+												handler.handle(event1.right());
+											else
+												handler.handle(event1.left());
+										}
+									});
+								}
+							} else
+								handler.handle(new Either.Left<>(res.cause().getMessage()));
+						});
+					});
+					handler.handle(event.right());
+				}
+				else
+					handler.handle(event.left());
+			}
+		});
+	}
+
+	@Override
+	public void trashScrapbook(String id, Handler<Either<String, JsonObject>> handler) {
+		QueryBuilder query = QueryBuilder.start("_id").is(id);
+		MongoUpdateBuilder modifier = new MongoUpdateBuilder();
+		modifier.set("trashed", 1)
+				.set("modified", MongoDb.now())
+				.unset("shared");
+
+		mongo.update(collection, MongoQueryBuilder.build(query), modifier.build(), MongoDbResult.validActionResultHandler(handler));
+	}
+
+	@Override
+	public void recoverScrapbook(String id, Handler<Either<String, JsonObject>> handler) {
+		JsonObject data = new JsonObject();
+		data.put("trashed", 0);
+		super.update(id, data, handler);
+	}
+
+	@Override
+	public Future<List<ScrapbookPageView>> getPages(ScrapbookPageSearchRequest searchRequest, UserInfos userInfos) {
+		return findScrapbookById(searchRequest.getScrapbookId())
+			// TODO Handle 404 parent not found
+			.flatMap(scrapbook -> {
+				final Future<List<ScrapbookPageView>> futurePages;
+				final JsonArray pageOrder = scrapbook.getJsonArray("pageOrder");
+				if(pageOrder == null) {
+					futurePages = succeededFuture(emptyList());
+				} else {
+					final int nbPages = pageOrder.size();
+					final int indexFrom;
+					final Integer requestedFromIndex = searchRequest.getFromIndex();
+					if(requestedFromIndex == null || requestedFromIndex < 0) {
+						indexFrom = 0;
+					} else {
+						indexFrom = Math.max(requestedFromIndex, nbPages);
+					}
+					final int indexTo;
+					final Integer requestedToIndex = searchRequest.getToIndex();
+					if(requestedToIndex == null || requestedToIndex > nbPages) {
+						indexTo = nbPages;
+					} else {
+						indexTo = Math.min(requestedToIndex, 0);
+					}
+					Stream<String> pagesId = pageOrder.stream().skip(indexFrom).limit(indexTo - indexFrom)
+							.map(pageId -> (String) pageId);
+					final List<String> requestedPagesId = searchRequest.getPagesId();
+					if(requestedPagesId != null && !requestedPagesId.isEmpty()) {
+						pagesId = pagesId.filter(requestedPagesId::contains);
+					}
+					final List<String> pages = pagesId.collect(toList());
+					if(pages.isEmpty()) {
+						futurePages = succeededFuture(emptyList());
+					} else {
+						futurePages = getPagesById(pages)
+							.map(rawPages -> rawPages.stream().map(this::toPageView).collect(toList()));
+					}
+				}
+				return futurePages;
+			});
+	}
+
+	private Future<List<JsonObject>> getPagesById(final List<String> pagesId) {
+		final Promise<List<JsonObject>> promise = Promise.promise();
+		final JsonObject query = MongoQueryBuilder.build(QueryBuilder.start("_id").in(new JsonArray(pagesId)));
+		mongo.find(SCRAPBOOK_PAGE_COLLECTION, query, MongoDbResult.validResultsHandler(handler -> {
+			if(handler.isLeft()) {
+				promise.fail(handler.left().getValue());
+			} else {
+				final Map<String, JsonObject> pageIdToPage = handler.right().getValue()
+						.stream().collect(Collectors.toMap(page -> ((JsonObject)page).getString("_id"), page -> (JsonObject)page));
+				final List<JsonObject> orderedPages = pagesId.stream()
+						.map(pageIdToPage::get)
+						.filter(Objects::nonNull)
+						.collect(toList());
+				promise.complete(orderedPages);
+			}
+		}));
+		return promise.future();
+	}
+
+	@Override
+	public Future<ScrapbookPageView> createPage(final ScrapbookPageCreationRequest pageCreationRequest, final UserInfos user) {
+		final Promise<ScrapbookPageView> promise = Promise.promise();
+		findScrapbookById(pageCreationRequest.getScrapbookId())
+		// TODO Handle 404 parent not found
+		.compose(scrapbook -> {
+			final String pageId = UUID.randomUUID().toString();
+			final JsonObject pageDocument = new JsonObject().put("_id", pageId);
+			addParentRef("scrapbook", scrapbook, pageDocument);
+			addOwnerRef(user, pageDocument);
+			addCreationMetadata(pageDocument);
+			populateModelFromView(pageCreationRequest.getPageData(), pageDocument);
+			// TODO EUR - add state and version here
+			return CompositeFuture.join(
+				doCreatePage(pageDocument),
+				insertPageAtPosition(pageId, pageCreationRequest.getPageData().getIndex(), scrapbook.getString("_id"), user)
+			);
+		})
+		.onComplete(results -> {
+			if(results.failed()) {
+				logger.error("Could not insert page", results.cause());
+				promise.fail(results.cause());
+			} else {
+				logger.info("New scrapbook page inserted successfully");
+				promise.complete(toPageView(results.result().resultAt(0)));
+			}
+		});
+		return promise.future();
+	}
+
+	private void populateModelFromView(ScrapbookPageCreationMetadata page, JsonObject pageDocument) {
+		if(page != null) {
+			pageDocument.put("background", page.getBackground());
+			pageDocument.put("backgroundColor", page.getBackgroundColor());
+			if(page.getLayers() != null) {
+				pageDocument.put("layers", new JsonArray(page.getLayers().stream().map(JsonObject::mapFrom).collect(toList())));
+			}
+		}
+	}
+
+	private Future<Void> insertPageAtPosition(final String pageId, final Integer pageIndex, final String scrapbookId, final UserInfos userInfos) {
+		final Promise<Void> promise = Promise.promise();
+		final MongoUpdateBuilder modifier = createModifierBuilder(userInfos);
+		if(pageIndex == null || pageIndex < 0) {
+			modifier.push("pageOrder", pageId);
+		} else {
+			modifier.push("pageOrder", pageId, pageIndex);
+		}
+		// TODO EUR set ingest_job_state here
+		final JsonObject scrapbookQuery = MongoQueryBuilder.build(QueryBuilder.start("_id").is(scrapbookId));
+		mongo.update(Scrapbook.SCRAPBOOK_COLLECTION, scrapbookQuery, modifier.build(), MongoDbResult.validResultHandler(result -> {
+			if(result.isLeft()) {
+				promise.fail(result.left().getValue());
+			} else {
+				promise.complete();
+			}
+		}));
+		return promise.future();
+	}
+
+	private Future<JsonObject> doCreatePage(final JsonObject pageDocument) {
+		final Promise<JsonObject> insertedPage = Promise.promise();
+		mongo.insert(SCRAPBOOK_PAGE_COLLECTION, pageDocument, MongoDbResult.validResultHandler(result -> {
+			if(result.isLeft()) {
+				insertedPage.fail(result.left().getValue());
+			} else {
+				findScrapbookPageById(pageDocument.getString("_id")).onComplete(findCompletion -> {
+					if(findCompletion.failed()) {
+						insertedPage.fail(findCompletion.cause());
+					} else {
+						insertedPage.complete(findCompletion.result());
+					}
+				});
+			}
+		}));
+		return insertedPage.future();
+	}
+
+	private JsonObject addCreationMetadata(JsonObject pageDocument) {
+		final long now = currentTimeMillis();
+		pageDocument.put("created", now)
+				.put("modified", now)
+				.put("version", 0);
+		return pageDocument;
+	}
+
+	private JsonObject addOwnerRef(final UserInfos author, final JsonObject document) {
+		final JsonObject owner = new JsonObject()
+				.put("userId", author.getUserId())
+				.put("username", author.getUsername())
+				.put("login", author.getLogin());
+		document.put("author", owner);
+		return document;
+	}
+
+	private JsonObject addParentRef(String parentName, JsonObject parentDocument, JsonObject childDocument) {
+		childDocument.put(parentName, getScrapbookRef(parentDocument));
+		return childDocument;
+	}
+
+	private JsonObject getScrapbookRef(JsonObject scrapbook) {
+		return new JsonObject()
+				.put("$ref", Scrapbook.SCRAPBOOK_COLLECTION)
+				.put("$id", scrapbook.getString("_id"));
+	}
+
+	private Future<JsonObject> findScrapbookById(final String id) {
+		final Promise<JsonObject> futureScrapbook = Promise.promise();
+		getScrapbook(id, handler -> {
+			if(handler.isLeft()) {
+				futureScrapbook.fail(handler.left().getValue());
+			} else {
+				futureScrapbook.complete(handler.right().getValue());
+			}
+		});
+		return futureScrapbook.future();
+	}
+
+	private Future<JsonObject> findScrapbookPageById(final String id) {
+		final Promise<JsonObject> futureScrapbookPage = Promise.promise();
+		mongo.findOne(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(QueryBuilder.start("_id").is(id)), MongoDbResult.validResultHandler(handler -> {
+			if(handler.isLeft()) {
+				futureScrapbookPage.fail(handler.left().getValue());
+			} else {
+				futureScrapbookPage.complete(handler.right().getValue());
+			}
+		}));
+		return futureScrapbookPage.future();
+	}
+
+	@Override
+	public Future<ScrapbookPageView> getPage(final String id, final UserInfos userInfos) {
+		return findScrapbookPageById(id).map(this::toPageView);
+	}
+
+	@Override
+	public Future<ScrapbookDeletePageResponse> deleteScrapbookPage(final String scrapbookId, final String pageId, final UserInfos userInfos) {
+		final Promise<ScrapbookDeletePageResponse> promise = Promise.promise();
+		CompositeFuture.join(
+				doDeleteScrapbookPageFromScrapbookPageOrder(scrapbookId, pageId, userInfos),
+				doDeleteScrapbookPage(scrapbookId, pageId)
+		).onComplete(results -> {
+			final ScrapbookDeletePageResponse response;
+			if(results.succeeded()) {
+				final ScrapbookPageOrderAndVersion scrapbookInformations = results.result().resultAt(0);
+				final long version = scrapbookInformations.getVersion();
+				final List<String> pageOrder = scrapbookInformations.getPageOrder();
+				// TODO EUR publish
+				response = ScrapbookDeletePageResponse.ok();
+			} else {
+				response = ScrapbookDeletePageResponse.error(ErrorCodes.UNKNOWN_ERROR);
+			}
+			promise.complete(response);
+		});
+		return promise.future();
+	}
+
+	@Override
+	public Future savePageOrder(final String scrapbookId,
+											   final List<String> pageOrder,
+											   final UserInfos user) {
+		final Promise<Void> promise = Promise.promise();
+		final JsonObject scrapbookMatcher = new JsonObject().put("_id", scrapbookId);
+		final MongoUpdateBuilder modifier = createModifierBuilder(user)
+				.set("pageOrder", pageOrder);
+		final JsonObject scrapbookFields = new JsonObject().put("pageOrder", 1);
+		mongo.findAndModify(SCRAPBOOK_COLLECTION, scrapbookMatcher, modifier.build(), null, scrapbookFields, message -> {
+			final JsonObject body = message.body();
+			if (isOk(body)) {
+				logger.info("Scrapbook " + scrapbookId + " order has been modified");
+				final JsonObject result = body.getJsonObject("result");
+				// TODO EUR use result to push modifications to explorer plugin
+				promise.complete();
+			} else {
+				logger.warn("Scrapbook page order could not be modified for scrapbook " + scrapbookId + " : " + body);
+				promise.fail(toErrorStr(body));
+			}
+		});
+		return promise.future();
+	}
+
+	private Future<Void> doDeleteScrapbookPage(final String scrapbookId, final String pageId) {
+		final Promise<Void> promise = Promise.promise();
+		final JsonObject scrapbookMatcher = new JsonObject()
+				.put("_id", pageId)
+				.put("scrapbook.$id", scrapbookId);
+		mongo.delete(SCRAPBOOK_PAGE_COLLECTION, scrapbookMatcher, message -> {
+			final JsonObject body = message.body();
+			if (isOk(body)) {
+				// TODO check if there is no count to check
+				promise.complete();
+			} else {
+				promise.fail(toErrorStr(body));
+			}
+		});
+		return promise.future();
+	}
+
+	private Future<ScrapbookPageOrderAndVersion> doDeleteScrapbookPageFromScrapbookPageOrder(final String scrapbookId, final String pageId, final UserInfos userInfos) {
+		final Promise<ScrapbookPageOrderAndVersion> promise = Promise.promise();
+		final JsonObject scrapbookMatcher = new JsonObject().put("_id", scrapbookId);
+		final MongoUpdateBuilder modifier = createModifierBuilder(userInfos)
+				.pull("pageOrder", pageId);
+		final JsonObject scrapbookFields = new JsonObject().put("pageOrder", 1);
+		mongo.findAndModify(SCRAPBOOK_COLLECTION, scrapbookMatcher, modifier.build(), null, scrapbookFields, message -> {
+			final JsonObject body = message.body();
+			if (isOk(body)) {
+				logger.info("Scrapbook page " + pageId + " deleted from scrapbook " + scrapbookId);
+				final JsonObject result = body.getJsonObject("result");
+				final ScrapbookPageOrderAndVersion info;
+				if(result == null) {
+					info = new ScrapbookPageOrderAndVersion(emptyList(), -1L);
+				} else {
+					info = result.mapTo(ScrapbookPageOrderAndVersion.class);
+				}
+				promise.complete(info);
+			} else {
+				logger.warn("Scrapbook page " + pageId + " could not be deleted from scrapbook " + scrapbookId + " : " + body);
+				promise.fail(toErrorStr(body));
+			}
+		});
+		return promise.future();
+	}
+
+	@Override
+	public Future<ScrapbookPageView> endModification(final String scrapbookPageId, UserInfos userInfos) {
+
+		return findScrapbookPageById(scrapbookPageId).compose(page -> {
+			final Future<JsonObject> futureLockedPage;
+			final JsonObject lock = page.getJsonObject("lock");
+			if(lock == null) {
+				logger.info("User asked to end modification on a page which doesn't have a lock");
+				futureLockedPage = succeededFuture(page);
+			} else if(isUserLockOwner(lock, userInfos)) {
+				if (isLockExpired(lock)) {
+					metricsRecorder.onEndModificationAfterLockExpired();
+					logger.info("User asked to end modification on a page whose lock has expired but no one claimed it before so we will remove the lock.");
+				}
+				futureLockedPage = doUnlockPage(page, userInfos);
+			} else {
+				logger.info("User tried to release a lock on a page locked by someone else");
+				futureLockedPage = failedFuture(ErrorCodes.LOCK_NOT_OWNED.name());
+			}
+			return futureLockedPage;
+		}).map(this::toPageView);
+	}
+
+	@Override
+	public Future<KeepAliveResponse> keepAlive(final String scrapbookPageId, final UserInfos userInfos) {
+
+		return findScrapbookPageById(scrapbookPageId).compose(page -> {
+			final Future<KeepAliveResponse> futureKeepAlive;
+			final JsonObject lock = page.getJsonObject("lock");
+			if(lock == null) {
+				logger.info("User asked to keep a lock alive but the lock is not there");
+				futureKeepAlive = succeededFuture(KeepAliveResponse.error(ErrorCodes.NOT_LOCKED));
+			} else if(isUserLockOwner(lock, userInfos)) {
+				if (isLockExpired(lock)) {
+					// TODO JBE is it really a problem ? Because no one has claimed the resource before.
+					metricsRecorder.onKeepAliveOnExpiredLock();
+					logger.info("User asked to keep an expired lock alive");
+					futureKeepAlive = succeededFuture(KeepAliveResponse.error(ErrorCodes.LOCK_GONE));
+				} else {
+					metricsRecorder.onKeepAlive();
+					futureKeepAlive = doKeepAlive(page)
+							.map(e -> KeepAliveResponse.ok())
+							.otherwise(th -> {
+								logger.error("An error occurred while trying to update page's lock", th);
+								return KeepAliveResponse.error(ErrorCodes.LOCK_UPDATE_ERROR);
+							});
+				}
+			} else {
+				logger.info("User tried to keep a lock alive on a page locked by someone else");
+				futureKeepAlive = succeededFuture(KeepAliveResponse.error(ErrorCodes.LOCK_NOT_OWNED));
+			}
+			return futureKeepAlive;
+		});
+	}
+
+	private Future<Void> doKeepAlive(final JsonObject page) {
+		final Promise<Void> futureKeepAlive = Promise.promise();
+		final String scrapbookPageId = page.getString("_id");
+		final QueryBuilder query = QueryBuilder.start("_id").is(scrapbookPageId);
+		final MongoUpdateBuilder modifier = new MongoUpdateBuilder();
+		modifier.set("lock.lastUsed", currentTimeMillis());
+		mongo.update(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(query), modifier.build(),
+				MongoDbResult.validActionResultHandler(handler -> {
+					if(handler.isLeft()) {
+						futureKeepAlive.fail(handler.left().getValue());
+					} else {
+						futureKeepAlive.complete();
+					}
+				}));
+		return futureKeepAlive.future();
+	}
+
+	private Future<JsonObject> doUnlockPage(final JsonObject page, UserInfos userInfos) {
+		final long lockLifeSpan = getLockLifeSpan(page.getJsonObject("lock"));
+		metricsRecorder.onRemoveLock(lockLifeSpan);
+		final String scrapbookPageId = page.getString("_id");
+		final Promise<JsonObject> futurePage = Promise.promise();
+		final QueryBuilder query = QueryBuilder.start("_id").is(scrapbookPageId);
+		final MongoUpdateBuilder modifier = createModifierBuilder(userInfos).unset("lock");
+		mongo.update(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(query), modifier.build(),
+				MongoDbResult.validActionResultHandler(handler -> {
+					if(handler.isLeft()) {
+						futurePage.fail(handler.left().getValue());
+					} else {
+						findScrapbookPageById(scrapbookPageId).onComplete(e -> {
+							if(e.succeeded()) {
+								futurePage.complete(e.result());
+							} else {
+								futurePage.fail(e.cause());
+							}
+						});
+					}
+				}));
+		return futurePage.future();
+	}
+
+	private long getLockLifeSpan(JsonObject lock) {
+		final long now = currentTimeMillis();
+		final long lockCreationTime = lock.getLong("created");
+		return now - lockCreationTime;
+	}
+
+	@Override
+	public Future<StartScrapbookPageModificationResponse> startModification(AcquirePageLockRequest startModificationRequest, UserInfos userInfos) {
+
+		final String pageId = startModificationRequest.getPageId();
+		return findScrapbookPageById(pageId).compose(page -> {
+			final Future<StartScrapbookPageModificationResponse> futureLockedPage;
+			final JsonObject lock = page.getJsonObject("lock");
+			if(page.getLong("version") > startModificationRequest.getVersion()) {
+				futureLockedPage = succeededFuture(StartScrapbookPageModificationResponse.error(ErrorCodes.WRONG_VERSION, this.toPageView(page)));
+			} else if(lock == null) {
+				futureLockedPage = attributeLockToUser(userInfos, page).map(lockedPage ->
+					StartScrapbookPageModificationResponse.ok(this.toPageView(lockedPage))
+				).otherwise(error ->
+					ErrorCodes.fromCode(error.getMessage()).map(errorCode ->
+						StartScrapbookPageModificationResponse.error(errorCode, this.toPageView(page)))
+						.orElseGet(() -> StartScrapbookPageModificationResponse.error(ErrorCodes.UPDATE_ERROR))
+				);
+			} else if (isLockExpired(lock)) {
+				metricsRecorder.onLockAutoRelease();
+				futureLockedPage = attributeLockToUser(userInfos, page).map(lockedPage ->
+						StartScrapbookPageModificationResponse.ok(this.toPageView(lockedPage))
+				).otherwise(error ->
+						ErrorCodes.fromCode(error.getMessage()).map(errorCode ->
+										StartScrapbookPageModificationResponse.error(errorCode, this.toPageView(page)))
+								.orElseGet(() -> StartScrapbookPageModificationResponse.error(ErrorCodes.UPDATE_ERROR))
+				);;
+			} else if(isUserLockOwner(lock, userInfos)) {
+				logger.info("User tried to acquire same lock again");
+				futureLockedPage = succeededFuture(StartScrapbookPageModificationResponse.ok(this.toPageView(page)));
+			} else {
+				logger.info("User tried to acquire a lock on a page already locked");
+				metricsRecorder.onLockDenied();
+				futureLockedPage = succeededFuture(StartScrapbookPageModificationResponse.error(ALREADY_LOCKED, this.toPageView(page)));
+			}
+			return futureLockedPage;
+		});
+	}
+
+	private Future<JsonObject> attributeLockToUser(final UserInfos userInfos, final JsonObject page) {
+		final Promise<JsonObject> futureLockedPage = Promise.promise();
+		final long version = page.getLong("version");
+		final long newVersion = version + 1;
+		long now = currentTimeMillis();
+		final Lock lock = createLock(userInfos, now);
+		final JsonObject rawLock = JsonObject.mapFrom(lock);
+		final QueryBuilder query = QueryBuilder.start("_id").is(page.getString("_id"))
+				.and("version").is(version);
+		final MongoUpdateBuilder modifier = new MongoUpdateBuilder();
+		modifier.set("version", newVersion)
+				.set("modified", MongoDb.now())
+				.set("lock", rawLock);
+		mongo.update(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(query), modifier.build(), updateMessage -> {
+			final JsonObject body = updateMessage.body();
+			if(body.getString("status", "").equals("ok")) {
+				if(body.getInteger("number") == 1) {
+					page.put("lock", rawLock)
+							.put("version", newVersion);
+					futureLockedPage.complete(page);
+				} else {
+					metricsRecorder.onLockDenied();
+					logger.error("Cannot set lock for page because version had already changed");
+					futureLockedPage.fail(ErrorCodes.WRONG_VERSION.name());
+				}
+			} else {
+				logger.error("Cannot set lock for page : " + body.getString("message"));
+				futureLockedPage.fail(ACQUIRE_LOCK_FAILED.name());
+			}
+		});
+		return futureLockedPage.future();
+	}
+
+	private Lock createLock(UserInfos userInfos, long now) {
+		return new Lock(
+				userInfos.getUserId(),
+				userInfos.getFirstName() + " " + userInfos.getLastName(),
+				now, now);
+	}
+
+	private boolean isUserLockOwner(JsonObject lock, UserInfos userInfos) {
+		return lock.getString("ownerId", "").equals(userInfos.getUserId());
+	}
+
+	private boolean isLockExpired(JsonObject lock) {
+		final long now = currentTimeMillis();
+		final long lastUsed = lock.getLong("lastUsed", now);
+		return lastUsed + lockDelay < now;
+	}
+
+	private ScrapbookPageView toPageView(final JsonObject document) {
+		if(document == null) {
+			return null;
+		}
+		return document.mapTo(ScrapbookPageView.class);
+	}
+
+	@Override
+	public Future<ScrapbookPageUpdateResponse> updatePage(final String scrapbookId, final String scrapbookPageId,
+							final ScrapbookPageUpdateRequest updateRequest,
+							final UserInfos userInfos) {
+		// TODO JBER check accesses
+		return findScrapbookPageById(scrapbookPageId).compose(page -> {
+			final Future<ScrapbookPageUpdateResponse> future;
+			final JsonObject lock = page.getJsonObject("lock");
+			if(lock == null) {
+				future = succeededFuture(ScrapbookPageUpdateResponse.error(ErrorCodes.LOCK_NOT_OWNED));
+			} else if(isUserLockOwner(lock, userInfos)) {
+				final boolean recreateLock;
+				if(isLockExpired(lock)) {
+					recreateLock = true;
+					metricsRecorder.onLockAutoRelease();
+				} else {
+					recreateLock = false;
+				}
+				future = this.doUpdateLockedPage(scrapbookPageId, updateRequest, recreateLock, userInfos)
+						.map(pageData -> ScrapbookPageUpdateResponse.ok(toPageView(pageData)))
+						.otherwise(th -> {
+							logger.error("Could not update scrapbook page", th);
+							return ScrapbookPageUpdateResponse.error(ErrorCodes.UPDATE_ERROR);
+						});
+			} else {
+				logger.warn("User tried to update a page without locking it");
+				future = succeededFuture(ScrapbookPageUpdateResponse.error(ErrorCodes.LOCK_NOT_OWNED));
+			}
+			return future;
+		});
+	}
+
+	private Future<JsonObject> doUpdateLockedPage(final String scrapbookPageId,
+																   final ScrapbookPageUpdateRequest updateRequest,
+																   final boolean recreateLock,
+																   final UserInfos userInfos) {
+		final long now = currentTimeMillis();
+		final Promise<JsonObject> futurePage = Promise.promise();
+		final QueryBuilder query = QueryBuilder.start("_id").is(scrapbookPageId);
+		final MongoUpdateBuilder modifier = new MongoUpdateBuilder();
+		modifier.set("modified", MongoDb.now());
+		if(recreateLock) {
+			modifier.set("lock", JsonObject.mapFrom(createLock(userInfos, now)));
+		} else {
+			modifier.set("lock.lastUsed", now);
+		}
+		modifier.set("background", updateRequest.getBackground());
+		modifier.set("backgroundColor", updateRequest.getBackgroundColor());
+		// TODO JBE change this mapping
+		modifier.set("layers", new JsonArray(updateRequest.getLayers().stream().map(JsonObject::mapFrom).collect(toList())));
+		modifier.inc("version", 1);
+		mongo.update(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(query), modifier.build(),
+			MongoDbResult.validActionResultHandler(handler -> {
+				if(handler.isLeft()) {
+					futurePage.fail(handler.left().getValue());
+				} else {
+					findScrapbookPageById(scrapbookPageId).onComplete(e -> {
+						if(e.succeeded()) {
+							futurePage.complete(e.result());
+						} else {
+							futurePage.fail(e.cause());
+						}
+					});
+				}
+		}));
+		return futurePage.future();
+	}
+	@JsonIgnoreProperties(ignoreUnknown = true)
+	private static class ScrapbookPageOrderAndVersion {
+		private final List<String> pageOrder;
+		private final long version;
+
+		@JsonCreator
+		private ScrapbookPageOrderAndVersion(@JsonProperty("pageOrder") final List<String> pageOrder,
+											 @JsonProperty("version") final long version) {
+			this.pageOrder = pageOrder;
+			this.version = version;
+		}
+
+		public List<String> getPageOrder() {
+			return pageOrder;
+		}
+
+		public long getVersion() {
+			return version;
+		}
+	}
+
+	private MongoUpdateBuilder createModifierBuilder(final UserInfos userInfos) {
+		return new MongoUpdateBuilder()
+				.inc("version", 1)
+				.set("modified", currentTimeMillis());
+	}
+}

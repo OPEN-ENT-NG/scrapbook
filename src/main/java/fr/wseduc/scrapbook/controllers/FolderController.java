@@ -4,24 +4,20 @@ import fr.wseduc.rs.*;
 import fr.wseduc.scrapbook.services.FolderService;
 import fr.wseduc.scrapbook.services.FolderServiceMongoImpl;
 import fr.wseduc.scrapbook.services.ScrapbookService;
-import fr.wseduc.scrapbook.services.ScrapbookServiceMongoImpl;
+import fr.wseduc.scrapbook.services.impl.ScrapbookServiceMongoImpl;
 import fr.wseduc.security.ActionType;
 import fr.wseduc.security.SecuredAction;
-import fr.wseduc.webutils.Either;
 import org.entcore.common.http.filter.ResourceFilter;
 import fr.wseduc.scrapbook.filters.FolderOwner;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
-import io.vertx.core.Handler;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServerRequest;
 import org.vertx.java.core.http.RouteMatcher;
 import io.vertx.core.json.JsonObject;
 
 
-import java.util.List;
 import java.util.Map;
 
-import static org.entcore.common.bus.BusResponseHandler.busResponseHandler;
 import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
 
 public class FolderController extends MongoDbControllerHelper {
@@ -29,10 +25,10 @@ public class FolderController extends MongoDbControllerHelper {
 	private final FolderService folderService;
 	private final ScrapbookService scrapbookService;
 
-	public FolderController(String folderCollection, String scrapbookCollection, Vertx vertx) {
+	public FolderController(String folderCollection, String scrapbookCollection, JsonObject config, Vertx vertx) {
 		super(folderCollection);
 		this.folderService = new FolderServiceMongoImpl(folderCollection);
-		this.scrapbookService = new ScrapbookServiceMongoImpl(scrapbookCollection, vertx);
+		this.scrapbookService = new ScrapbookServiceMongoImpl(config, vertx);
 	}
 
 	@Override

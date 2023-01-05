@@ -5,7 +5,9 @@ export type PageModel = {
     index: number;
     background: string;
     backgroundColor: string;
-    hasChanged(since:Date):boolean
+    hasChanged(since:Date):boolean;
+    version: number;
+    id: string;
 }
 export type PagesModel = {
     all:PageModel[]
@@ -27,11 +29,20 @@ export type ScrapBookModel = Shareable & IObjectGuardDelegate & {
     removeIcon(): void
     on(event: string, cb: () => void): void
     getPage(index: number): PageModel
-    duplicatePage(index: number): PageModel
-    removePage(index: number): void
+    duplicatePage(index: number): Promise<PageModel>
+    removePage(index: number): Promise<void>
     trigger(event: string): void
     newPage(): PageModel
     save(cb?, errorCb?): Promise<void>
+    startPageModification(pageIndex: number): Promise<void>
+    endPageModification(pageIndex: number): Promise<void>
+    savePage(pageIndex: number): Promise<void>
+    createNewPage(pageIndex: number): Promise<void>
+    savePageOrder(): Promise<void>
+    doSavePage(page: PageModel): Promise<any>
+	stopKeepAlive(): void;
+
+
     toJSON(): {
         _id:string,
         title: string,

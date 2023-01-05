@@ -280,16 +280,23 @@ scrapbook.Scrapbook.prototype.newPage = function(newPage){
 	if(!newPage){
 		newPage = new scrapbook.Page();
 	}
-
 	newPage.index = this.pageIndex;
 	this.pages.forEach(function(page){
 		if(page.index >= newPage.index){
 			page.index ++;
 		}
 	});
-
 	this.pages.splice(this.pageIndex, 0, newPage);
-	return newPage;
+     return new Promise((resolve, reject) => {
+        this.http.post(`/scrapbook/${this._id}/pages`, newPage)
+        .then(response => {
+            const createdPage = response.data;
+            newPage.version = createdPage.version;
+            newPage.id = createdPage.id;
+            resolve(newPage);
+        })
+        .catch(reject);
+    });
 };
 
 scrapbook.Scrapbook.prototype.duplicatePage = function(index){
@@ -313,14 +320,26 @@ scrapbook.Scrapbook.prototype.duplicatePage = function(index){
 };
 
 scrapbook.Scrapbook.prototype.removePage = function(pageIndex){
-	this.pages.all = this.pages.reject(function(page){
-		return page.index === pageIndex;
-	});
-	this.pages.forEach(function(page){
-		if(page.index > pageIndex){
-			page.index --;
-		}
-	})
+    return new Promise<void>((resolve, reject) => {
+        const pageToDelete = this.getPage(pageIndex);
+        if(pageToDelete) {
+            this.http.delete(`/scrapbook/${this._id}/pages/${pageToDelete.id}`)
+            .then(response => {
+                this.pages.all = this.pages.reject(function(page){
+                    return page.index === pageIndex;
+                });
+                this.pages.forEach(function(page){
+                    if(page.index > pageIndex){
+                        page.index --;
+                    }
+                });
+                resolve();
+            })
+            .catch(err => reject(err));
+        } else {
+            resolve();
+        }
+    });
 };
 
 scrapbook.Scrapbook.prototype.toJSON = function(){
@@ -377,6 +396,155 @@ scrapbook.Scrapbook.prototype.create = function(cb){
 		});
 	}.bind(this));
 };
+
+scrapbook.Scrapbook.prototype.startKeepAlive = function(pageIndex) {
+    this.stopKeepAlive();
+    const page = this.getPage(pageIndex);
+    let promiseModification;
+    if(page) {
+        const pageId = page.id;
+        this._keepAliveHandle = setInterval(() => {
+            this.http.post(`/scrapbook/${this._id}/pages/${pageId}/keep-alive`, {})
+            .catch(error =>  {
+                console.error(error);
+            });
+        }, 10000);
+    } else {
+        // TODO JBE what should I do here ?
+        promiseModification = Promise.reject("not.implemented"); // TODO JBE
+    }
+}
+scrapbook.Scrapbook.prototype.stopKeepAlive = function(pageIndex) {
+    if(this._keepAliveHandle) {
+        clearInterval(this._keepAliveHandle);
+        this._keepAliveHandle = null;
+    }
+}
+
+scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex) {
+    const myPage = this.getPage(pageIndex);
+    let promiseModification;
+    const pageId = myPage.id;
+    if(myPage) {
+        const pageVersion = myPage.version;
+        promiseModification = new Promise<void>((resolve, reject) => {
+            this.http.post(`/scrapbook/${this._id}/pages/${pageId}/start-modification`, pageVersion)
+            .then(response => {
+                this.startKeepAlive(pageIndex);
+                resolve();
+            })
+            .catch(error =>  {
+                const response = error.response || {};
+                const status = response.status;
+                const data = response.data || {};
+                const errorMsg = data.error || '';
+                if(errorMsg == 'page.wrong.version'){
+                    const updatedPage = {...response.data.page, index: pageIndex};
+                    const page = new scrapbook.Page(updatedPage);
+                    let indexOfPage = _.findIndex(this.pages.all, {'id': page.id});
+                    this.pages[indexOfPage] = page;
+                    this.pages.all[indexOfPage] = page;
+                    this.startPageModification(pageIndex).then(resolve).catch(reject);
+                } else if(errorMsg){
+                    reject(errorMsg);
+                } else {
+                    reject('scrapbook.page.lock.error');
+                }
+            }, reject);
+        });
+    } else {
+        promiseModification = Promise.reject("scrapbook.page.does.not.exist"); // TODO JBE
+    }
+    return promiseModification;
+};
+
+scrapbook.Scrapbook.prototype.doSavePage = function(page: PageModel) {
+    return new Promise((resolve, reject) => {
+        http().post(`/scrapbook/${this._id}/pages`, JSON.stringify(page)).done(response => {
+            const newPage = response.data;
+            resolve(newPage);
+        });
+    });
+}
+
+scrapbook.Scrapbook.prototype.createNewPage = function(pageIndex) {
+    return new Promise((resolve, reject) => {
+        this.http.post(`/scrapbook/${this._id}/pages`, {'index': pageIndex})
+        .then(response => {
+            const newPage = response.data;
+            const page = new scrapbook.Page(newPage);
+            page.index = pageIndex;
+            this.pages.splice(pageIndex, 0, page);
+            resolve(page);
+        })
+        .catch(reject);
+    });
+}
+
+scrapbook.Scrapbook.prototype.savePageOrder = function() {
+    const pages = this.pages.all || [];
+    const pageOrder = pages.sort((p1, p2) => p1.index - p2.index).map(page => page.id);
+    return this.http.put(`/scrapbook/${this._id}/pageOrder`, pageOrder);
+};
+
+scrapbook.Scrapbook.prototype.savePage = function(pageIndex) {
+    const myPage = this.getPage(pageIndex);
+    const pageId = myPage.id;
+    let promiseModification;
+    if(myPage) {
+        const pageVersion = myPage.version;
+        promiseModification = new Promise((resolve, reject) => {
+            this.http.put(`/scrapbook/${this._id}/pages/${pageId}`, myPage)
+            .then(response => {
+                if(response.status == 200) {
+                    // TODO reset page
+                    this.guardObjectReset();
+                    resolve(response);
+                } else if(response.data.error == 'page.wrong.version'){
+                    const updatedPage = response.data.page;
+                    promiseModification = this.startPageModification(updatedPage);
+                } else if(response.data.error){
+                    reject(response.data.error);
+                } else {
+                    reject(response)
+                }
+            }, reject);
+        });
+    } else {
+        promiseModification = Promise.reject("scrapbook.page.does.not.exist"); // TODO JBE
+    }
+    return promiseModification;
+};
+
+scrapbook.Scrapbook.prototype.endPageModification = function(pageIndex) {
+    let promiseModification;
+    const myPage = this.getPage(pageIndex);
+    const pageId = myPage.id;
+    if(myPage) {
+        const pageVersion = myPage.version;
+        promiseModification = new Promise((resolve, reject) => {
+            this.http.post(`/scrapbook/${this._id}/pages/${pageId}/end-modification`, {})
+            .then(response => {
+                this.stopKeepAlive();
+                resolve(response);
+            })
+            .catch(error =>  {
+                const status = error.status;
+                const data = error.data || {};
+                const errorMsg = data.error || '';
+                if(errorMsg){
+                    reject(errorMsg);
+                } else {
+                    reject('scrapbook.page.unlock.error');
+                }
+            }, reject);
+        });
+    } else {
+        promiseModification = Promise.reject("scrapbook.page.does.not.exist"); // TODO JBE
+    }
+    return promiseModification;
+};
+
 
 scrapbook.Scrapbook.prototype.removeIcon = function(){
 	this.icon = undefined;

@@ -27,7 +27,8 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	printed: boolean
 	//allPages: PageModel[]
 	getPagesForSorting():PageModel[]
-	createOrGetNextPage(): void;
+	createOrGetNextPage(): Promise<void>;
+	doCreateOrGetNextPage(): Promise<void>;
 	copyPageIn(): void;
 	newPage(): void;
 	duplicatePage(): void;
@@ -57,6 +58,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	removeIcon(): void;
 	closeInfos(): Promise<void>;
 	saveScrapbook(): Promise<void>;
+	saveScrapbookPage(): Promise<void>;
 	saveScrapbookForOrder(): Promise<void>;
 	shareScrapbook(): void;
 	openPagesReorderDialog(): void;
@@ -67,7 +69,6 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	testPages: any;
 	dropCallback: any;
 	logListEvent: any;
-	//
 	safeApply:any
 	$parent: any;
 	$apply: any;
@@ -75,7 +76,10 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	$watch: any;
 	$on: any;
 	$refs: any;
+	editing: boolean;
+	loadCurrentPage(): void;
 }
+
 
 export let scrapbookController = ng.controller('ScrapbookController', [
 	'$scope', '$rootScope', 'route', 'model', ($scope: ScrapbookControllerScope , $rootScope, route, model) => {
@@ -116,9 +120,10 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 					$scope.scrapbook.pageIndex = 0;
 					$scope.scrapbook.on('change', function () {
 						var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
+						if(page) {
 						$scope.layers = page.layers;
-
 						$scope.safeApply('layers');
+						}
 					});
 					if ($scope.scrapbook.pages) {
 						$scope.scrapbook.trigger('change');
@@ -173,8 +178,9 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 			$scope.scrapbook.on('change', function () {
 				var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
-				$scope.layers = page.layers;
-				$scope.safeApply('layers');
+				const layers = page ? page.layers : <LayersModel>{};
+                $scope.layers = layers;
+                $scope.safeApply('layers');
 			});
 			if ($scope.scrapbook.pages) {
 				$scope.scrapbook.trigger('change');
@@ -193,21 +199,45 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			}
 		};
 		$scope.createOrGetNextPage = function () {
-			$scope.scrapbook.pageIndex++;
-			var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex) || $scope.scrapbook.newPage();
-			$scope.layers = page.layers;
+		    let promiseCreatedOrGotten;
+		    if($scope.editing) {
+		        promiseCreatedOrGotten = $scope.saveScrapbookPage()
+		        .then(() => $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex))
+		        .then(() => $scope.doCreateOrGetNextPage())
+		        .catch(err => notify.error(err));
+            } else {
+                promiseCreatedOrGotten = $scope.doCreateOrGetNextPage();
+            }
+            return promiseCreatedOrGotten;
+        }
+
+        $scope.doCreateOrGetNextPage = function() {
+            let promise;
+            // If there is no page we create the first one, otherwise we create the next (so pageIndex + 1)
+			const newPageIndex = $scope.scrapbook.pageIndex + 1;
+			let page = $scope.scrapbook.getPage(newPageIndex);
+			if(page) {
+                $scope.scrapbook.pageIndex = newPageIndex;
+                $scope.loadCurrentPage();
+                promise = Promise.resolve();
+			} else {
+			    promise = $scope.scrapbook.createNewPage(newPageIndex)
+                    .then(() => {
+                        $scope.scrapbook.pageIndex = newPageIndex;
+                        $scope.loadCurrentPage();
+                    });
+            }
+            return promise;
 		};
 
 		$scope.copyPageIn = function () {
 			notify.info('copy.page.done');
 			_.where($scope.writeableScrapbooks, { selected: true }).forEach(function (book) {
-				book.get(function () {
-					let page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
-					page = new scrapbook.Page(JSON.parse(JSON.stringify(page)));
-					page.index = book.pages.length();
-					book.pages.push(page);
-					book.save(false, false);
-				});
+                let page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
+                page = JSON.parse(JSON.stringify(page));
+                page.index = null;
+                page.id = null
+                book.doSavePage(page);
 			});
 
 			$scope.display.copyPage = false;
@@ -220,33 +250,58 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.duplicatePage = function () {
-			$scope.scrapbook.duplicatePage($scope.scrapbook.pageIndex);
-			$scope.goToIndex($scope.scrapbook.pageIndex + 1);
+			$scope.scrapbook.duplicatePage($scope.scrapbook.pageIndex).then(() => {
+			    $scope.goToIndex($scope.scrapbook.pageIndex + 1);
+			});
 		};
 
 		$scope.removePage = function (callback?: () => void){
 			$scope.openView('confirm-remove', 'lightbox');
 			$rootScope.confirm = function () {
-				$scope.scrapbook.removePage($scope.scrapbook.pageIndex);
-				$scope.previousPage();
-				$scope.openView('', 'lightbox');
-				callback && callback();
+				$scope.scrapbook.removePage($scope.scrapbook.pageIndex).then(() => {
+				    notify.success('scrapbook.page.delete.success');
+                    $scope.previousPage();
+                    $scope.openView('', 'lightbox');
+                    callback && callback();
+				}).catch(err => {
+				    notify.error('scrapbook.page.delete.error');
+				});
 			}
 		};
 
+
 		$scope.previousPage = function () {
-			if ($scope.scrapbook.pageIndex > 0) {
-				$scope.scrapbook.pageIndex--;
-				$scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
-			}
+            if ($scope.scrapbook.pageIndex > 0) {
+                if($scope.editing) {
+                     $scope.saveScrapbookPage()
+                    .then(() => $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex))
+                    .then(() => {
+                        $scope.scrapbook.pageIndex--;
+                        $scope.loadCurrentPage();
+                    });
+                } else {
+                    $scope.scrapbook.pageIndex--;
+                    $scope.loadCurrentPage();
+                }
+            }
 		};
 
 		$scope.nextPage = function () {
+		    if($scope.editing) {
+		        $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex);
+            }
 			if ($scope.scrapbook.pages.length() - 1 > $scope.scrapbook.pageIndex) {
 				$scope.scrapbook.pageIndex++;
-				$scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
+				$scope.loadCurrentPage();
 			}
 		};
+
+		$scope.loadCurrentPage = function() {
+		    $scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
+		    if($scope.editing) {
+		        $scope.editScrapbook();
+		    }
+		}
 
 		$scope.applyOrder = function () {
 			$scope.display.orderPages = false;
@@ -386,21 +441,43 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.editScrapbook = function () {
-			//enable tracking
-			$scope.scrapbook.trackingEvent.disabled = false;
-			if ($scope.scrapbook.pageIndex === 0) {
-				$scope.createOrGetNextPage();
-				$scope.scrapbook.guardObjectReset();//dont consider it as change
-				$scope.scrapbook.trackingEvent.onCancel();
-			}
-			$rootScope.pageIndex = $scope.scrapbook.pageIndex;
-			$scope.$parent.openView('editor', 'scrapbook');
+            //enable tracking
+            let onPageFetched;
+            if ($scope.scrapbook.pageIndex === 0) {
+                onPageFetched = $scope.createOrGetNextPage().then(() => {
+                    $scope.scrapbook.guardObjectReset();//dont consider it as change
+                    $scope.scrapbook.trackingEvent.onCancel();
+                });
+            } else {
+                onPageFetched = Promise.resolve();
+            }
+            onPageFetched.then(() => {
+                $scope.scrapbook.startPageModification($scope.scrapbook.pageIndex).then(() => {
+                    var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
+                    $scope.layers = page.layers;
+                    $scope.editing = true;
+                    $scope.scrapbook.trackingEvent.disabled = false;
+                    $rootScope.pageIndex = $scope.scrapbook.pageIndex;
+                    $scope.$parent.openView('editor', 'scrapbook');
+                });
+            });
 		};
 
 		$scope.viewScrapbook = function () {
-			$scope.scrapbook.trackingEvent.disabled = true;
-			$rootScope.pageIndex = $scope.scrapbook.pageIndex;
-			$scope.$parent.openView('viewer', 'scrapbook');
+		    let saveScrapbookPromise: Promise<void>;
+		    if($scope.editing) {
+		        saveScrapbookPromise = $scope.saveScrapbookPage();
+		    } else {
+		        saveScrapbookPromise = Promise.resolve();
+		    }
+		    saveScrapbookPromise.then(() => {
+                $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex).then(() => {
+                    $scope.editing = false;
+                    $scope.scrapbook.trackingEvent.disabled = true;
+                    $rootScope.pageIndex = $scope.scrapbook.pageIndex;
+                    $scope.$parent.openView('viewer', 'scrapbook');
+                }).catch(err => notify.error("scrapbook.page.release.error"));
+		    });
 		};
 
 		$scope.editCurrentScrapbook = function () {
@@ -431,8 +508,20 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			let promise = $scope.scrapbook.save(function() {
 				if (!silent) notify.info('scrapbook.saved');
 				$scope.scrapbook.trackingEvent.onFinish(true);
-			}, function() {
+			}, function(err) {
 				if (!silent) notify.error('scrapbook.save.error');
+				$scope.scrapbook.trackingEvent.onFinish(false);
+			});
+			return promise;
+		};
+
+		$scope.saveScrapbookPage = function (silent: boolean = false) {
+			$scope.scrapbook.trackingEvent.onStop();
+			let promise = $scope.scrapbook.savePage($scope.scrapbook.pageIndex).then(() => {
+				if (!silent) notify.info('scrapbook.page.saved');
+				$scope.scrapbook.trackingEvent.onFinish(true);
+			}).catch(err => {
+				if (!silent) notify.error('scrapbook.page.save.error');
 				$scope.scrapbook.trackingEvent.onFinish(false);
 			});
 			return promise;
@@ -455,10 +544,10 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 						}
 					});
 				}
-
-				await $scope.scrapbook.save();
-				$scope.scrapbook.guardObjectReset();
-				$scope.scrapbook.trackingEvent.onFinish(true);
+				$scope.scrapbook.savePageOrder().then(() => {
+				    $scope.scrapbook.guardObjectReset();
+                    $scope.scrapbook.trackingEvent.onFinish(true);
+				}).catch(err => notify.error("scrapbook.save.error")); // TODO JBE check error code
 			}catch(e){
 				$scope.scrapbook.trackingEvent.onFinish(false);
 				throw e;
@@ -474,6 +563,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.display.orderPages = true;
 			//$scope.allPages = $scope.getPagesForSorting().sort((a,b) => a.index - b.index);
 		}
+
 
 		$scope.onClose = function() {
 			$scope.display.editImage = false;
@@ -497,4 +587,9 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		$scope.$on("$locationChangeSuccess", function () {
 			$scope.$parent.safeApply();
 		});
+		$scope.$on("$destroy", function() {
+            if($scope.scrapbook) {
+                $scope.scrapbook.stopKeepAlive();
+            }
+        });
 	}]);

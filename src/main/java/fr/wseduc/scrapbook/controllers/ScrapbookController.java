@@ -1,36 +1,40 @@
 package fr.wseduc.scrapbook.controllers;
 
-import static org.entcore.common.http.response.DefaultResponseHandler.arrayResponseHandler;
-import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.mongodb.QueryBuilder;
+import fr.wseduc.mongodb.MongoDb;
+import fr.wseduc.mongodb.MongoQueryBuilder;
+import fr.wseduc.rs.Delete;
+import fr.wseduc.rs.Get;
+import fr.wseduc.rs.Post;
+import fr.wseduc.rs.Put;
+import fr.wseduc.scrapbook.Scrapbook;
+import fr.wseduc.scrapbook.services.ScrapbookService;
+import fr.wseduc.scrapbook.to.*;
+import fr.wseduc.security.ActionType;
+import fr.wseduc.security.SecuredAction;
+import fr.wseduc.webutils.Either;
+import fr.wseduc.webutils.http.Renders;
+import fr.wseduc.webutils.request.RequestUtils;
+import io.netty.handler.codec.http.HttpResponseStatus;
+import io.vertx.core.Handler;
+import io.vertx.core.Vertx;
+import io.vertx.core.http.HttpServerRequest;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+import org.entcore.common.events.EventHelper;
+import org.entcore.common.events.EventStore;
+import org.entcore.common.events.EventStoreFactory;
+import org.entcore.common.mongodb.MongoDbControllerHelper;
+import org.entcore.common.user.UserInfos;
+import org.entcore.common.user.UserUtils;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import com.mongodb.QueryBuilder;
-import fr.wseduc.mongodb.MongoDb;
-import fr.wseduc.mongodb.MongoQueryBuilder;
-import fr.wseduc.rs.*;
-import fr.wseduc.scrapbook.Scrapbook;
-import fr.wseduc.scrapbook.services.ScrapbookService;
-import fr.wseduc.scrapbook.services.ScrapbookServiceMongoImpl;
-import fr.wseduc.security.ActionType;
-import fr.wseduc.security.SecuredAction;
-import fr.wseduc.webutils.Either;
-import fr.wseduc.webutils.request.RequestUtils;
-
-import io.vertx.core.Vertx;
-import org.entcore.common.events.EventHelper;
-import org.entcore.common.events.EventStore;
-import org.entcore.common.events.EventStoreFactory;
-import org.entcore.common.http.filter.OwnerOnly;
-import org.entcore.common.http.filter.ResourceFilter;
-import org.entcore.common.mongodb.MongoDbControllerHelper;
-import org.entcore.common.user.UserInfos;
-import org.entcore.common.user.UserUtils;
-import io.vertx.core.Handler;
-import io.vertx.core.http.HttpServerRequest;
-import io.vertx.core.json.JsonArray;
-import io.vertx.core.json.JsonObject;
+import static io.vertx.core.CompositeFuture.all;
+import static org.entcore.common.http.response.DefaultResponseHandler.arrayResponseHandler;
+import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
 
 public class ScrapbookController extends MongoDbControllerHelper {
 	static final String RESOURCE_NAME = "scrapbook";
@@ -40,7 +44,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 
 
 	//Permissions
-	private static final String
+	public static final String
 		read_only 			= "scrapbook.view",
 		modify 				= "scrapbook.create",
 		print				= "scrapbook.print",
@@ -49,9 +53,9 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		view_ressource		= "scrapbook.read",
 		publish      		= "scrapbook.publish";
 
-	public ScrapbookController(String collection, Vertx vertx) {
+	public ScrapbookController(String collection, final ScrapbookService scrapbookService, Vertx vertx) {
 		super(collection);
-		scrapbookService = new ScrapbookServiceMongoImpl(collection, vertx);
+		this.scrapbookService = scrapbookService;
 		final EventStore eventStore = EventStoreFactory.getFactory().getEventStore(Scrapbook.class.getSimpleName());
 		this.eventHelper = new EventHelper(eventStore);
 	}
@@ -404,6 +408,176 @@ public class ScrapbookController extends MongoDbControllerHelper {
 				}
 			});
 		}
+	}
+
+	@Get("/:id/pages")
+	@SecuredAction(read_only)
+	public void searchPages(HttpServerRequest request) {
+		final String scrapbookId = request.params().get("id");
+		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
+			final ScrapbookPageSearchRequest searchRequest = new ScrapbookPageSearchRequest(
+					scrapbookId,
+					RequestUtils.getIntParam("fromIndex", request),
+					RequestUtils.getIntParam("toIndex", request),
+					RequestUtils.getListOfStringsParam("toIndex", request));
+			scrapbookService.getPages(searchRequest, userInfos)
+					.onSuccess(page -> Renders.render(request, page))
+					.onFailure(th -> renderError(request));
+			eventHelper.onAccess(request);
+		});
+	}
+
+	@Put("/:id/pageOrder")
+	@SecuredAction(modify)
+	public void savePageOrder(HttpServerRequest request) {
+		final String scrapbookId = request.params().get("id");
+		all(
+			UserUtils.getAuthenticatedUserInfos(eb, request),
+			RequestUtils.bodyToClass(request, new TypeReference<List<String>>(){})
+		)
+		.compose(userInfosAndBody -> {
+			final List<String> pageOrder = userInfosAndBody.resultAt(1);
+			return scrapbookService.savePageOrder(scrapbookId, pageOrder, userInfosAndBody.resultAt(0));
+		})
+		.onSuccess(e -> Renders.render(request, new JsonObject().put("success", true), HttpResponseStatus.CREATED.code()))
+		.onFailure(th -> renderError(request));
+	}
+
+	@Get("/:id/pages/:scrapbookPageId")
+	@SecuredAction(read_only)
+	public void viewPage(HttpServerRequest request) {
+		final String pageId = request.params().get("scrapbookPageId");
+		UserUtils.getUserInfos(eb, request, userInfos -> {
+			scrapbookService.getPage(pageId, userInfos)
+					.onSuccess(page -> Renders.render(request, page))
+					.onFailure(th -> renderError(request));
+			eventHelper.onAccess(request);
+		});
+	}
+
+	@Delete("/:id/pages/:scrapbookPageId")
+	@SecuredAction(modify)
+	public void deletePage(HttpServerRequest request) {
+		final String scrapbookId = request.params().get("id");
+		final String pageId = request.params().get("scrapbookPageId");
+		UserUtils.getUserInfos(eb, request, userInfos -> {
+			scrapbookService.deleteScrapbookPage(scrapbookId, pageId, userInfos)
+					.onSuccess(response -> Renders.render(request, response))
+					.onFailure(th -> renderError(request));
+			eventHelper.onAccess(request);
+		});
+	}
+
+	@Post("/:id/pages/:scrapbookPageId/end-modification")
+	@SecuredAction(modify)
+	public void endModification(HttpServerRequest request) {
+		final String pageId = request.params().get("scrapbookPageId");
+		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
+			scrapbookService.endModification(pageId, userInfos)
+					.onSuccess(page -> Renders.render(request, page))
+					.onFailure(th -> renderError(request));
+			eventHelper.onAccess(request);
+		});
+	}
+
+	@Post("/:id/pages/:scrapbookPageId/keep-alive")
+	@SecuredAction(modify)
+	public void keepAlive(HttpServerRequest request) {
+		final String pageId = request.params().get("scrapbookPageId");
+		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
+			scrapbookService.keepAlive(pageId, userInfos)
+					.onSuccess(status -> Renders.render(request, status))
+					.onFailure(th -> renderError(request));
+			eventHelper.onAccess(request);
+		});
+	}
+
+	@Post("/:id/pages/:scrapbookPageId/start-modification")
+	@SecuredAction(modify)
+	public void startPageModification(HttpServerRequest request) {
+		all(
+			UserUtils.getAuthenticatedUserInfos(eb, request),
+			RequestUtils.bodyToClass(request, Long.class)
+		)
+		.onSuccess(userInfosAndBody -> {
+			final AcquirePageLockRequest startModificationRequest = new AcquirePageLockRequest(
+					request.params().get("id"),
+					request.params().get("scrapbookPageId"),
+					userInfosAndBody.resultAt(1));
+			scrapbookService.startModification(startModificationRequest, userInfosAndBody.resultAt(0))
+					.onSuccess(lockResponse -> {
+						if(lockResponse.isSuccess()) {
+							Renders.render(request, lockResponse);
+						} else {
+							final int code;
+							final String errorCode = lockResponse.getError();
+							final String errorMessage;
+							if(ScrapbookService.ErrorCodes.WRONG_VERSION.getCode().equals(errorCode)) {
+								code = HttpResponseStatus.BAD_REQUEST.code();
+								errorMessage = "Please upgrade before locking";
+							} else if(ScrapbookService.ErrorCodes.ALREADY_LOCKED.getCode().equals(errorCode)) {
+								code = HttpResponseStatus.LOCKED.code();
+								errorMessage = "Lock already owned by someone";
+							} else {
+								code = HttpResponseStatus.INTERNAL_SERVER_ERROR.code();
+								errorMessage = "Internal server error";
+							}
+							// TODO change implementation
+							renderError(request, JsonObject.mapFrom(lockResponse), code,  errorMessage);
+						}
+					})
+					.onFailure(th -> renderError(request));
+			eventHelper.onAccess(request);
+		});
+	}
+
+	@Put("/:id/pages/:scrapbookPageId")
+	@SecuredAction(modify)
+	public void updatePage(HttpServerRequest request) {
+		all(
+				UserUtils.getAuthenticatedUserInfos(eb, request),
+				RequestUtils.bodyToClass(request, ScrapbookPageUpdateRequest.class)
+		)
+				.onSuccess(userInfosAndBody -> {
+					final String scrapbookId = request.params().get("id");
+					final String scrapbookPageId = request.params().get("scrapbookPageId");
+					scrapbookService.updatePage(scrapbookId, scrapbookPageId, userInfosAndBody.resultAt(1), userInfosAndBody.resultAt(0))
+							.onSuccess(page -> Renders.render(request, page))
+							.onFailure(th -> {
+								final int code;
+								final String errorCode = th.getMessage();
+								final String errorMessage;
+								if(ScrapbookService.ErrorCodes.WRONG_VERSION.name().equals(errorCode)) {
+									code = HttpResponseStatus.BAD_REQUEST.code();
+									errorMessage = "Please upgrade before locking";
+								} else if(ScrapbookService.ErrorCodes.ALREADY_LOCKED.name().equals(errorCode)) {
+									code = HttpResponseStatus.FORBIDDEN.code();
+									errorMessage = "Lock already owned by someone";
+								} else {
+									code = HttpResponseStatus.INTERNAL_SERVER_ERROR.code();
+									errorMessage = "Internal server error";
+								}
+								renderError(request, new JsonObject().put("message", errorMessage), code,  errorMessage);
+							});
+					eventHelper.onAccess(request);
+				});
+	}
+
+	@Post("/:id/pages")
+	@SecuredAction(modify)
+	public void createPage(HttpServerRequest request) {
+		final String scrapbookId = request.params().get("id");
+		all(
+			UserUtils.getAuthenticatedUserInfos(eb, request),
+			RequestUtils.bodyToClass(request, ScrapbookPageCreationMetadata.class)
+		)
+		.compose(userInfosAndBody -> {
+			final ScrapbookPageCreationMetadata metadata = userInfosAndBody.resultAt(1);
+			final ScrapbookPageCreationRequest creationRequest = new ScrapbookPageCreationRequest(scrapbookId, metadata);
+			return scrapbookService.createPage(creationRequest, userInfosAndBody.resultAt(0));
+		})
+		.onSuccess(e -> Renders.render(request, e, HttpResponseStatus.CREATED.code()))
+		.onFailure(th -> renderError(request));
 	}
 
 }

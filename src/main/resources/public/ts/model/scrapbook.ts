@@ -26,6 +26,7 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
     created: {
         $date: number
     };
+    pageOrder: string[];
     get lastModified(): string {
         return moment(this.modified.$date).format('DD/MM/YYYY');
     }
@@ -84,6 +85,23 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
     get myRights() {
         return this.rights.myRights;
     }
+    async load(cb) {
+        if (this._id) {
+            await this.sync();
+            const pages = await this.getPages();
+            this.pages = pages || [];
+            this.pages.forEach((p, i) => p.index = i + 1); // Index 0 is scrapbook's cover
+            if(typeof cb === 'function'){
+                cb();
+            }
+        }
+    }
+
+    async getPages() {
+        return this.http.get(`/scrapbook/${this._id}/pages`)
+                        .then(response => response.data);
+    }
+
     async save() {
         if (this._id) {
             const { title, subTitle, coverColor, icon, pages, trashed } = this;
@@ -183,7 +201,6 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
         data.title = "Copie_" + data.title;
         return Mix.castAs(ScrapBook, data);
     }
-
     toJSON() {
         const { trashed } = this;
         return {

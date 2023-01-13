@@ -410,6 +410,10 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		}
 	}
 
+	/**
+	 * Retrieves the ordered list of pages of a scrapbook.
+	 * @param request Request param: id -> string whose value is the id of the scrapbook whose pages we want
+	 */
 	@Get("/:id/pages")
 	@SecuredAction(read_only)
 	public void searchPages(HttpServerRequest request) {
@@ -427,6 +431,10 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		});
 	}
 
+	/**
+	 * Retrieves the ordered list of the ids of the pages of the scrapbook.
+	 * @param request
+	 */
 	@Put("/:id/pageOrder")
 	@SecuredAction(modify)
 	public void savePageOrder(HttpServerRequest request) {
@@ -443,6 +451,12 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		.onFailure(th -> renderError(request));
 	}
 
+	/**
+	 * Returns the details of a scrapbook page.
+	 *
+	 * Response body: {@see ScrapbookPageView}
+	 * @param request
+	 */
 	@Get("/:id/pages/:scrapbookPageId")
 	@SecuredAction(read_only)
 	public void viewPage(HttpServerRequest request) {
@@ -455,6 +469,12 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		});
 	}
 
+	/**
+	 * Delete a page of a scrapbook
+	 *
+	 * Response body: {@see ScrapbookDeletePageResponse}
+	 * @param request
+	 */
 	@Delete("/:id/pages/:scrapbookPageId")
 	@SecuredAction(modify)
 	public void deletePage(HttpServerRequest request) {
@@ -468,6 +488,13 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		});
 	}
 
+	/**
+	 * Release the page lock that the caller obtained.
+	 *
+	 * Reponse body : {@see ScrapbookPageView} the released page (version and other fields may have changed).
+	 *
+	 * @param request
+	 */
 	@Post("/:id/pages/:scrapbookPageId/end-modification")
 	@SecuredAction(modify)
 	public void endModification(HttpServerRequest request) {
@@ -480,6 +507,12 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		});
 	}
 
+	/**
+	 * Notify the server that a scrapbook page is still in use by the user who locked it.
+	 *
+	 *
+	 * @param request
+	 */
 	@Post("/:id/pages/:scrapbookPageId/keep-alive")
 	@SecuredAction(modify)
 	public void keepAlive(HttpServerRequest request) {
@@ -492,6 +525,11 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		});
 	}
 
+	/**
+	 * Grant a lock to a user so the user can exclusively edit the page.
+	 *
+	 * @param request
+	 */
 	@Post("/:id/pages/:scrapbookPageId/start-modification")
 	@SecuredAction(modify)
 	public void startPageModification(HttpServerRequest request) {
@@ -531,6 +569,10 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		});
 	}
 
+	/**
+	 * Update a page if the caller owns a lock to the page.
+	 * @param request
+	 */
 	@Put("/:id/pages/:scrapbookPageId")
 	@SecuredAction(modify)
 	public void updatePage(HttpServerRequest request) {
@@ -563,6 +605,10 @@ public class ScrapbookController extends MongoDbControllerHelper {
 				});
 	}
 
+	/**
+	 * Creates a new page for the scrapbook at the specified position (or at the end if no position is specified).
+	 * @param request
+	 */
 	@Post("/:id/pages")
 	@SecuredAction(modify)
 	public void createPage(HttpServerRequest request) {

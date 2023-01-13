@@ -459,7 +459,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                     $scope.scrapbook.trackingEvent.disabled = false;
                     $rootScope.pageIndex = $scope.scrapbook.pageIndex;
                     $scope.$parent.openView('editor', 'scrapbook');
-                });
+                }).catch(err=>notify.error(err));
             });
 		};
 

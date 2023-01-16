@@ -255,20 +255,22 @@ scrapbook.Scrapbook.prototype.get = function(cb){
             _id: content._id || this._id
         });
 
-        content.pages = _.map(content.pages, function(page, index){
-            if(!page.index){
-                page.index = index;
+        http().get(`/scrapbook/${this._id}/pages`).done(pages => {
+            content.pages = _.map(pages, function(page, index){
+                if(!page.index){
+                    page.index = index + 1;
+                }
+                return page;
+            });
+
+            if(content.pages){
+                this.pages.load(content.pages);
             }
-            return page;
+
+            if(typeof cb === 'function'){
+                cb()
+            }
         });
-
-        if(content.pages){
-            this.pages.load(content.pages);
-        }
-
-        if(typeof cb === 'function'){
-            cb()
-        }
     }.bind(this))
 }
 

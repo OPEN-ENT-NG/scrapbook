@@ -290,7 +290,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		    if($scope.editing) {
 		        $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex);
             }
-			if ($scope.scrapbook.pages.length() - 1 > $scope.scrapbook.pageIndex) {
+			if ($scope.scrapbook.pages.length() > $scope.scrapbook.pageIndex) {
 				$scope.scrapbook.pageIndex++;
 				$scope.loadCurrentPage();
 			}

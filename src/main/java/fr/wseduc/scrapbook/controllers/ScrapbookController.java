@@ -423,7 +423,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 					scrapbookId,
 					RequestUtils.getIntParam("fromIndex", request),
 					RequestUtils.getIntParam("toIndex", request),
-					RequestUtils.getListOfStringsParam("toIndex", request));
+					RequestUtils.getListOfStringsParam("pages", request));
 			scrapbookService.getPages(searchRequest, userInfos)
 					.onSuccess(page -> Renders.render(request, page))
 					.onFailure(th -> renderError(request));
@@ -432,10 +432,10 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	}
 
 	/**
-	 * Retrieves the ordered list of the ids of the pages of the scrapbook.
+	 * Saves the page order of the scrapbook.
 	 * @param request
 	 */
-	@Put("/:id/pageOrder")
+	@Post("/:id/pageOrder")
 	@SecuredAction(modify)
 	public void savePageOrder(HttpServerRequest request) {
 		final String scrapbookId = request.params().get("id");
@@ -445,10 +445,10 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		)
 		.compose(userInfosAndBody -> {
 			final List<String> pageOrder = userInfosAndBody.resultAt(1);
-			return scrapbookService.savePageOrder(scrapbookId, pageOrder, userInfosAndBody.resultAt(0));
-		})
-		.onSuccess(e -> Renders.render(request, new JsonObject().put("success", true), HttpResponseStatus.CREATED.code()))
-		.onFailure(th -> renderError(request));
+			return scrapbookService.savePageOrder(scrapbookId, pageOrder, userInfosAndBody.resultAt(0))
+					.onSuccess(e -> Renders.render(request, new JsonObject().put("success", true), HttpResponseStatus.OK.code()))
+					.onFailure(th -> renderError(request));
+		});
 	}
 
 	/**
@@ -461,7 +461,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@SecuredAction(read_only)
 	public void viewPage(HttpServerRequest request) {
 		final String pageId = request.params().get("scrapbookPageId");
-		UserUtils.getUserInfos(eb, request, userInfos -> {
+		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
 			scrapbookService.getPage(pageId, userInfos)
 					.onSuccess(page -> Renders.render(request, page))
 					.onFailure(th -> renderError(request));
@@ -580,29 +580,31 @@ public class ScrapbookController extends MongoDbControllerHelper {
 				UserUtils.getAuthenticatedUserInfos(eb, request),
 				RequestUtils.bodyToClass(request, ScrapbookPageUpdateRequest.class)
 		)
-				.onSuccess(userInfosAndBody -> {
-					final String scrapbookId = request.params().get("id");
-					final String scrapbookPageId = request.params().get("scrapbookPageId");
-					scrapbookService.updatePage(scrapbookId, scrapbookPageId, userInfosAndBody.resultAt(1), userInfosAndBody.resultAt(0))
-							.onSuccess(page -> Renders.render(request, page))
-							.onFailure(th -> {
-								final int code;
-								final String errorCode = th.getMessage();
-								final String errorMessage;
-								if(ScrapbookService.ErrorCodes.WRONG_VERSION.name().equals(errorCode)) {
-									code = HttpResponseStatus.BAD_REQUEST.code();
-									errorMessage = "Please upgrade before locking";
-								} else if(ScrapbookService.ErrorCodes.ALREADY_LOCKED.name().equals(errorCode)) {
-									code = HttpResponseStatus.FORBIDDEN.code();
-									errorMessage = "Lock already owned by someone";
-								} else {
-									code = HttpResponseStatus.INTERNAL_SERVER_ERROR.code();
-									errorMessage = "Internal server error";
-								}
-								renderError(request, new JsonObject().put("message", errorMessage), code,  errorMessage);
-							});
-					eventHelper.onAccess(request);
-				});
+		.onSuccess(userInfosAndBody -> {
+			final String scrapbookId = request.params().get("id");
+			final String scrapbookPageId = request.params().get("scrapbookPageId");
+			scrapbookService.updatePage(scrapbookId, scrapbookPageId, userInfosAndBody.resultAt(1), userInfosAndBody.resultAt(0))
+					.onSuccess(page -> {
+						Renders.render(request, page);
+					})
+					.onFailure(th -> {
+						final int code;
+						final String errorCode = th.getMessage();
+						final String errorMessage;
+						if(ScrapbookService.ErrorCodes.WRONG_VERSION.name().equals(errorCode)) {
+							code = HttpResponseStatus.BAD_REQUEST.code();
+							errorMessage = "Please upgrade before locking";
+						} else if(ScrapbookService.ErrorCodes.ALREADY_LOCKED.name().equals(errorCode)) {
+							code = HttpResponseStatus.FORBIDDEN.code();
+							errorMessage = "Lock already owned by someone";
+						} else {
+							code = HttpResponseStatus.INTERNAL_SERVER_ERROR.code();
+							errorMessage = "Internal server error";
+						}
+						renderError(request, new JsonObject().put("message", errorMessage), code,  errorMessage);
+					});
+			eventHelper.onAccess(request);
+		});
 	}
 
 	/**
@@ -620,10 +622,10 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		.compose(userInfosAndBody -> {
 			final ScrapbookPageCreationMetadata metadata = userInfosAndBody.resultAt(1);
 			final ScrapbookPageCreationRequest creationRequest = new ScrapbookPageCreationRequest(scrapbookId, metadata);
-			return scrapbookService.createPage(creationRequest, userInfosAndBody.resultAt(0));
-		})
-		.onSuccess(e -> Renders.render(request, e, HttpResponseStatus.CREATED.code()))
-		.onFailure(th -> renderError(request));
+			return scrapbookService.createPage(creationRequest, userInfosAndBody.resultAt(0))
+					.onSuccess(e -> Renders.render(request, e, HttpResponseStatus.CREATED.code()))
+					.onFailure(th -> renderError(request));
+		});
 	}
 
 }

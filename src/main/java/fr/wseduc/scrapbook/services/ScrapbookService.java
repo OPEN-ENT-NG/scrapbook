@@ -1,13 +1,12 @@
 package fr.wseduc.scrapbook.services;
 
 import fr.wseduc.scrapbook.to.*;
+import fr.wseduc.webutils.Either;
 import io.vertx.core.Future;
-import org.entcore.common.user.UserInfos;
 import io.vertx.core.Handler;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
-
-import fr.wseduc.webutils.Either;
+import org.entcore.common.user.UserInfos;
 
 import java.util.List;
 import java.util.Optional;
@@ -58,7 +57,9 @@ public interface ScrapbookService {
 		UPDATE_ERROR("update.error"),
 		NOT_LOCKED("not.locked"),
 		LOCK_UPDATE_ERROR("lock.update.error"),
-		UNKNOWN_ERROR("unknown.error");
+		UNKNOWN_ERROR("unknown.error"),
+		SCRAPBOOK_DELETED("scrapbook.deleted"),
+		SCRAPBOOK_PAGE_NOT_FOUND("scrapbook.page.not.found");
 
 		private final String code;
 

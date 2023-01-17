@@ -3,7 +3,8 @@ package fr.wseduc.scrapbook.to;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.vertx.core.json.JsonObject;
+
+import java.util.Objects;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class PageLayerView {
@@ -51,5 +52,18 @@ public class PageLayerView {
 
     public PageMediaView getMedia() {
         return media;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        PageLayerView that = (PageLayerView) o;
+        return x == that.x && y == that.y && z == that.z && Objects.equals(w, that.w) && Objects.equals(h, that.h) && Objects.equals(media, that.media);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y, z, w, h, media);
     }
 }

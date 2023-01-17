@@ -67,8 +67,6 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	public void createScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler) {
 		data.put("trashed", 0);
 		data.put("name", data.getString("title"));
-		if (data.getJsonArray("pages") == null)
-			data.put("pages", new JsonArray().add(new JsonObject().put("layers", new JsonArray())));
 		super.create(data, user, handler);
 	}
 
@@ -113,7 +111,6 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		}
 
 		JsonObject projection = new JsonObject();
-		projection.put("pages", 0);
 		mongo.find(collection, MongoQueryBuilder.build(query), null, projection, MongoDbResult.validResultsHandler(handler));
 	}
 
@@ -712,32 +709,40 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	public Future<ScrapbookPageUpdateResponse> updatePage(final String scrapbookId, final String scrapbookPageId,
 							final ScrapbookPageUpdateRequest updateRequest,
 							final UserInfos userInfos) {
-		// TODO JBER check accesses
-		return findScrapbookPageById(scrapbookPageId).compose(page -> {
-			final Future<ScrapbookPageUpdateResponse> future;
-			final JsonObject lock = page.getJsonObject("lock");
-			if(lock == null) {
-				future = succeededFuture(ScrapbookPageUpdateResponse.error(ErrorCodes.LOCK_NOT_OWNED));
-			} else if(isUserLockOwner(lock, userInfos)) {
-				final boolean recreateLock;
-				if(isLockExpired(lock)) {
-					recreateLock = true;
-					metricsRecorder.onLockAutoRelease();
+		return findScrapbookById(scrapbookId)
+			.compose(scrapbook ->  {
+				final Future<ScrapbookPageUpdateResponse> updatePageFuture;
+				if(scrapbook.getInteger("trashed") == 1) {
+					updatePageFuture = failedFuture(ErrorCodes.SCRAPBOOK_DELETED.getCode());
 				} else {
-					recreateLock = false;
+					updatePageFuture = findScrapbookPageById(scrapbookPageId).compose(page -> {
+						final Future<ScrapbookPageUpdateResponse> future;
+						final JsonObject lock = page.getJsonObject("lock");
+						if (lock == null) {
+							future = succeededFuture(ScrapbookPageUpdateResponse.error(ErrorCodes.LOCK_NOT_OWNED));
+						} else if (isUserLockOwner(lock, userInfos)) {
+							final boolean recreateLock;
+							if (isLockExpired(lock)) {
+								recreateLock = true;
+								metricsRecorder.onLockAutoRelease();
+							} else {
+								recreateLock = false;
+							}
+							future = this.doUpdateLockedPage(scrapbookPageId, updateRequest, recreateLock, userInfos)
+									.map(pageData -> ScrapbookPageUpdateResponse.ok(toPageView(pageData)))
+									.otherwise(th -> {
+										logger.error("Could not update scrapbook page", th);
+										return ScrapbookPageUpdateResponse.error(ErrorCodes.UPDATE_ERROR);
+									});
+						} else {
+							logger.warn("User tried to update a page without locking it");
+							future = failedFuture(ErrorCodes.LOCK_NOT_OWNED.getCode());
+						}
+						return future;
+					});
 				}
-				future = this.doUpdateLockedPage(scrapbookPageId, updateRequest, recreateLock, userInfos)
-						.map(pageData -> ScrapbookPageUpdateResponse.ok(toPageView(pageData)))
-						.otherwise(th -> {
-							logger.error("Could not update scrapbook page", th);
-							return ScrapbookPageUpdateResponse.error(ErrorCodes.UPDATE_ERROR);
-						});
-			} else {
-				logger.warn("User tried to update a page without locking it");
-				future = succeededFuture(ScrapbookPageUpdateResponse.error(ErrorCodes.LOCK_NOT_OWNED));
-			}
-			return future;
-		});
+				return updatePageFuture;
+			});
 	}
 
 	private Future<JsonObject> doUpdateLockedPage(final String scrapbookPageId,

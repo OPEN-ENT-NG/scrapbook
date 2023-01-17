@@ -101,6 +101,44 @@ public class ScrapbookServiceTest {
         .onComplete(context.asyncAssertSuccess());
     }
 
+
+
+    /**
+     * <u>GOAL</u> : Page needs locking to be updated
+     *
+     * <u>STEPS</u> :
+     * <ol>
+     *     <li>Create a scrapbook</li>
+     *     <li>Create a page</li>
+     *     <li>Update the page</li>
+     *     <li>verify that the update is refused because of a lock not owned error</li>
+     * </ol>
+     * @param context Test context
+     */
+    @Test
+    public void testNeedToLockBeforeEditing(final TestContext context) {
+        final List<ScrapbookPageCreationRequest> pagesCreationRequest = new ArrayList<>();
+        final List<ScrapbookPageView> createdPages = new ArrayList<>();
+        final UserInfos user = test.directory().generateUser("contributorA");
+        final List<String> scrapbookId = new ArrayList<>();
+        createScrapbook(user, "testNeedToLockBeforeEditing", "subTitle")
+        .compose(id -> {
+            scrapbookId.add(id);
+            return createRandomPage(0, scrapbookId, pagesCreationRequest, createdPages, user);
+        })
+        .compose(createdPage -> {
+            final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
+                    createRandomLayers(), "coucou", "tata"
+            );
+            return scrapbookService.updatePage(scrapbookId.get(0), createdPage.getId(), updateRequest, user);
+        })
+        .onSuccess(updateResponse -> {
+            context.assertFalse(updateResponse.isSuccess(), "Page update should have been blocked because it requires locking");
+            context.assertEquals(updateResponse.getMessage(), ScrapbookService.ErrorCodes.LOCK_NOT_OWNED.getCode(), "Update response should mentiong the fact that the page requries locking");
+        })
+        .onComplete(context.asyncAssertSuccess());
+    }
+
     private Future<ScrapbookPageView> createRandomPage(final Integer index, final List<String> scrapbookId,
                                                        final List<ScrapbookPageCreationRequest> pagesCreationRequest,
                                                        final List<ScrapbookPageView> createPages,

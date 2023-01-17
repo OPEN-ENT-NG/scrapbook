@@ -101,8 +101,6 @@ public class ScrapbookServiceTest {
         .onComplete(context.asyncAssertSuccess());
     }
 
-
-
     /**
      * <u>GOAL</u> : Page needs locking to be updated
      *
@@ -116,7 +114,7 @@ public class ScrapbookServiceTest {
      * @param context Test context
      */
     @Test
-    public void testNeedToLockBeforeEditing(final TestContext context) {
+    public void testUpdaterNeedsALock(final TestContext context) {
         final List<ScrapbookPageCreationRequest> pagesCreationRequest = new ArrayList<>();
         final List<ScrapbookPageView> createdPages = new ArrayList<>();
         final UserInfos user = test.directory().generateUser("contributorA");
@@ -135,6 +133,69 @@ public class ScrapbookServiceTest {
         .onSuccess(updateResponse -> {
             context.assertFalse(updateResponse.isSuccess(), "Page update should have been blocked because it requires locking");
             context.assertEquals(updateResponse.getMessage(), ScrapbookService.ErrorCodes.LOCK_NOT_OWNED.getCode(), "Update response should mentiong the fact that the page requries locking");
+        })
+        .onComplete(context.asyncAssertSuccess());
+    }
+
+    /**
+     * <u>GOAL</u> : Page can be updated after getting a lock on it.
+     *
+     * <u>STEPS</u> :
+     * <ol>
+     *     <li>Create a scrapbook</li>
+     *     <li>Create a page</li>
+     *     <li>Get a lock on the page</li>
+     *     <li>Update the page</li>
+     *     <li>verify that the page was successfully updated</li>
+     * </ol>
+     * @param context Test context
+     */
+    @Test
+    public void testUpdateAfterGettingLock(final TestContext context) {
+        final List<ScrapbookPageCreationRequest> pagesCreationRequest = new ArrayList<>();
+        final List<ScrapbookPageView> createdPages = new ArrayList<>();
+        final UserInfos user = test.directory().generateUser("contributorB");
+        final List<String> scrapbookId = new ArrayList<>();
+        final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
+                createRandomLayers(), "coucou", "tata"
+        );
+        createScrapbook(user, "testNeedToLockBeforeEditing", "subTitle")
+        .compose(id -> {
+            scrapbookId.add(id);
+            return createRandomPage(0, scrapbookId, pagesCreationRequest, createdPages, user);
+        })
+        .compose(createdPage -> {
+            final AcquirePageLockRequest startModifRequest =
+                    new AcquirePageLockRequest(scrapbookId.get(0), createdPage.getId(), 0);
+            return scrapbookService.startModification(startModifRequest, user);
+        })
+        .map(lockedResponse -> {
+            context.assertTrue(lockedResponse.isSuccess())
+                    .assertEquals(1, lockedResponse.getPage().getVersion())
+                    .assertNotNull(lockedResponse.getPage().getLock())
+                    .assertEquals(user.getUserId(), lockedResponse.getPage().getLock().getOwnerId());
+            return lockedResponse.getPage();
+        })
+        .compose(createdPage -> {
+            return scrapbookService.updatePage(scrapbookId.get(0), createdPage.getId(), updateRequest, user);
+        })
+        .map(updateResponse -> {
+            context.assertTrue(updateResponse.isSuccess(), "Page update should have succeeded because the user got a lock");
+            context.assertEquals(2, updateResponse.getPage().getVersion());
+            context.assertNotNull(updateResponse.getPage().getLock());
+            context.assertEquals(user.getUserId(), updateResponse.getPage().getLock().getOwnerId());
+            return updateResponse;
+        })
+        .compose(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), user))
+        .map(endLockedPage -> {
+            context.assertEquals(3, endLockedPage.getVersion());
+            return endLockedPage;
+        })
+        .compose(page -> scrapbookService.getPage(page.getId(), user))
+        .onSuccess(page -> {
+            context.assertEquals(3, page.getVersion())
+                    .assertNull(page.getLock());
+            assertSameScrapbookData(updateRequest, page, context);
         })
         .onComplete(context.asyncAssertSuccess());
     }
@@ -168,6 +229,13 @@ public class ScrapbookServiceTest {
             context.assertEquals(nbPages, pages.size(), "Scrapbook should have " + nbPages +  " page(s)");
             assertSameScrapbookData(pagesCreationRequest.get(pageIndex), pages.get(pageIndex), context);
         });
+    }
+
+
+    private void assertSameScrapbookData(ScrapbookPageUpdateRequest pageData, ScrapbookPageView scrapbookPageView, TestContext context) {
+        context.assertEquals(pageData.getBackground(), scrapbookPageView.getBackground(), "background differ");
+        context.assertEquals(pageData.getBackgroundColor(), scrapbookPageView.getBackgroundColor(),"background colors differ");
+        assertSameLayers(pageData.getLayers(), scrapbookPageView.getLayers(), context, "");
     }
 
     private void assertSameScrapbookData(ScrapbookPageCreationRequest page, ScrapbookPageView scrapbookPageView, TestContext context) {

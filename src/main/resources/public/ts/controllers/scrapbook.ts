@@ -137,11 +137,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			}
 		});
 		$scope.getPagesForSorting = () => {
-			if($scope.scrapbook.pages.all[0].index){
-				return $scope.scrapbook.pages.all.slice(0);
-			}else{
-				return $scope.scrapbook.pages.all.slice(1);
-			}
+			return $scope.scrapbook.pages.all.slice(0);
 		}
 		$scope.openCopyPageDialog = async function(){
 			$scope.display.copyPage = true;
@@ -305,14 +301,6 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 		$scope.applyOrder = function () {
 			$scope.display.orderPages = false;
-			if ($scope.scrapbook.pages.filter(p => !p.index).length > 1) {
-				$scope.scrapbook.pages.forEach((p, i) => {
-					if (i) {
-						p.index++;
-					}
-				});
-			}
-
 			$scope.goToIndex($scope.scrapbook.pageIndex);
 		};
 
@@ -530,20 +518,6 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		$scope.saveScrapbookForOrder = async function () {
 			try{
 				$scope.scrapbook.trackingEvent.onStop();
-				let incIndex:boolean = false;
-				$scope.scrapbook.pages.forEach((p, i) => {
-					if (i !== 0 && p.index === 0) {
-						incIndex = true;
-					}
-				});
-
-				if (incIndex) {
-					$scope.scrapbook.pages.forEach((p, i) => {
-						if (i !== 0) {
-							p.index++;
-						}
-					});
-				}
 				$scope.scrapbook.savePageOrder().then(() => {
 				    $scope.scrapbook.guardObjectReset();
                     $scope.scrapbook.trackingEvent.onFinish(true);

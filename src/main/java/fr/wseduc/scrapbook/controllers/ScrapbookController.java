@@ -415,7 +415,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	 * @param request Request param: id -> string whose value is the id of the scrapbook whose pages we want
 	 */
 	@Get("/:id/pages")
-	@SecuredAction(read_only)
+	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
 	public void searchPages(HttpServerRequest request) {
 		final String scrapbookId = request.params().get("id");
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
@@ -436,7 +436,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	 * @param request
 	 */
 	@Post("/:id/pageOrder")
-	@SecuredAction(modify)
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void savePageOrder(HttpServerRequest request) {
 		final String scrapbookId = request.params().get("id");
 		all(
@@ -458,7 +458,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	 * @param request
 	 */
 	@Get("/:id/pages/:scrapbookPageId")
-	@SecuredAction(read_only)
+	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
 	public void viewPage(HttpServerRequest request) {
 		final String pageId = request.params().get("scrapbookPageId");
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
@@ -476,7 +476,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	 * @param request
 	 */
 	@Delete("/:id/pages/:scrapbookPageId")
-	@SecuredAction(modify)
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void deletePage(HttpServerRequest request) {
 		final String scrapbookId = request.params().get("id");
 		final String pageId = request.params().get("scrapbookPageId");
@@ -496,7 +496,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	 * @param request
 	 */
 	@Post("/:id/pages/:scrapbookPageId/end-modification")
-	@SecuredAction(modify)
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void endModification(HttpServerRequest request) {
 		final String pageId = request.params().get("scrapbookPageId");
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
@@ -514,7 +514,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	 * @param request
 	 */
 	@Post("/:id/pages/:scrapbookPageId/keep-alive")
-	@SecuredAction(modify)
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void keepAlive(HttpServerRequest request) {
 		final String pageId = request.params().get("scrapbookPageId");
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
@@ -531,7 +531,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	 * @param request
 	 */
 	@Post("/:id/pages/:scrapbookPageId/start-modification")
-	@SecuredAction(modify)
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void startPageModification(HttpServerRequest request) {
 		all(
 			UserUtils.getAuthenticatedUserInfos(eb, request),
@@ -574,7 +574,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	 * @param request
 	 */
 	@Put("/:id/pages/:scrapbookPageId")
-	@SecuredAction(modify)
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void updatePage(HttpServerRequest request) {
 		all(
 				UserUtils.getAuthenticatedUserInfos(eb, request),
@@ -612,7 +612,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	 * @param request
 	 */
 	@Post("/:id/pages")
-	@SecuredAction(modify)
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void createPage(HttpServerRequest request) {
 		final String scrapbookId = request.params().get("id");
 		all(

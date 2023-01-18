@@ -286,7 +286,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		    if($scope.editing) {
 		        $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex);
             }
-			if ($scope.scrapbook.pages.length() > $scope.scrapbook.pageIndex) {
+			if ($scope.scrapbook.pageIndex < $scope.scrapbook.pages.length()) {
 				$scope.scrapbook.pageIndex++;
 				$scope.loadCurrentPage();
 			}
@@ -298,9 +298,10 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		        $scope.editScrapbook();
 		    }
 		}
-
 		$scope.applyOrder = function () {
 			$scope.display.orderPages = false;
+			$scope.scrapbook.pages.all = $scope.scrapbook.pages.all.sort((p1, p2) => p1.index - p2.index);
+			$scope.scrapbook.pages.forEach((p, i) => p.index = i + 1);
 			$scope.goToIndex($scope.scrapbook.pageIndex);
 		};
 
@@ -312,7 +313,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 				$scope.scrapbook.pageIndex = 0;
 			}
 			if ($scope.scrapbook.pageIndex >= $scope.scrapbook.pages.length()) {
-				$scope.scrapbook.pageIndex = $scope.scrapbook.pages.length() - 1;
+				$scope.scrapbook.pageIndex = $scope.scrapbook.pages.length();
 			}
 			$scope.scrapbook.pageIndex = parseInt($scope.scrapbook.pageIndex as any) || 0;
 			$scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
@@ -518,6 +519,10 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		$scope.saveScrapbookForOrder = async function () {
 			try{
 				$scope.scrapbook.trackingEvent.onStop();
+				let incIndex:boolean = $scope.scrapbook.pages.all[0].index === 0;
+                if (incIndex) {
+                    $scope.scrapbook.pages.forEach((p, i) => p.index++);
+                }
 				$scope.scrapbook.savePageOrder().then(() => {
 				    $scope.scrapbook.guardObjectReset();
                     $scope.scrapbook.trackingEvent.onFinish(true);

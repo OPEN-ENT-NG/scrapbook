@@ -485,7 +485,9 @@ scrapbook.Scrapbook.prototype.createNewPage = function(pageIndex) {
 
 scrapbook.Scrapbook.prototype.savePageOrder = function() {
     const pages = this.pages.all || [];
-    const pageOrder = pages.sort((p1, p2) => p1.index - p2.index).map(page => page.id);
+    const pageOrder = pages.map(p => {
+        return {index: p.index, id: p.id};
+    }).sort((p1, p2) => p1.index - p2.index).map(page => page.id);
     return this.http.post(`/scrapbook/${this._id}/pageOrder`, pageOrder);
 };
 

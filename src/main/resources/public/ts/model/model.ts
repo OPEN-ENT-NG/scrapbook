@@ -278,7 +278,7 @@ scrapbook.Scrapbook.prototype.getPage = function(pageIndex){
 	return this.pages.findWhere({ index: pageIndex }) || this.pages.all[pageIndex];
 };
 
-scrapbook.Scrapbook.prototype.newPage = function(newPage){
+scrapbook.Scrapbook.prototype.newPage = function(newPage) {
 	if(!newPage){
 		newPage = new scrapbook.Page();
 	}
@@ -295,7 +295,9 @@ scrapbook.Scrapbook.prototype.newPage = function(newPage){
             const createdPage = response.data;
             newPage.version = createdPage.version;
             newPage.id = createdPage.id;
-            resolve(newPage);
+            this.startPageModification(this.pageIndex)
+            .then(() => resolve(newPage))
+            .catch(reject);
         })
         .catch(reject);
     });

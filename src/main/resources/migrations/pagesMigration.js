@@ -44,7 +44,8 @@ db[COLLECTION_SCRAP].find({}).forEach(function (scrapbook) {
                 let pageId = getUUID();
                 let insert = {
                     '_id': pageId,
-                    'scrapbook': scrapbookRef
+                    'scrapbook': scrapbookRef,
+                    'version': 0
                 };
                 let merge = Object.assign(insert, page);
                 pages.push(merge);

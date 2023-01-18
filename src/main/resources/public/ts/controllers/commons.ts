@@ -32,7 +32,7 @@ export type ScrapBookModel = Shareable & IObjectGuardDelegate & {
     duplicatePage(index: number): Promise<PageModel>
     removePage(index: number): Promise<void>
     trigger(event: string): void
-    newPage(): PageModel
+    newPage(): Promise<PageModel>
     save(cb?, errorCb?): Promise<void>
     startPageModification(pageIndex: number): Promise<void>
     endPageModification(pageIndex: number): Promise<void>

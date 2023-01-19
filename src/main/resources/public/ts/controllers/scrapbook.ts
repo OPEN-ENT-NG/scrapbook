@@ -1,4 +1,4 @@
-import { _, ng, notify, ui, EditTrackingEvent, workspace } from "entcore";
+import { _, ng, notify, ui, EditTrackingEvent, workspace, idiom } from "entcore";
 import { scrapbook } from '../model/model';
 import { LayersModel, ScrapBookModel, PageModel } from "./commons";
 import { MainControllerScope } from "./main";
@@ -78,6 +78,24 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	$refs: any;
 	editing: boolean;
 	loadCurrentPage(): void;
+}
+/**
+* Translate a message, inject parameters if they are present and notify the user.
+* @param {message} Message to translate. It can be a simple i18n key or a structured object with a key and its parameters.
+* @param {level} info, error, success
+**/
+function notifyMessageWithParameters(message: string | {key: string, parameters: [string]}, level: string) {
+    if(message instanceof String) {
+        notify[level](message);
+    } else {
+        let messageObject = <{key: string, parameters: [string]}> message;
+        let messageWithParams = idiom.translate(messageObject.key);
+        const parameters = (messageObject.parameters || []);
+        for(let i = 0; i< parameters.length; i++) {
+            messageWithParams = messageWithParams.replace('{' + i +'}', parameters[i]);
+        }
+        notify[level](messageWithParams);
+    }
 }
 
 
@@ -449,7 +467,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                     $scope.scrapbook.trackingEvent.disabled = false;
                     $rootScope.pageIndex = $scope.scrapbook.pageIndex;
                     $scope.$parent.openView('editor', 'scrapbook');
-                }).catch(err=>notify.error(err));
+                }).catch(err => notifyMessageWithParameters(err, 'error'));
             });
 		};
 

@@ -104,7 +104,8 @@
   "scrapbook.library.prompt.title": "Cahiers multimédias",
   "scrapbook.edit.btn": "Retoucher",
   "scrapbook.error.right": "Vous n'avez pas les droits pour retoucher cette image.",
-  "scrapbook.page.lock.error": "La page que vous souhaitez modifier est déjà en cours de modification par {0}",
+  "scrapbook.page.lock.error": "Impossible de passer en mode édition pour cette page",
+  "scrapbook.page.already.locked": "{0} édite une ou plusieurs pages. Certaines options peuvent ne pas être disponibles durant ce temps.",
   "scrapbook.page.delete.success": "La page a été supprimée avec succès",
   "scrapbook.page.delete.error": "Une erreur est survenue lors de la suppression de la page"
 }

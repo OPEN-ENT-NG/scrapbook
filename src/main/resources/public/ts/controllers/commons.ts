@@ -1,4 +1,10 @@
 import { IObjectGuardDelegate, Shareable, Rights, EditTrackingEvent } from "entcore";
+
+export type PageLock = {
+    ownerId: string
+    ownerName: string
+}
+
 export type PageModel = {
     lastUpdate:Date
     layers: LayersModel
@@ -8,6 +14,7 @@ export type PageModel = {
     hasChanged(since:Date):boolean;
     version: number;
     id: string;
+    lock: PageLock;
 }
 export type PagesModel = {
     all:PageModel[]

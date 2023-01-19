@@ -78,6 +78,8 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	$refs: any;
 	editing: boolean;
 	loadCurrentPage(): void;
+	swithToEditionModeIfLockOwned(): void;
+	userPromise: Promise<any>;
 }
 /**
 * Translate a message, inject parameters if they are present and notify the user.
@@ -100,7 +102,7 @@ function notifyMessageWithParameters(message: string | {key: string, parameters:
 
 
 export let scrapbookController = ng.controller('ScrapbookController', [
-	'$scope', '$rootScope', 'route', 'model', ($scope: ScrapbookControllerScope , $rootScope, route, model) => {
+	'$scope', '$rootScope', '$http', 'route', 'model', ($scope: ScrapbookControllerScope , $rootScope, $http, route, model) => {
 		route({
 			printScrapbook: function (params) {
 				$scope.scrapbook = new scrapbook.Scrapbook({ _id: params.scrapbookId });
@@ -316,6 +318,8 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		    $scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
 		    if($scope.editing) {
 		        $scope.editScrapbook();
+		    } else {
+		        $scope.swithToEditionModeIfLockOwned();
 		    }
 		}
 		$scope.applyOrder = function () {
@@ -337,7 +341,20 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			}
 			$scope.scrapbook.pageIndex = parseInt($scope.scrapbook.pageIndex as any) || 0;
 			$scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
+			$scope.swithToEditionModeIfLockOwned();
 		};
+
+		$scope.swithToEditionModeIfLockOwned = function() {
+		    if (!$scope.editing) {
+                const page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
+                $scope.userPromise.then(me => {
+                    if (page && page.lock && page.lock.ownerId === me.id) {
+                        $scope.editScrapbook();
+                    }
+                });
+            }
+		}
+
 
 		if ($rootScope.pageIndex !== undefined) {
 			$scope.scrapbook.pageIndex = $scope.$parent.pageIndex;
@@ -579,7 +596,17 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.display.resizeThickness = ui.breakpoints.checkMaxWidth("tablette") ? 50 : undefined;
 			$scope.safeApply();
 		};
+
+		const loadCurrentUser = () => {
+            $scope.userPromise = new Promise((resolve, reject) => {
+                $http.get('/userbook/api/person').then(data => {
+                    resolve(data.data.result[0]);
+                })
+            });
+		}
+
 		setResizeThickness();
+		loadCurrentUser();
 		// window.addEventListener('resize', setResizeThickness);
 
 		// #18239 Refresh if a link targets the window itself instead of new tab

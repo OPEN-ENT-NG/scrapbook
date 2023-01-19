@@ -87,7 +87,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 * @param {level} info, error, success
 **/
 function notifyMessageWithParameters(message: string | {key: string, parameters: [string]}, level: string = 'error') {
-    if(message instanceof String) {
+    if(typeof(message) === 'string') {
         notify[level](message);
     } else {
         let messageObject = <{key: string, parameters: [string]}> message;
@@ -502,7 +502,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                     $scope.scrapbook.trackingEvent.disabled = true;
                     $rootScope.pageIndex = $scope.scrapbook.pageIndex;
                     $scope.$parent.openView('viewer', 'scrapbook');
-                }).catch(err => notify.error("scrapbook.page.release.error"));
+                });
 		    });
 		};
 
@@ -543,13 +543,23 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 		$scope.saveScrapbookPage = function (silent: boolean = false) {
 			$scope.scrapbook.trackingEvent.onStop();
-			let promise = $scope.scrapbook.savePage($scope.scrapbook.pageIndex).then(() => {
-				if (!silent) notify.info('scrapbook.page.saved');
-				$scope.scrapbook.trackingEvent.onFinish(true);
-			}).catch(err => {
-				if (!silent) notify.error('scrapbook.page.save.error');
-				$scope.scrapbook.trackingEvent.onFinish(false);
-			});
+			let promise = new Promise<void>((resolve, reject) => {
+                $scope.scrapbook.savePage($scope.scrapbook.pageIndex).then(() => {
+                    if (!silent) notify.info('scrapbook.page.saved');
+                    $scope.scrapbook.trackingEvent.onFinish(true);
+                    resolve();
+                }).catch(err => {
+                    if (!silent) {
+                        if(typeof(err) === 'string') {
+                            notify.error(err);
+                        } else {
+                            notify.error('scrapbook.page.save.error');
+                        }
+                    }
+                    $scope.scrapbook.trackingEvent.onFinish(false);
+                    reject(err);
+                });
+            });
 			return promise;
 		};
 

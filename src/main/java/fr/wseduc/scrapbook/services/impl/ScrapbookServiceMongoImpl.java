@@ -18,6 +18,7 @@ import fr.wseduc.webutils.Server;
 import io.vertx.core.*;
 import io.vertx.core.eventbus.EventBus;
 import io.vertx.core.eventbus.Message;
+import io.vertx.core.json.Json;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.core.logging.Logger;
@@ -124,8 +125,15 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	}
 
 	@Override
-	public void deleteScrapbook(String id, Handler<Either<String, JsonObject>> handler) {
-		super.delete(id, handler);
+	public void deleteScrapbook(final String id, Handler<Either<String, JsonObject>> handler) {
+		mongo.delete(SCRAPBOOK_PAGE_COLLECTION, new JsonObject().put("scrapbook.$id", id), event -> {
+			final JsonObject body = event.body();
+			if(MongoDb.isOk(body)) {
+				super.delete(id, handler);
+			} else {
+				handler.handle(new Either.Left<>(MongoDb.toErrorStr(body)));
+			}
+		});
 	}
 
 	@Override
@@ -225,7 +233,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	@Override
 	public Future<List<ScrapbookPageView>> getPages(ScrapbookPageSearchRequest searchRequest, UserInfos userInfos) {
 		return findScrapbookById(searchRequest.getScrapbookId())
-			// TODO Handle 404 parent not found
+			.flatMap(this::filterTrashedScrapbook)
 			.flatMap(scrapbook -> {
 				final Future<List<ScrapbookPageView>> futurePages;
 				final JsonArray pageOrder = scrapbook.getJsonArray("pageOrder");
@@ -288,7 +296,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	public Future<ScrapbookPageView> createPage(final ScrapbookPageCreationRequest pageCreationRequest, final UserInfos user) {
 		final Promise<ScrapbookPageView> promise = Promise.promise();
 		findScrapbookById(pageCreationRequest.getScrapbookId())
-		// TODO Handle 404 parent not found
+		.flatMap(this::filterTrashedScrapbook)
 		.compose(scrapbook -> {
 			final String pageId = UUID.randomUUID().toString();
 			final JsonObject pageDocument = new JsonObject().put("_id", pageId);
@@ -393,6 +401,18 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 				.put("$id", scrapbook.getString("_id"));
 	}
 
+	private Future<JsonObject> filterTrashedScrapbook(final JsonObject scrapbookRawData) {
+		final Promise<JsonObject> promise = Promise.promise();
+		if(scrapbookRawData == null) {
+			promise.fail(ErrorCodes.SCRAPBOOK_DELETED.getCode());
+		} else if(scrapbookRawData.getInteger("trashed", 0) != 0) {
+			promise.fail(ErrorCodes.SCRAPBOOK_DELETED.getCode());
+		} else {
+			promise.complete(scrapbookRawData);
+		}
+		return promise.future();
+	}
+
 	private Future<JsonObject> findScrapbookById(final String id) {
 		final Promise<JsonObject> futureScrapbook = Promise.promise();
 		getScrapbook(id, handler -> {
@@ -419,7 +439,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	@Override
 	public Future<ScrapbookPageView> getPage(final String id, final UserInfos userInfos) {
-		return findScrapbookPageById(id).map(this::toPageView);
+		return findScrapbookPageById(id)
+				.flatMap(this::filterTrashedScrapbook)
+				.map(this::toPageView);
 	}
 
 	@Override
@@ -446,10 +468,10 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	@Override
 	public Future savePageOrder(final String scrapbookId,
-											   final List<String> pageOrder,
-											   final UserInfos user) {
+							   final List<String> pageOrder,
+							   final UserInfos user) {
 		final Promise<Void> promise = Promise.promise();
-		final JsonObject scrapbookMatcher = new JsonObject().put("_id", scrapbookId);
+		final JsonObject scrapbookMatcher = createUntrashedScrapbookMatcherById(scrapbookId);
 		final MongoUpdateBuilder modifier = createModifierBuilder(user)
 				.set("pageOrder", pageOrder);
 		final JsonObject scrapbookFields = new JsonObject().put("pageOrder", 1);
@@ -513,7 +535,6 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	@Override
 	public Future<ScrapbookPageView> endModification(final String scrapbookPageId, UserInfos userInfos) {
-
 		return findScrapbookPageById(scrapbookPageId).compose(page -> {
 			final Future<JsonObject> futureLockedPage;
 			final JsonObject lock = page.getJsonObject("lock");
@@ -536,7 +557,6 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	@Override
 	public Future<KeepAliveResponse> keepAlive(final String scrapbookPageId, final UserInfos userInfos) {
-
 		return findScrapbookPageById(scrapbookPageId).compose(page -> {
 			final Future<KeepAliveResponse> futureKeepAlive;
 			final JsonObject lock = page.getJsonObject("lock");
@@ -808,5 +828,15 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		return new MongoUpdateBuilder()
 				.inc("version", 1)
 				.set("modified", currentTimeMillis());
+	}
+
+	/**
+	 * @param scrapbookId Id of the scrapbook to get
+	 * @return A json obejct usable to match scrapbooks that were not deleted
+	 */
+	private JsonObject createUntrashedScrapbookMatcherById(String scrapbookId) {
+		return new JsonObject()
+			.put("_id", scrapbookId)
+			.put("trashed", 0);
 	}
 }

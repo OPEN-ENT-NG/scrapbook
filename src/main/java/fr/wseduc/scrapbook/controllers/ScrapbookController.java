@@ -177,9 +177,13 @@ public class ScrapbookController extends MongoDbControllerHelper {
 								final String ownerId = scrapbook.getJsonObject("owner" , new JsonObject()).getString("userId");
 								final Boolean isOwner = user.getUserId().equals(ownerId);
 
-								final Date lastUpdate = MongoDb.parseIsoDate(scrapbook.getJsonObject("modified",
-										new JsonObject().put("$date", 0l)));
-
+								final Object modified = scrapbook.getValue("modified", 0l);
+								final Date lastUpdate;
+								if(modified instanceof Long) {
+									lastUpdate = new Date((long)modified);
+								} else {
+									lastUpdate = MongoDb.parseIsoDate((JsonObject) modified);
+								}
 								final Calendar lastUpdateCal = Calendar.getInstance();
 								lastUpdateCal.setTime(lastUpdate);
 
@@ -426,7 +430,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 					RequestUtils.getListOfStringsParam("pages", request));
 			scrapbookService.getPages(searchRequest, userInfos)
 					.onSuccess(page -> Renders.render(request, page))
-					.onFailure(th -> renderError(request));
+					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
 			eventHelper.onAccess(request);
 		});
 	}
@@ -464,7 +468,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
 			scrapbookService.getPage(pageId, userInfos)
 					.onSuccess(page -> Renders.render(request, page))
-					.onFailure(th -> renderError(request));
+					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
 			eventHelper.onAccess(request);
 		});
 	}
@@ -483,7 +487,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		UserUtils.getUserInfos(eb, request, userInfos -> {
 			scrapbookService.deleteScrapbookPage(scrapbookId, pageId, userInfos)
 					.onSuccess(response -> Renders.render(request, response))
-					.onFailure(th -> renderError(request));
+					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
 			eventHelper.onAccess(request);
 		});
 	}
@@ -502,7 +506,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
 			scrapbookService.endModification(pageId, userInfos)
 					.onSuccess(page -> Renders.render(request, page))
-					.onFailure(th -> renderError(request));
+					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
 			eventHelper.onAccess(request);
 		});
 	}
@@ -520,7 +524,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
 			scrapbookService.keepAlive(pageId, userInfos)
 					.onSuccess(status -> Renders.render(request, status))
-					.onFailure(th -> renderError(request));
+					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
 			eventHelper.onAccess(request);
 		});
 	}
@@ -564,7 +568,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 							renderError(request, JsonObject.mapFrom(lockResponse), code,  errorMessage);
 						}
 					})
-					.onFailure(th -> renderError(request));
+					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
 			eventHelper.onAccess(request);
 		});
 	}
@@ -597,7 +601,13 @@ public class ScrapbookController extends MongoDbControllerHelper {
 						} else if(ScrapbookService.ErrorCodes.ALREADY_LOCKED.name().equals(errorCode)) {
 							code = HttpResponseStatus.FORBIDDEN.code();
 							errorMessage = "Lock already owned by someone";
-						} else {
+						} else if (ScrapbookService.ErrorCodes.SCRAPBOOK_DELETED.getCode().equals(errorCode)) {
+							code = HttpResponseStatus.GONE.code();
+							errorMessage = errorCode;
+						} else if (ScrapbookService.ErrorCodes.SCRAPBOOK_PAGE_NOT_FOUND.getCode().equals(errorCode)) {
+							code = HttpResponseStatus.NOT_FOUND.code();
+							errorMessage = errorCode;
+						}  else {
 							code = HttpResponseStatus.INTERNAL_SERVER_ERROR.code();
 							errorMessage = "Internal server error";
 						}
@@ -624,8 +634,24 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			final ScrapbookPageCreationRequest creationRequest = new ScrapbookPageCreationRequest(scrapbookId, metadata);
 			return scrapbookService.createPage(creationRequest, userInfosAndBody.resultAt(0))
 					.onSuccess(e -> Renders.render(request, e, HttpResponseStatus.CREATED.code()))
-					.onFailure(th -> renderError(request));
+					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
 		});
+	}
+
+	private void handleWellKnownErrorOrRenderUnknownError(final Throwable th, final HttpServerRequest request) {
+		final String errorCode = th.getMessage();
+		if(errorCode == null) {
+			renderError(request);
+		} else {
+			final JsonObject body = new JsonObject().put("success", false);
+			if (ScrapbookService.ErrorCodes.SCRAPBOOK_DELETED.getCode().equals(errorCode)) {
+				render(request, body.put("error", errorCode), HttpResponseStatus.GONE.code());
+			} else if (ScrapbookService.ErrorCodes.SCRAPBOOK_PAGE_NOT_FOUND.getCode().equals(errorCode)) {
+				render(request, body.put("error", errorCode), HttpResponseStatus.NOT_FOUND.code());
+			} else {
+				renderError(request);
+			}
+		}
 	}
 
 }

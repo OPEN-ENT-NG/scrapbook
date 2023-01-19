@@ -437,36 +437,36 @@ scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex) {
                 this.startKeepAlive(pageIndex);
                 resolve();
             })
-            .catch(error =>  {
-                const response = error.response || {};
-                const status = response.status;
-                const data = response.data || {};
-                const errorMsg = data.error || '';
-                if(errorMsg == 'page.wrong.version'){
-                    const updatedPage = {...response.data.page, index: pageIndex};
-                    const page = new scrapbook.Page(updatedPage);
-                    let indexOfPage = _.findIndex(this.pages.all, {'id': page.id});
-                    this.pages[indexOfPage] = page;
-                    this.pages.all[indexOfPage] = page;
-                    this.startPageModification(pageIndex).then(resolve).catch(reject);
-                } else if(errorMsg === 'already.locked'){
-                     reject({
-                        key: 'scrapbook.page.already.locked',
-                        parameters: [data.page.lock.ownerName]
-                     });
-                } else if(errorMsg){
-                    reject(errorMsg);
-                } else {
-                    reject('scrapbook.page.lock.error');
-                }
-            }, reject);
+            .catch(error =>  this.handlePageUpsertResponse(error, resolve, reject));
         });
     } else {
         promiseModification = Promise.reject("scrapbook.page.does.not.exist"); // TODO JBE
     }
     return promiseModification;
 };
-
+scrapbook.Scrapbook.prototype.handlePageUpsertResponse = function(error, resolve, reject) {
+    const response = error.response || {};
+    const status = response.status;
+    const data = response.data || {};
+    const errorMsg = data.error || data.message || '';
+    if(errorMsg == 'page.wrong.version'){
+        const updatedPage = {...response.data.page, index: this.pageIndex};
+        const page = new scrapbook.Page(updatedPage);
+        let indexOfPage = _.findIndex(this.pages.all, {'id': page.id});
+        this.pages[indexOfPage] = page;
+        this.pages.all[indexOfPage] = page;
+        this.startPageModification(this.pageIndex).then(resolve).catch(reject);
+    } else if(errorMsg === 'already.locked'){
+         reject({
+            key: 'scrapbook.page.already.locked',
+            parameters: [data.page.lock.ownerName]
+         });
+    } else if(errorMsg){
+        reject(errorMsg);
+    } else {
+        reject('scrapbook.page.lock.error');
+    }
+}
 scrapbook.Scrapbook.prototype.doSavePage = function(page: PageModel) {
     return new Promise((resolve, reject) => {
         http().post(`/scrapbook/${this._id}/pages`, JSON.stringify(page)).done(response => {
@@ -495,7 +495,11 @@ scrapbook.Scrapbook.prototype.savePageOrder = function() {
     const pageOrder = pages.map(p => {
         return {index: p.index, id: p.id};
     }).sort((p1, p2) => p1.index - p2.index).map(page => page.id);
-    return this.http.post(`/scrapbook/${this._id}/pageOrder`, pageOrder);
+    return new Promise((resolve, reject) => {
+        this.http.post(`/scrapbook/${this._id}/pageOrder`, pageOrder)
+        .then(resolve)
+        .catch(error => this.handlePageUpsertResponse(error, resolve, reject));
+    });
 };
 
 scrapbook.Scrapbook.prototype.savePage = function(pageIndex) {
@@ -507,19 +511,10 @@ scrapbook.Scrapbook.prototype.savePage = function(pageIndex) {
         promiseModification = new Promise((resolve, reject) => {
             this.http.put(`/scrapbook/${this._id}/pages/${pageId}`, myPage)
             .then(response => {
-                if(response.status == 200) {
-                    // TODO reset page
-                    this.guardObjectReset();
-                    resolve(response);
-                } else if(response.data.error == 'page.wrong.version'){
-                    const updatedPage = response.data.page;
-                    promiseModification = this.startPageModification(updatedPage);
-                } else if(response.data.error){
-                    reject(response.data.error);
-                } else {
-                    reject(response)
-                }
-            }, reject);
+                // TODO reset page
+                this.guardObjectReset();
+                resolve(response);
+            }).catch(error => this.handlePageUpsertResponse(error, resolve, reject));
         });
     } else {
         promiseModification = Promise.reject("scrapbook.page.does.not.exist"); // TODO JBE
@@ -539,16 +534,7 @@ scrapbook.Scrapbook.prototype.endPageModification = function(pageIndex) {
                 this.stopKeepAlive();
                 resolve(response);
             })
-            .catch(error =>  {
-                const status = error.status;
-                const data = error.data || {};
-                const errorMsg = data.error || '';
-                if(errorMsg){
-                    reject(errorMsg);
-                } else {
-                    reject('scrapbook.page.unlock.error');
-                }
-            }, reject);
+            .catch(error =>  this.handlePageUpsertResponse(error, resolve, reject));
         });
     } else {
         promiseModification = Promise.reject("scrapbook.page.does.not.exist"); // TODO JBE

@@ -47,6 +47,7 @@ export type ScrapBookModel = Shareable & IObjectGuardDelegate & {
     createNewPage(pageIndex: number): Promise<void>
     savePageOrder(): Promise<void>
     doSavePage(page: PageModel): Promise<any>
+    handlePageUpsertResponse(error: any, resolve, reject)
 	stopKeepAlive(): void;
 
 

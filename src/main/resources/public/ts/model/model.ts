@@ -449,6 +449,11 @@ scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex) {
                     this.pages[indexOfPage] = page;
                     this.pages.all[indexOfPage] = page;
                     this.startPageModification(pageIndex).then(resolve).catch(reject);
+                } else if(errorMsg === 'already.locked'){
+                     reject({
+                        key: 'scrapbook.page.already.locked',
+                        parameters: [data.page.lock.ownerName]
+                     });
                 } else if(errorMsg){
                     reject(errorMsg);
                 } else {

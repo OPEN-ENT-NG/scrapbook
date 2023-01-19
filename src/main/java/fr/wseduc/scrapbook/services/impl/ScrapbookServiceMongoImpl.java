@@ -549,7 +549,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 				futureLockedPage = doUnlockPage(page, userInfos);
 			} else {
 				logger.info("User tried to release a lock on a page locked by someone else");
-				futureLockedPage = failedFuture(ErrorCodes.LOCK_NOT_OWNED.name());
+				futureLockedPage = failedFuture(ErrorCodes.LOCK_NOT_OWNED.getCode());
 			}
 			return futureLockedPage;
 		}).map(this::toPageView);

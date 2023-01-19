@@ -68,10 +68,10 @@ public class ScrapbookServiceTest {
         final List<ScrapbookPageCreationRequest> pagesCreationRequest = new ArrayList<>();
         final List<ScrapbookPageView> createdPages = new ArrayList<>();
         final UserInfos user = test.directory().generateUser("contributor1");
-        final List<String> scrapbookId = new ArrayList<>();
+        final StringBuilder scrapbookId = new StringBuilder();
         createScrapbook(user, "testCreatePage", "subTitle")
         .compose(id -> {
-            scrapbookId.add(id);
+            scrapbookId.append(id);
             return createRandomPage(1, scrapbookId, pagesCreationRequest, createdPages, user);
         })
         .compose(createdPage -> assertCreatePageMatchCreationRequest(1, pagesCreationRequest, createdPage, user, 1, context))
@@ -81,7 +81,7 @@ public class ScrapbookServiceTest {
         .compose(createdPage -> assertCreatePageMatchCreationRequest(2, pagesCreationRequest, createdPage, user, 3, context))
         .compose(pages -> createRandomPage(null, scrapbookId, pagesCreationRequest, createdPages, user))
         .compose(createdPage -> assertCreatePageMatchCreationRequest(4, pagesCreationRequest, createdPage, user, 4, context))
-        .compose(e -> scrapbookService.getPages(new ScrapbookPageSearchRequest(scrapbookId.get(0), null, null, null), user))
+        .compose(e -> scrapbookService.getPages(new ScrapbookPageSearchRequest(scrapbookId.toString(), null, null, null), user))
         .compose(pages -> {
             final List<String> expectedOrderedPageIds = new ArrayList<>();
             for(int i = 0; i < pages.size(); i++) {
@@ -89,7 +89,7 @@ public class ScrapbookServiceTest {
                 expectedOrderedPageIds.add(pages.get(i).getId());
             }
             final Promise<Void> promise = Promise.promise();
-            scrapbookService.getScrapbook(scrapbookId.get(0), event -> {
+            scrapbookService.getScrapbook(scrapbookId.toString(), event -> {
                 context.assertFalse(event.isLeft(), "could not fetch scrapbook");
                 final JsonArray pageOrder = event.right().getValue().getJsonArray("pageOrder");
                 final List<String> pageIds = pageOrder.stream().map(e -> (String) e).collect(Collectors.toList());
@@ -118,17 +118,17 @@ public class ScrapbookServiceTest {
         final List<ScrapbookPageCreationRequest> pagesCreationRequest = new ArrayList<>();
         final List<ScrapbookPageView> createdPages = new ArrayList<>();
         final UserInfos user = test.directory().generateUser("contributorA");
-        final List<String> scrapbookId = new ArrayList<>();
+        final StringBuilder scrapbookId = new StringBuilder();
         createScrapbook(user, "testNeedToLockBeforeEditing", "subTitle")
         .compose(id -> {
-            scrapbookId.add(id);
+            scrapbookId.append(id);
             return createRandomPage(1, scrapbookId, pagesCreationRequest, createdPages, user);
         })
         .compose(createdPage -> {
             final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
                     createRandomLayers(), "coucou", "tata"
             );
-            return scrapbookService.updatePage(scrapbookId.get(0), createdPage.getId(), updateRequest, user);
+            return scrapbookService.updatePage(scrapbookId.toString(), createdPage.getId(), updateRequest, user);
         })
         .onSuccess(updateResponse -> {
             context.assertFalse(updateResponse.isSuccess(), "Page update should have been blocked because it requires locking");
@@ -155,18 +155,18 @@ public class ScrapbookServiceTest {
         final List<ScrapbookPageCreationRequest> pagesCreationRequest = new ArrayList<>();
         final List<ScrapbookPageView> createdPages = new ArrayList<>();
         final UserInfos user = test.directory().generateUser("contributorB");
-        final List<String> scrapbookId = new ArrayList<>();
+        final StringBuilder scrapbookId = new StringBuilder();
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
                 createRandomLayers(), "coucou", "tata"
         );
         createScrapbook(user, "testNeedToLockBeforeEditing", "subTitle")
         .compose(id -> {
-            scrapbookId.add(id);
+            scrapbookId.append(id);
             return createRandomPage(1, scrapbookId, pagesCreationRequest, createdPages, user);
         })
         .compose(createdPage -> {
             final AcquirePageLockRequest startModifRequest =
-                    new AcquirePageLockRequest(scrapbookId.get(0), createdPage.getId(), 0);
+                    new AcquirePageLockRequest(scrapbookId.toString(), createdPage.getId(), 0);
             return scrapbookService.startModification(startModifRequest, user);
         })
         .map(lockedResponse -> {
@@ -177,7 +177,7 @@ public class ScrapbookServiceTest {
             return lockedResponse.getPage();
         })
         .compose(createdPage -> {
-            return scrapbookService.updatePage(scrapbookId.get(0), createdPage.getId(), updateRequest, user);
+            return scrapbookService.updatePage(scrapbookId.toString(), createdPage.getId(), updateRequest, user);
         })
         .map(updateResponse -> {
             context.assertTrue(updateResponse.isSuccess(), "Page update should have succeeded because the user got a lock");
@@ -200,7 +200,111 @@ public class ScrapbookServiceTest {
         .onComplete(context.asyncAssertSuccess());
     }
 
-    private Future<ScrapbookPageView> createRandomPage(final Integer index, final List<String> scrapbookId,
+
+
+    /**
+     * <u>GOAL</u> : Page cannot be updated by a user who does not have a lock on it.
+     *
+     * <u>STEPS</u> :
+     * <ol>
+     *     <li>Create user A and user B</li>
+     *     <li>A creates a scrapbook</li>
+     *     <li>A creates two pages and keep the locks on each page</li>
+     *     <li>B tries to start modifying a page</li>
+     *     <li>verify that the request is denied</li>
+     *     <li>B tries to update a page</li>
+     *     <li>verify that the request is denied</li>
+     *     <li>B tries to end modifying a page</li>
+     *     <li>verify that the request is denied</li>
+     *     <li>A releases page 2</li>
+     *     <li>B tries to start modifying a page</li>
+     *     <li>verify that the request is accepted and the version of the page is incremented</li>
+     *     <li>B tries to update a page</li>
+     *     <li>verify that the request is accepted and the page is updated</li>
+     *     <li>B tries to end modifying a page</li>
+     *     <li>verify that the request is accepted and the version of the page is incremented</li>
+     *     <li>B tries to update a page</li>
+     *     <li>verify that the request is denied</li>
+     * </ol>
+     * @param context Test context
+     */
+    @Test
+    public void testPageLockPreventUpdatingAPage(final TestContext context) {
+        final UserInfos userA = test.directory().generateUser("contributorLockA");
+        final UserInfos userB = test.directory().generateUser("contributorLockB");
+        final List<ScrapbookPageCreationRequest> pagesCreationRequest = new ArrayList<>();
+        final List<ScrapbookPageView> createdPages = new ArrayList<>();
+        final StringBuilder scrapbookId = new StringBuilder();
+        final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
+                createRandomLayers(), "coucou", "tata"
+        );
+        createScrapbook(userA, "testPageLockPreventUpdatingAPage", "subTitle")
+        .onSuccess(id -> scrapbookId.append(id))
+        .compose(e -> createRandomPage(1, scrapbookId, pagesCreationRequest, createdPages, userA))
+        .compose(id -> createRandomPage(2, scrapbookId, pagesCreationRequest, createdPages, userA))
+        // User A locks both pages
+        .compose(createdPage -> {
+            final AcquirePageLockRequest startModifRequest =
+                    new AcquirePageLockRequest(scrapbookId.toString(), createdPages.get(0).getId(), 0);
+            return scrapbookService.startModification(startModifRequest, userA);
+        })
+        .compose(createdPage -> {
+            final AcquirePageLockRequest startModifRequest =
+                    new AcquirePageLockRequest(scrapbookId.toString(), createdPages.get(1).getId(), 0);
+            return scrapbookService.startModification(startModifRequest, userA);
+        })
+        // User B tries to get a lock on page 1
+        .compose(createdPage -> {
+            final AcquirePageLockRequest startModifRequest =
+                    new AcquirePageLockRequest(scrapbookId.toString(), createdPages.get(0).getId(), 1);
+            return scrapbookService.startModification(startModifRequest, userB);
+        })
+        .onSuccess(modificationResponse -> context
+                .assertFalse(modificationResponse.isSuccess(), "User B should not be able to start modifying a page not owned")
+                .assertEquals(userA.getUserId(), modificationResponse.getPage().getLock().getOwnerId())
+                .assertEquals(ScrapbookService.ErrorCodes.ALREADY_LOCKED.getCode(), modificationResponse.getError()))
+
+        // User B tries to update page 1
+        .compose(createdPage -> scrapbookService.updatePage(scrapbookId.toString(), createdPages.get(0).getId(), updateRequest, userB).map(createdPage)
+            .onSuccess(e -> context.fail("User B should not be able to update page"))
+            .otherwise(th -> {
+                context.assertEquals(ScrapbookService.ErrorCodes.LOCK_NOT_OWNED.getCode(), th.getMessage(), "User B should see an error telling that the page is already locked");
+                return createdPage;
+            })
+        )
+        // User B tries to release lock of page 1
+        .compose(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), userB).mapEmpty()
+            .onSuccess(e -> context.fail("User B should not be able to release lock of page 1"))
+            .otherwise(th -> {
+                context.assertEquals(ScrapbookService.ErrorCodes.LOCK_NOT_OWNED.getCode(), th.getMessage(), "User B should see an error telling that the page is already locked");
+                return null;
+            })
+        )
+        // User A releases lock of page 1
+        .compose(createdPage -> scrapbookService.endModification(createdPages.get(0).getId(), userA))
+        .onSuccess(releasedPage -> {
+            context.assertEquals(2, releasedPage.getVersion(), "Version should have been incremented")
+                    .assertNull(releasedPage.getLock());
+        })
+        // User B tries to get a lock on page 1
+        .compose(createdPage -> {
+            final AcquirePageLockRequest startModifRequest =
+                    new AcquirePageLockRequest(scrapbookId.toString(), createdPages.get(0).getId(), 2);
+            return scrapbookService.startModification(startModifRequest, userB);
+        })
+        .onSuccess(modificationResponse -> context
+                .assertTrue(modificationResponse.isSuccess(), "User B should not be able to start modifying a page not owned")
+                .assertEquals(3, modificationResponse.getPage().getVersion()))
+        // User B tries to update page 1
+        .compose(createdPage -> scrapbookService.updatePage(scrapbookId.toString(), createdPages.get(0).getId(), updateRequest, userB))
+        .onSuccess(e -> context.assertEquals(4, e.getPage().getVersion(), "User B update should have incremented the version"))
+        // User B tries to release lock of page 1
+        .onSuccess(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), userB))
+        .onSuccess(e -> context.assertEquals(4, e.getPage().getVersion(), "User B lock release should not have incremented the version"))
+        .onComplete(context.asyncAssertSuccess());
+    }
+
+    private Future<ScrapbookPageView> createRandomPage(final Integer index, final StringBuilder scrapbookId,
                                                        final List<ScrapbookPageCreationRequest> pagesCreationRequest,
                                                        final List<ScrapbookPageView> createPages,
                                                        final UserInfos user) {
@@ -208,7 +312,7 @@ public class ScrapbookServiceTest {
         final String background = random.nextBoolean() ? "http://my.img.com/tutu.jpg" : null;
         final String backgroundColor = colors[random.nextInt(colors.length)];
         final ScrapbookPageCreationRequest request = new ScrapbookPageCreationRequest(
-                scrapbookId.get(0),
+                scrapbookId.toString(),
                 new ScrapbookPageCreationMetadata(index, createRandomLayers(), background, backgroundColor));
         pagesCreationRequest.add(targetIndex - 1, request);
         return scrapbookService.createPage(request, user).onSuccess(createdPage -> createPages.add(targetIndex - 1, createdPage));

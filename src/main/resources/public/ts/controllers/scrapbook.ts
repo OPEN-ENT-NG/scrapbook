@@ -84,7 +84,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 * @param {message} Message to translate. It can be a simple i18n key or a structured object with a key and its parameters.
 * @param {level} info, error, success
 **/
-function notifyMessageWithParameters(message: string | {key: string, parameters: [string]}, level: string) {
+function notifyMessageWithParameters(message: string | {key: string, parameters: [string]}, level: string = 'error') {
     if(message instanceof String) {
         notify[level](message);
     } else {
@@ -261,13 +261,14 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.scrapbook.pageIndex++;
 			$scope.scrapbook.newPage().then(() => {
 			    $scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
-			});
+			    $scope.safeApply();
+			}).catch(err => notifyMessageWithParameters(err));
 		};
 
 		$scope.duplicatePage = function () {
 			$scope.scrapbook.duplicatePage($scope.scrapbook.pageIndex).then(() => {
 			    $scope.goToIndex($scope.scrapbook.pageIndex + 1);
-			});
+			}).catch(err => notifyMessageWithParameters(err));
 		};
 
 		$scope.removePage = function (callback?: () => void){

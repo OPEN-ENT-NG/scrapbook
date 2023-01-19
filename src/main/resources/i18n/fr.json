@@ -52,6 +52,7 @@
   "scrapbook.pages.add": "Ajouter une page",
   "scrapbook.pages.duplicate": "Dupliquer la page",
   "scrapbook.pages.remove": "Supprimer la page",
+  "scrapbook.pages.add.after": "Ajouter une page à la suite",
   "scrapbook.placeholder.subtitle": "Veuillez saisir le sous-titre de votre cahier",
   "scrapbook.placeholder.title": "Veuillez saisir le titre de votre cahier",
   "scrapbook.read": "Consulter",

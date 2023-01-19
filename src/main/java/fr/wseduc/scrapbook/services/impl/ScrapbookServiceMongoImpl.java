@@ -330,7 +330,10 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		if(pageIndex == null || pageIndex < 0) {
 			modifier.push("pageOrder", pageId);
 		} else {
-			modifier.push("pageOrder", pageId, pageIndex);
+			// pageIndex that comes from the request is 1-based while pageOrder is
+			// a 0-based array so we need to substract 1 to pageIndex
+			final int indexOfPageInPageOrder = Math.max(0, pageIndex - 1);
+			modifier.push("pageOrder", pageId, indexOfPageInPageOrder);
 		}
 		// TODO EUR set ingest_job_state here
 		final JsonObject scrapbookQuery = MongoQueryBuilder.build(QueryBuilder.start("_id").is(scrapbookId));

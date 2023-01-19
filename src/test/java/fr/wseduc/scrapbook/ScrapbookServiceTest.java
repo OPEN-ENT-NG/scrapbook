@@ -72,15 +72,15 @@ public class ScrapbookServiceTest {
         createScrapbook(user, "testCreatePage", "subTitle")
         .compose(id -> {
             scrapbookId.add(id);
-            return createRandomPage(0, scrapbookId, pagesCreationRequest, createdPages, user);
+            return createRandomPage(1, scrapbookId, pagesCreationRequest, createdPages, user);
         })
-        .compose(createdPage -> assertCreatePageMatchCreationRequest(0, pagesCreationRequest, createdPage, user, 1, context))
-        .compose(pages -> createRandomPage(1, scrapbookId, pagesCreationRequest, createdPages, user))
-        .compose(createdPage -> assertCreatePageMatchCreationRequest(1, pagesCreationRequest, createdPage, user, 2, context))
-        .compose(pages -> createRandomPage(1, scrapbookId, pagesCreationRequest, createdPages, user))
-        .compose(createdPage -> assertCreatePageMatchCreationRequest(1, pagesCreationRequest, createdPage, user, 3, context))
+        .compose(createdPage -> assertCreatePageMatchCreationRequest(1, pagesCreationRequest, createdPage, user, 1, context))
+        .compose(pages -> createRandomPage(2, scrapbookId, pagesCreationRequest, createdPages, user))
+        .compose(createdPage -> assertCreatePageMatchCreationRequest(2, pagesCreationRequest, createdPage, user, 2, context))
+        .compose(pages -> createRandomPage(2, scrapbookId, pagesCreationRequest, createdPages, user))
+        .compose(createdPage -> assertCreatePageMatchCreationRequest(2, pagesCreationRequest, createdPage, user, 3, context))
         .compose(pages -> createRandomPage(null, scrapbookId, pagesCreationRequest, createdPages, user))
-        .compose(createdPage -> assertCreatePageMatchCreationRequest(3, pagesCreationRequest, createdPage, user, 4, context))
+        .compose(createdPage -> assertCreatePageMatchCreationRequest(4, pagesCreationRequest, createdPage, user, 4, context))
         .compose(e -> scrapbookService.getPages(new ScrapbookPageSearchRequest(scrapbookId.get(0), null, null, null), user))
         .compose(pages -> {
             final List<String> expectedOrderedPageIds = new ArrayList<>();
@@ -122,7 +122,7 @@ public class ScrapbookServiceTest {
         createScrapbook(user, "testNeedToLockBeforeEditing", "subTitle")
         .compose(id -> {
             scrapbookId.add(id);
-            return createRandomPage(0, scrapbookId, pagesCreationRequest, createdPages, user);
+            return createRandomPage(1, scrapbookId, pagesCreationRequest, createdPages, user);
         })
         .compose(createdPage -> {
             final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
@@ -162,7 +162,7 @@ public class ScrapbookServiceTest {
         createScrapbook(user, "testNeedToLockBeforeEditing", "subTitle")
         .compose(id -> {
             scrapbookId.add(id);
-            return createRandomPage(0, scrapbookId, pagesCreationRequest, createdPages, user);
+            return createRandomPage(1, scrapbookId, pagesCreationRequest, createdPages, user);
         })
         .compose(createdPage -> {
             final AcquirePageLockRequest startModifRequest =
@@ -204,14 +204,14 @@ public class ScrapbookServiceTest {
                                                        final List<ScrapbookPageCreationRequest> pagesCreationRequest,
                                                        final List<ScrapbookPageView> createPages,
                                                        final UserInfos user) {
-        final int targetIndex = index == null ? pagesCreationRequest.size() : index;
+        final int targetIndex = index == null ? pagesCreationRequest.size() + 1 : index;
         final String background = random.nextBoolean() ? "http://my.img.com/tutu.jpg" : null;
         final String backgroundColor = colors[random.nextInt(colors.length)];
         final ScrapbookPageCreationRequest request = new ScrapbookPageCreationRequest(
                 scrapbookId.get(0),
                 new ScrapbookPageCreationMetadata(index, createRandomLayers(), background, backgroundColor));
-        pagesCreationRequest.add(targetIndex, request);
-        return scrapbookService.createPage(request, user).onSuccess(createdPage -> createPages.add(targetIndex, createdPage));
+        pagesCreationRequest.add(targetIndex - 1, request);
+        return scrapbookService.createPage(request, user).onSuccess(createdPage -> createPages.add(targetIndex - 1, createdPage));
     }
 
     private Future<List<ScrapbookPageView>> assertCreatePageMatchCreationRequest(
@@ -219,7 +219,7 @@ public class ScrapbookServiceTest {
             final ScrapbookPageView createdPage, final UserInfos user,
             final int nbPages,
             final TestContext context) {
-        final ScrapbookPageCreationRequest page = pagesCreationRequest.get(pageIndex);
+        final ScrapbookPageCreationRequest page = pagesCreationRequest.get(pageIndex - 1);
         context.assertEquals(0, createdPage.getVersion());
         assertSameScrapbookData(page, createdPage, context);
         return scrapbookService.getPages(
@@ -227,7 +227,7 @@ public class ScrapbookServiceTest {
             user
         ).onSuccess(pages -> {
             context.assertEquals(nbPages, pages.size(), "Scrapbook should have " + nbPages +  " page(s)");
-            assertSameScrapbookData(pagesCreationRequest.get(pageIndex), pages.get(pageIndex), context);
+            assertSameScrapbookData(pagesCreationRequest.get(pageIndex - 1), pages.get(pageIndex - 1), context);
         });
     }
 

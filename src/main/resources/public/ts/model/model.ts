@@ -288,7 +288,7 @@ scrapbook.Scrapbook.prototype.newPage = function(newPage) {
 			page.index ++;
 		}
 	});
-	this.pages.splice(this.pageIndex, 0, newPage);
+	this.pages.splice(this.pageIndex - 1, 0, newPage);
      return new Promise((resolve, reject) => {
         this.http.post(`/scrapbook/${this._id}/pages`, newPage)
         .then(response => {

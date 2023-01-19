@@ -16,6 +16,7 @@
 					<button ng-click="duplicatePage();saveScrapbook()"><i18n>scrapbook.pages.duplicate</i18n></button>
 					<button ng-click="openCopyPageDialog()" ng-if="scrapbook.pageIndex > 0"><i18n>copy.page</i18n></button>
 					<button ng-click="removePage()"><i18n>scrapbook.pages.remove</i18n></button>
+					<button ng-click="newPage()"><i18n>scrapbook.pages.add.after</i18n></button>
 				</resource-right>
 				<a class="button" ng-href="/scrapbook/print#/print-scrapbook/[[scrapbook._id]]" target="_blank" translate content="print" workflow="scrapbook.print"></a>
 			</plus>

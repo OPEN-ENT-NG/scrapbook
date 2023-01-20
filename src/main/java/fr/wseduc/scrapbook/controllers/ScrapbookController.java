@@ -523,7 +523,23 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		final String pageId = request.params().get("scrapbookPageId");
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
 			scrapbookService.keepAlive(pageId, userInfos)
-					.onSuccess(status -> Renders.render(request, status))
+					.onSuccess(status -> {
+						if(status.isSuccess()) {
+							Renders.render(request, status);
+						} else {
+							final int code;
+							if (ScrapbookService.ErrorCodes.LOCK_NOT_OWNED.getCode().equals(status.getError())) {
+								code = HttpResponseStatus.UNAUTHORIZED.code();
+							} else if (ScrapbookService.ErrorCodes.NOT_LOCKED.getCode().equals(status.getError())) {
+								code = HttpResponseStatus.BAD_REQUEST.code();
+							} else if (ScrapbookService.ErrorCodes.LOCK_GONE.getCode().equals(status.getError())) {
+								code = HttpResponseStatus.GONE.code();
+							} else {
+								code = HttpResponseStatus.INTERNAL_SERVER_ERROR.code();
+							}
+							render(request, status, code);
+						}
+					})
 					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
 			eventHelper.onAccess(request);
 		});

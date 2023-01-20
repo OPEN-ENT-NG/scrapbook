@@ -18,7 +18,6 @@ import fr.wseduc.webutils.Server;
 import io.vertx.core.*;
 import io.vertx.core.eventbus.EventBus;
 import io.vertx.core.eventbus.Message;
-import io.vertx.core.json.Json;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.core.logging.Logger;
@@ -724,6 +723,11 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	private ScrapbookPageView toPageView(final JsonObject document) {
 		if(document == null) {
 			return null;
+		}
+		final JsonObject lock = document.getJsonObject("lock");
+		if(lock != null && isLockExpired(lock)) {
+			// Do not send lock information to the user if the lock has expired
+			document.remove("lock");
 		}
 		return document.mapTo(ScrapbookPageView.class);
 	}

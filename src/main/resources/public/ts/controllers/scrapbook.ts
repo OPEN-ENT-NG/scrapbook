@@ -6,6 +6,7 @@ import { MainControllerScope } from "./main";
 declare var jQuery;
 
 const workspaceService = workspace.v2.service;
+const MAX_ATTEMPT_RELOAD_PAGE = 3;
 
 export interface ScrapbookControllerScope extends MainControllerScope {
 	display: {
@@ -32,7 +33,6 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	copyPageIn(): void;
 	newPage(): void;
 	duplicatePage(): void;
-	goToIndex(index: number): void;
 	removePage(): void;
 	previousPage(): void;
 	nextPage(): void;
@@ -52,7 +52,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	getCoverColor(): string;
 	openVideoDialog(): void;
 	addAudioLayer(): void;
-	editScrapbook(): void;
+	editScrapbook(nbAttempts?: number): void;
 	viewScrapbook(): void;
 	editCurrentScrapbook(): void;
 	removeIcon(): void;
@@ -80,6 +80,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	loadCurrentPage(): void;
 	swithToEditionModeIfLockOwned(): void;
 	userPromise: Promise<any>;
+	onKeepAliveInterrupted(shouldReloadPage:boolean, nbAttempts:number): void;
 }
 /**
 * Translate a message, inject parameters if they are present and notify the user.
@@ -466,7 +467,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.layers.addLayer(layer);
 		};
 
-		$scope.editScrapbook = function () {
+		$scope.editScrapbook = function (nbAttemptsEditScrapbook: number = 0) {
             //enable tracking
             let onPageFetched;
             if ($scope.scrapbook.pageIndex === 0) {
@@ -478,7 +479,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                 onPageFetched = Promise.resolve();
             }
             onPageFetched.then(() => {
-                $scope.scrapbook.startPageModification($scope.scrapbook.pageIndex).then(() => {
+                $scope.scrapbook.startPageModification($scope.scrapbook.pageIndex, reload => $scope.onKeepAliveInterrupted(reload, nbAttemptsEditScrapbook)).then(() => {
                     var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
                     $scope.layers = page.layers;
                     $scope.editing = true;
@@ -488,6 +489,16 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                 }).catch(err => notifyMessageWithParameters(err, 'error'));
             });
 		};
+
+		$scope.onKeepAliveInterrupted = function(needPageReload: boolean, nbAttemptsEditScrapbook: number) {
+		    let tryToEditSamePageAgain = needPageReload && nbAttemptsEditScrapbook < MAX_ATTEMPT_RELOAD_PAGE;
+		    if(tryToEditSamePageAgain) {
+                $scope.editScrapbook(nbAttemptsEditScrapbook + 1);
+            } else {
+		        $scope.editing = false;
+		        $scope.$parent.openView('viewer', 'scrapbook');
+            }
+		}
 
 		$scope.viewScrapbook = function () {
 		    let saveScrapbookPromise: Promise<void>;

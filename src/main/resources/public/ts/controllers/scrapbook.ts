@@ -278,9 +278,9 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.openView('confirm-remove', 'lightbox');
 			$rootScope.confirm = function () {
 				$scope.scrapbook.removePage($scope.scrapbook.pageIndex).then(() => {
+                    $scope.openView('', 'lightbox');
 				    notify.success('scrapbook.page.delete.success');
                     $scope.previousPage();
-                    $scope.openView('', 'lightbox');
                     callback && callback();
 				}).catch(err => {
 				    notify.error('scrapbook.page.delete.error');

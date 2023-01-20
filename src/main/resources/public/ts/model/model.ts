@@ -13,6 +13,7 @@ interface ScrapbookModelModel extends BaseModel{
 const model = baseModel as ScrapbookModelModel;
 const drawzoneW = 790, drawzoneH = 575;
 const onScrapbookChanges = new rx.Subject();
+const keepAliveDelay = 60000;
 function createPropertyFromExample<T>(example:T, updateProperty="lastUpdate"):T{
 	const object:any = {};
 	for(const name in example){
@@ -401,18 +402,19 @@ scrapbook.Scrapbook.prototype.create = function(cb){
 	}.bind(this));
 };
 
-scrapbook.Scrapbook.prototype.startKeepAlive = function(pageIndex) {
+/**
+* @param {pageIndex} Index (1-based) of the page whose lock we want to keep
+* @param {onKeepAliveInterrupted} Callback which will be called when the lock cannot be kept anymore with the error code
+* as the 1st parameter and a boolean indicating if the page should be reloaded as the 2nd parameter
+**/
+scrapbook.Scrapbook.prototype.startKeepAlive = function(pageIndex, onKeepAliveInterrupted: ((errorMsg:string, reload:boolean) => any)) {
     this.stopKeepAlive();
     const page = this.getPage(pageIndex);
     let promiseModification;
     if(page) {
         const pageId = page.id;
-        this._keepAliveHandle = setInterval(() => {
-            this.http.post(`/scrapbook/${this._id}/pages/${pageId}/keep-alive`, {})
-            .catch(error =>  {
-                console.error(error);
-            });
-        }, 10000);
+        this._keepAliveHandle = pageId;
+        setTimeout(() => this._doKeepAlive(pageId, onKeepAliveInterrupted), keepAliveDelay);
     } else {
         // TODO JBE what should I do here ?
         promiseModification = Promise.reject("not.implemented"); // TODO JBE
@@ -421,12 +423,38 @@ scrapbook.Scrapbook.prototype.startKeepAlive = function(pageIndex) {
 
 scrapbook.Scrapbook.prototype.stopKeepAlive = function(pageIndex) {
     if(this._keepAliveHandle) {
-        clearInterval(this._keepAliveHandle);
         this._keepAliveHandle = null;
     }
 }
 
-scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex) {
+scrapbook.Scrapbook.prototype._doKeepAlive = function(pageId, onKeepAliveInterrupted: ((errorMsg:string, reload:boolean) => any)) {
+    if(this._keepAliveHandle === pageId) {
+        this.http.post(`/scrapbook/${this._id}/pages/${pageId}/keep-alive`, {})
+        .then(() => setTimeout(() => this._doKeepAlive(pageId, onKeepAliveInterrupted), keepAliveDelay))
+        .catch(error =>  {
+            const response = error.response || {};
+            const status = response.status;
+            const data = response.data || {};
+            const errorMsg = data.error || data.message || '';
+            if (errorMsg === 'scrapbook.deleted' || errorMsg === 'scrapbook.page.not.found') {
+                console.warn("Stopping keep alive because page has disappeared", errorMsg);
+                onKeepAliveInterrupted && onKeepAliveInterrupted(errorMsg, false)
+            } else if(errorMsg === 'not.locked' || errorMsg === 'lock.gone') {
+                console.warn("Stopping keep alive because the lock is not ours ", errorMsg);
+                // Update page and get out of edit mode
+                onKeepAliveInterrupted && onKeepAliveInterrupted(errorMsg, true)
+            } else {
+                setTimeout(() => this._doKeepAlive(pageId, onKeepAliveInterrupted), keepAliveDelay)
+            }
+        });
+    }
+}
+/**
+* @param {pageIndex} Index (1-based) of the page to modify
+* @param {onLockLost} Function to call when the lock could not be kept alive. It takes as a first parameter a boolean
+* indicating if the page should be reloaded or not
+**/
+scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex: number, onLockLost: (reloadPage:boolean) => void) {
     const myPage = this.getPage(pageIndex);
     let promiseModification;
     const pageId = myPage.id;
@@ -435,11 +463,11 @@ scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex) {
         promiseModification = new Promise<void>((resolve, reject) => {
             this.http.post(`/scrapbook/${this._id}/pages/${pageId}/start-modification`, pageVersion)
             .then(response => {
-                this.startKeepAlive(pageIndex);
+                this.startKeepAlive(pageIndex, (errorMsg, shouldReload) => onLockLost && onLockLost(shouldReload));
                 this.guardObjectReset();
                 resolve();
             })
-            .catch(error =>  this.handlePageUpsertResponse(error, resolve, reject));
+            .catch(error =>  this.handlePageUpsertResponse(error, resolve, reject, onLockLost));
         });
     } else {
         promiseModification = Promise.reject("scrapbook.page.does.not.exist"); // TODO JBE
@@ -447,7 +475,7 @@ scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex) {
     return promiseModification;
 };
 
-scrapbook.Scrapbook.prototype.handlePageUpsertResponse = function(error, resolve, reject) {
+scrapbook.Scrapbook.prototype.handlePageUpsertResponse = function(error, resolve, reject, onLockLost: (reloadPage:boolean) => void = null) {
     const response = error.response || {};
     const status = response.status;
     const data = response.data || {};
@@ -458,7 +486,7 @@ scrapbook.Scrapbook.prototype.handlePageUpsertResponse = function(error, resolve
         let indexOfPage = _.findIndex(this.pages.all, {'id': page.id});
         this.pages[indexOfPage] = page;
         this.pages.all[indexOfPage] = page;
-        this.startPageModification(this.pageIndex).then(resolve).catch(reject);
+        this.startPageModification(this.pageIndex, onLockLost).then(resolve).catch(reject);
     } else if(errorMsg === 'already.locked'){
          reject({
             key: 'scrapbook.page.already.locked',

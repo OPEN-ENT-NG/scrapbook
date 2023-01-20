@@ -418,6 +418,7 @@ scrapbook.Scrapbook.prototype.startKeepAlive = function(pageIndex) {
         promiseModification = Promise.reject("not.implemented"); // TODO JBE
     }
 }
+
 scrapbook.Scrapbook.prototype.stopKeepAlive = function(pageIndex) {
     if(this._keepAliveHandle) {
         clearInterval(this._keepAliveHandle);
@@ -435,6 +436,7 @@ scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex) {
             this.http.post(`/scrapbook/${this._id}/pages/${pageId}/start-modification`, pageVersion)
             .then(response => {
                 this.startKeepAlive(pageIndex);
+                this.guardObjectReset();
                 resolve();
             })
             .catch(error =>  this.handlePageUpsertResponse(error, resolve, reject));
@@ -444,6 +446,7 @@ scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex) {
     }
     return promiseModification;
 };
+
 scrapbook.Scrapbook.prototype.handlePageUpsertResponse = function(error, resolve, reject) {
     const response = error.response || {};
     const status = response.status;

@@ -330,10 +330,8 @@ scrapbook.Scrapbook.prototype.removePage = function(pageIndex){
         if(pageToDelete) {
             this.http.delete(`/scrapbook/${this._id}/pages/${pageToDelete.id}`)
             .then(response => {
-                this.pages.all = this.pages.reject(function(page){
-                    return page.index === pageIndex;
-                });
-                this.pages.forEach(function(page){
+                this.pages.removeAt(pageIndex - 1);
+                this.pages.all.forEach(function(page){
                     if(page.index > pageIndex){
                         page.index --;
                     }

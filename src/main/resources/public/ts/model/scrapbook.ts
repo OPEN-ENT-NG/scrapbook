@@ -105,7 +105,7 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
     async save() {
         if (this._id) {
             const { title, subTitle, coverColor, icon, pages, trashed } = this;
-            await this.update({ title, subTitle, coverColor, icon, pages, trashed } as any);
+            await this.update({ title, subTitle, coverColor, icon, trashed } as any);
         }
         else {
             const { title, subTitle, coverColor, icon } = this;

@@ -18,13 +18,16 @@ import fr.wseduc.webutils.Server;
 import io.vertx.core.*;
 import io.vertx.core.eventbus.EventBus;
 import io.vertx.core.eventbus.Message;
+import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
 import org.entcore.common.mongodb.MongoDbResult;
+import org.entcore.common.notification.TimelineHelper;
 import org.entcore.common.service.impl.MongoDbCrudService;
 import org.entcore.common.user.UserInfos;
+import org.entcore.common.user.UserUtils;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -53,14 +56,20 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	private final MongoDb mongo;
 	private final EventBus eb;
 	private final long lockDelay;
+	private final long delayBetwenNotifications;
 	private final ScrapbookMetricsRecorder metricsRecorder;
+	private final String pathPrefix;
+	private final TimelineHelper notificationHelper;
 
-	public ScrapbookServiceMongoImpl(JsonObject config, Vertx vertx) {
+	public ScrapbookServiceMongoImpl(JsonObject config, Vertx vertx, final String pathPrefix, final TimelineHelper notification) {
 		super(Scrapbook.SCRAPBOOK_COLLECTION);
 		this.mongo = MongoDb.getInstance();
 		this.eb = Server.getEventBus(vertx);
 		this.lockDelay = config.getLong("lock-delay", TimeUnit.MINUTES.toMillis(10));
+		this.delayBetwenNotifications = config.getLong("notifications-delay", TimeUnit.MINUTES.toMillis(10));
 		this.metricsRecorder = ScrapbookMetricsRecorderFactory.getRecorder();
+		this.pathPrefix = pathPrefix;
+		this.notificationHelper = notification;
 	}
 
 	@Override
@@ -373,7 +382,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	}
 
 	private JsonObject addCreationMetadata(JsonObject pageDocument) {
-		final long now = currentTimeMillis();
+		final JsonObject now = MongoDb.now();
 		pageDocument.put("created", now)
 				.put("modified", now)
 				.put("version", 0);
@@ -444,48 +453,59 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	}
 
 	@Override
-	public Future<ScrapbookDeletePageResponse> deleteScrapbookPage(final String scrapbookId, final String pageId, final UserInfos userInfos) {
+	public Future<ScrapbookDeletePageResponse> deleteScrapbookPage(final String scrapbookId, final String pageId,
+																   final UserInfos userInfos,
+																   final HttpServerRequest request) {
+
 		final Promise<ScrapbookDeletePageResponse> promise = Promise.promise();
-		CompositeFuture.join(
-				doDeleteScrapbookPageFromScrapbookPageOrder(scrapbookId, pageId, userInfos),
-				doDeleteScrapbookPage(scrapbookId, pageId)
-		).onComplete(results -> {
-			final ScrapbookDeletePageResponse response;
-			if(results.succeeded()) {
-				final ScrapbookPageOrderAndVersion scrapbookInformations = results.result().resultAt(0);
-				final long version = scrapbookInformations.getVersion();
-				final List<String> pageOrder = scrapbookInformations.getPageOrder();
-				// TODO EUR publish
-				response = ScrapbookDeletePageResponse.ok();
-			} else {
-				response = ScrapbookDeletePageResponse.error(ErrorCodes.UNKNOWN_ERROR);
-			}
-			promise.complete(response);
-		});
+		findScrapbookById(scrapbookId).onSuccess(scrapbook -> {
+			final JsonObject modified = scrapbook.getJsonObject("modified");
+			CompositeFuture.join(
+					doDeleteScrapbookPageFromScrapbookPageOrder(scrapbookId, pageId, userInfos),
+					doDeleteScrapbookPage(scrapbookId, pageId)
+			).onComplete(results -> {
+				final ScrapbookDeletePageResponse response;
+				if(results.succeeded()) {
+					final ScrapbookPageOrderAndVersion scrapbookInformations = results.result().resultAt(0);
+					final long version = scrapbookInformations.getVersion();
+					final List<String> pageOrder = scrapbookInformations.getPageOrder();
+					// TODO EUR publish
+					response = ScrapbookDeletePageResponse.ok();
+				} else {
+					response = ScrapbookDeletePageResponse.error(ErrorCodes.UNKNOWN_ERROR);
+				}
+				promise.complete(response);
+				this.notifyUpdate(scrapbook, modified, userInfos, request);
+			});
+		}).onFailure(promise::fail);
 		return promise.future();
 	}
 
 	@Override
 	public Future savePageOrder(final String scrapbookId,
 							   final List<String> pageOrder,
-							   final UserInfos user) {
+							   final UserInfos user,
+								final HttpServerRequest request) {
 		final Promise<Void> promise = Promise.promise();
-		final JsonObject scrapbookMatcher = createUntrashedScrapbookMatcherById(scrapbookId);
-		final MongoUpdateBuilder modifier = createModifierBuilder(user)
-				.set("pageOrder", pageOrder);
-		final JsonObject scrapbookFields = new JsonObject().put("pageOrder", 1);
-		mongo.findAndModify(SCRAPBOOK_COLLECTION, scrapbookMatcher, modifier.build(), null, scrapbookFields, message -> {
-			final JsonObject body = message.body();
-			if (isOk(body)) {
-				logger.info("Scrapbook " + scrapbookId + " order has been modified");
-				final JsonObject result = body.getJsonObject("result");
-				// TODO EUR use result to push modifications to explorer plugin
-				promise.complete();
-			} else {
-				logger.warn("Scrapbook page order could not be modified for scrapbook " + scrapbookId + " : " + body);
-				promise.fail(toErrorStr(body));
-			}
-		});
+		findScrapbookById(scrapbookId).onSuccess(scrapbook -> {
+			final JsonObject modified = scrapbook.getJsonObject("modified");
+			final JsonObject scrapbookMatcher = createUntrashedScrapbookMatcherById(scrapbookId);
+			final MongoUpdateBuilder modifier = createModifierBuilder(user)
+					.set("pageOrder", pageOrder);
+			final JsonObject scrapbookFields = new JsonObject().put("pageOrder", 1);
+			mongo.findAndModify(SCRAPBOOK_COLLECTION, scrapbookMatcher, modifier.build(), null, scrapbookFields, message -> {
+				final JsonObject body = message.body();
+				if (isOk(body)) {
+					logger.info("Scrapbook " + scrapbookId + " order has been modified");
+					// TODO EUR use result to push modifications to explorer plugin
+					promise.complete();
+					this.notifyUpdate(scrapbook, modified, user, request);
+				} else {
+					logger.warn("Scrapbook page order could not be modified for scrapbook " + scrapbookId + " : " + body);
+					promise.fail(toErrorStr(body));
+				}
+			});
+		}).onFailure(promise::fail);
 		return promise.future();
 	}
 
@@ -734,10 +754,11 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	@Override
 	public Future<ScrapbookPageUpdateResponse> updatePage(final String scrapbookId, final String scrapbookPageId,
-							final ScrapbookPageUpdateRequest updateRequest,
-							final UserInfos userInfos) {
+														  final ScrapbookPageUpdateRequest updateRequest,
+														  final UserInfos userInfos, HttpServerRequest request) {
 		return findScrapbookById(scrapbookId)
 			.compose(scrapbook ->  {
+				final JsonObject lastModified = scrapbook.getJsonObject("modified");
 				final Future<ScrapbookPageUpdateResponse> updatePageFuture;
 				if(scrapbook.getInteger("trashed") == 1) {
 					updatePageFuture = failedFuture(ErrorCodes.SCRAPBOOK_DELETED.getCode());
@@ -755,8 +776,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 							} else {
 								recreateLock = false;
 							}
-							future = this.doUpdateLockedPage(scrapbookPageId, updateRequest, recreateLock, userInfos)
+							future = this.doUpdateLockedPage(scrapbookId, scrapbookPageId, updateRequest, recreateLock, userInfos)
 									.map(pageData -> ScrapbookPageUpdateResponse.ok(toPageView(pageData)))
+									.onSuccess(e -> this.notifyUpdate(scrapbook, lastModified, userInfos, request))
 									.otherwise(th -> {
 										logger.error("Could not update scrapbook page", th);
 										return ScrapbookPageUpdateResponse.error(ErrorCodes.UPDATE_ERROR);
@@ -772,10 +794,92 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 			});
 	}
 
-	private Future<JsonObject> doUpdateLockedPage(final String scrapbookPageId,
-																   final ScrapbookPageUpdateRequest updateRequest,
-																   final boolean recreateLock,
-																   final UserInfos userInfos) {
+	public Future<Void> doNotifyUpdate(final JsonObject scrapbook,
+									 final UserInfos modifier,
+									 final HttpServerRequest request) {
+		final String ownerId = scrapbook.getJsonObject("owner", new JsonObject()).getString("userId");
+		final boolean isOwner = modifier.getUserId().equals(ownerId);
+		final JsonArray sharedArray = scrapbook.getJsonArray("shared", new JsonArray());
+
+		final List<String> recipients = new ArrayList<>();
+		//Notify the owner of the change
+		if (ownerId != null && !isOwner) {
+			recipients.add(ownerId);
+		}
+
+		final JsonObject params = new JsonObject()
+				.put("resourceUri", pathPrefix + "#/view-scrapbook/" + scrapbook.getString("_id", ""))
+				.put("resourceName", scrapbook.getString("name", ""))
+				.put("disableAntiFlood", false);
+
+		final List<Future> recipientsNotifiers = new ArrayList<>();
+
+		for (Object j : sharedArray) {
+			final JsonObject json = (JsonObject) j;
+			final String userId = json.getString("userId");
+			//Check if the contributor is causing the change (don't notify)
+			if (userId != null && !modifier.getUserId().equals(userId)) {
+				recipients.add(userId);
+			} else {
+				final String groupId = json.getString("groupId");
+				if (groupId != null) {
+					final Promise<Void> promiseExpandGroup = Promise.promise();
+					UserUtils.findUsersInProfilsGroups(groupId, eb, modifier.getUserId(), false, event -> {
+						if (event != null) {
+							for (Object o : event) {
+								if (!(o instanceof JsonObject)) continue;
+								JsonObject j1 = (JsonObject) o;
+								String id = j1.getString("id");
+								recipients.add(id);
+							}
+						}
+						promiseExpandGroup.complete();
+					});
+					recipientsNotifiers.add(promiseExpandGroup.future());
+				}
+			}
+		}
+		final Promise<Void> promise = Promise.promise();
+		CompositeFuture.all(recipientsNotifiers).onSuccess(results -> {
+			promise.complete();
+			notificationHelper.notifyTimeline(
+					request,
+					"scrapbook.modified",
+					modifier,
+					recipients,
+					scrapbook.getString("_id", ""),
+					params);
+		}).onFailure(promise::fail);
+		return promise.future();
+	}
+
+	public Future<Boolean> notifyUpdate(final JsonObject scrapbook,
+									 final JsonObject lastModified,
+									 final UserInfos modifier,
+									 final HttpServerRequest request) {
+		if(shouldNotifyOfScrapbookUpdate(lastModified)) {
+			return doNotifyUpdate(scrapbook, modifier, request).map(true);
+		} else {
+			return Future.succeededFuture(false);
+		}
+	}
+
+	private boolean shouldNotifyOfScrapbookUpdate(JsonObject lastModified) {
+		final boolean shouldNotify;
+		if(lastModified == null) {
+			shouldNotify = true;
+		} else {
+			final long lastModify = lastModified.getLong("$date", 0L);
+			shouldNotify = (currentTimeMillis() - lastModify) > delayBetwenNotifications;
+		}
+		return shouldNotify;
+	}
+
+	private Future<JsonObject> doUpdateLockedPage(final String scrapbookId,
+												  final String scrapbookPageId,
+												  final ScrapbookPageUpdateRequest updateRequest,
+												  final boolean recreateLock,
+												  final UserInfos userInfos) {
 		final long now = currentTimeMillis();
 		final Promise<JsonObject> futurePage = Promise.promise();
 		final QueryBuilder query = QueryBuilder.start("_id").is(scrapbookPageId);
@@ -791,20 +895,33 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		// TODO JBE change this mapping
 		modifier.set("layers", new JsonArray(updateRequest.getLayers().stream().map(JsonObject::mapFrom).collect(toList())));
 		modifier.inc("version", 1);
+		final Promise<JsonObject> promiseScrapbookUpdate = Promise.promise();
+		final Promise<JsonObject> promiseScrapbookPageUpdate = Promise.promise();
+		mongo.update(SCRAPBOOK_COLLECTION, MongoQueryBuilder.build(QueryBuilder.start("_id").is(scrapbookId)),
+				createModifierBuilder(userInfos).build(), MongoDbResult.validActionResultHandler(handler -> {
+					if(handler.isLeft()) {
+						promiseScrapbookUpdate.fail(handler.left().getValue());
+					} else {
+						promiseScrapbookUpdate.complete(handler.right().getValue());
+					}
+				}));
 		mongo.update(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(query), modifier.build(),
-			MongoDbResult.validActionResultHandler(handler -> {
-				if(handler.isLeft()) {
-					futurePage.fail(handler.left().getValue());
+				MongoDbResult.validActionResultHandler(handler -> {
+					if(handler.isLeft()) {
+						promiseScrapbookPageUpdate.fail(handler.left().getValue());
+					} else {
+						promiseScrapbookPageUpdate.complete(handler.right().getValue());
+					}
+				}));
+		CompositeFuture.all(promiseScrapbookUpdate.future(), promiseScrapbookPageUpdate.future()).compose(results ->
+			findScrapbookPageById(scrapbookPageId).onComplete(e -> {
+				if(e.succeeded()) {
+					futurePage.complete(e.result());
 				} else {
-					findScrapbookPageById(scrapbookPageId).onComplete(e -> {
-						if(e.succeeded()) {
-							futurePage.complete(e.result());
-						} else {
-							futurePage.fail(e.cause());
-						}
-					});
+					futurePage.fail(e.cause());
 				}
-		}));
+			})
+		).onFailure(futurePage::fail);
 		return futurePage.future();
 	}
 	@JsonIgnoreProperties(ignoreUnknown = true)
@@ -831,7 +948,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	private MongoUpdateBuilder createModifierBuilder(final UserInfos userInfos) {
 		return new MongoUpdateBuilder()
 				.inc("version", 1)
-				.set("modified", currentTimeMillis());
+				.set("modified", MongoDb.now());
 	}
 
 	/**

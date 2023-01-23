@@ -4,6 +4,7 @@ import fr.wseduc.scrapbook.to.*;
 import fr.wseduc.webutils.Either;
 import io.vertx.core.Future;
 import io.vertx.core.Handler;
+import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import org.entcore.common.user.UserInfos;
@@ -39,14 +40,18 @@ public interface ScrapbookService {
 	Future<ScrapbookPageView> endModification(final String scrapbookPageId, final UserInfos userInfos);
 
 	Future<ScrapbookPageUpdateResponse> updatePage(final String scrapbookId, final String scrapbookPageId, final ScrapbookPageUpdateRequest updateRequest,
-							final UserInfos userInfos);
+												   final UserInfos userInfos, HttpServerRequest request);
 
 	Future<KeepAliveResponse> keepAlive(String pageId, UserInfos userInfos);
 
-	Future<ScrapbookDeletePageResponse> deleteScrapbookPage(final String scrapbookId, final String pageId, UserInfos userInfos);
+	Future<ScrapbookDeletePageResponse> deleteScrapbookPage(final String scrapbookId, final String pageId, UserInfos userInfos, HttpServerRequest request);
 
-	Future savePageOrder(final String scrapbookId, final List<String> pageOrder, final UserInfos resultAt);
+	Future savePageOrder(final String scrapbookId, final List<String> pageOrder, final UserInfos userInfos, final HttpServerRequest request);
 
+	Future<Boolean> notifyUpdate(final JsonObject scrapbook,
+										final JsonObject lastModified,
+										final UserInfos modifier,
+										final HttpServerRequest request);
 
 	enum ErrorCodes {
 		ACQUIRE_LOCK_FAILED("lock.acquire.failed"),

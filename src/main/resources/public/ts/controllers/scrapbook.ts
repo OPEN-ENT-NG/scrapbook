@@ -157,6 +157,18 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 			}
 		});
+
+		const loadCurrentUser = () => {
+            if(!$scope.userPromise) {
+                $scope.userPromise = new Promise((resolve, reject) => {
+                    $http.get('/userbook/api/person').then(data => {
+                        resolve(data.data.result[0]);
+                    })
+                });
+            }
+            return $scope.userPromise;
+        }
+
 		$scope.getPagesForSorting = () => {
 			return $scope.scrapbook.pages.all.slice(0);
 		}
@@ -348,7 +360,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		$scope.swithToEditionModeIfLockOwned = function() {
 		    if (!$scope.editing) {
                 const page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
-                $scope.userPromise.then(me => {
+                loadCurrentUser().then(me => {
                     if (page && page.lock && page.lock.ownerId === me.id) {
                         $scope.editScrapbook();
                     }
@@ -617,14 +629,6 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.display.resizeThickness = ui.breakpoints.checkMaxWidth("tablette") ? 50 : undefined;
 			$scope.safeApply();
 		};
-
-		const loadCurrentUser = () => {
-            $scope.userPromise = new Promise((resolve, reject) => {
-                $http.get('/userbook/api/person').then(data => {
-                    resolve(data.data.result[0]);
-                })
-            });
-		}
 
 		setResizeThickness();
 		loadCurrentUser();

@@ -96,7 +96,6 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
             }
         }
     }
-
     async getPages() {
         return this.http.get(`/scrapbook/${this._id}/pages`)
                         .then(response => response.data);

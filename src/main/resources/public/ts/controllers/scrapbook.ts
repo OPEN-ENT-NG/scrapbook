@@ -498,7 +498,11 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                     $scope.scrapbook.trackingEvent.disabled = false;
                     $rootScope.pageIndex = $scope.scrapbook.pageIndex;
                     $scope.$parent.openView('editor', 'scrapbook');
-                }).catch(err => notifyMessageWithParameters(err, 'error'));
+                }).catch(err => {
+                    $scope.editing = false;
+                    notifyMessageWithParameters(err, 'error');
+                    $scope.viewScrapbook();
+                });
             });
 		};
 
@@ -515,18 +519,17 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		$scope.viewScrapbook = function () {
 		    let saveScrapbookPromise: Promise<void>;
 		    if($scope.editing) {
-		        saveScrapbookPromise = $scope.saveScrapbookPage();
+		        saveScrapbookPromise = $scope.saveScrapbookPage()
+		            .then(() => $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex));
 		    } else {
 		        saveScrapbookPromise = Promise.resolve();
 		    }
 		    saveScrapbookPromise.then(() => {
-                $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex).then(() => {
-                    $scope.editing = false;
-                    $scope.scrapbook.trackingEvent.disabled = true;
-                    $rootScope.pageIndex = $scope.scrapbook.pageIndex;
-                    $scope.$parent.openView('viewer', 'scrapbook');
-                });
-		    });
+                $scope.editing = false;
+                $scope.scrapbook.trackingEvent.disabled = true;
+                $rootScope.pageIndex = $scope.scrapbook.pageIndex;
+                $scope.$parent.openView('viewer', 'scrapbook');
+            });
 		};
 
 		$scope.editCurrentScrapbook = function () {

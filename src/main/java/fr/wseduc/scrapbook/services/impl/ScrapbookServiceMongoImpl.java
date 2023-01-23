@@ -438,6 +438,8 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		mongo.findOne(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(QueryBuilder.start("_id").is(id)), MongoDbResult.validResultHandler(handler -> {
 			if(handler.isLeft()) {
 				futureScrapbookPage.fail(handler.left().getValue());
+			} else if(!handler.right().getValue().containsKey("_id")) {
+				futureScrapbookPage.fail(ErrorCodes.SCRAPBOOK_PAGE_NOT_FOUND.getCode());
 			} else {
 				futureScrapbookPage.complete(handler.right().getValue());
 			}

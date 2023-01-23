@@ -26,11 +26,11 @@ import org.entcore.common.events.EventHelper;
 import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
+import org.entcore.common.notification.TimelineHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.vertx.core.CompositeFuture.all;
 import static org.entcore.common.http.response.DefaultResponseHandler.arrayResponseHandler;
@@ -157,6 +157,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
 	public void updateScrapbook(final HttpServerRequest request) {
 		final String scrapbookId = request.params().get("id");
+		final TimelineHelper notificationHelper = this.notification;
 		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
 			public void handle(final UserInfos user) {
 				if(user == null){
@@ -174,10 +175,8 @@ public class ScrapbookController extends MongoDbControllerHelper {
 								}
 
 								final JsonObject scrapbook = event.right().getValue();
-								final String ownerId = scrapbook.getJsonObject("owner" , new JsonObject()).getString("userId");
-								final Boolean isOwner = user.getUserId().equals(ownerId);
 
-								final Object modified = scrapbook.getValue("modified", 0l);
+								final Object modified = scrapbook.getValue("modified", 0L);
 								final Date lastUpdate;
 								if(modified instanceof Long) {
 									lastUpdate = new Date((long)modified);
@@ -193,69 +192,11 @@ public class ScrapbookController extends MongoDbControllerHelper {
 								today.set(Calendar.SECOND, 0);
 								today.set(Calendar.MILLISECOND, 0);
 
-								final boolean doNotify = lastUpdateCal.before(today);
-
 								scrapbookService.updateScrapbook(scrapbookId, data, new Handler<Either<String,JsonObject>>() {
 									public void handle(Either<String, JsonObject> event) {
-										if(event.isRight() && doNotify){
-											JsonArray sharedArray = scrapbook.getJsonArray("shared", new JsonArray());
-
-											final List<String> recipients = new ArrayList<>();
-											//Notify the owner of the change
-											if (ownerId != null && !isOwner) {
-												recipients.add(ownerId);
-											}
-											final AtomicInteger remaining = new AtomicInteger(sharedArray.size());
-
-											final JsonObject params = new JsonObject()
-												.put("resourceUri", pathPrefix + "#/view-scrapbook/" + scrapbook.getString("_id", ""))
-												.put("resourceName", scrapbook.getString("name", ""));
-
-											final Handler<Void> finalHandler = new Handler<Void>() {
-												public void handle(Void v) {
-													if (remaining.decrementAndGet() < 1) {
-														notification.notifyTimeline(
-															request,
-															"scrapbook.modified",
-															user,
-															recipients,
-															scrapbook.getString("_id", ""),
-															params);
-													}
-												}
-											};
-
-											for (Object j : sharedArray) {
-												JsonObject json = (JsonObject) j;
-												String userId = json.getString("userId");
-												//Check if the contributor is causing the change (don't notify)
-												if (userId != null && !user.getUserId().equals(userId)) {
-													recipients.add(userId);
-													finalHandler.handle(null);
-												} else {
-													String groupId = json.getString("groupId");
-													if (groupId != null) {
-														UserUtils.findUsersInProfilsGroups(groupId, eb, user.getUserId(), false, new Handler<JsonArray>() {
-															@Override
-															public void handle(JsonArray event) {
-																if (event != null) {
-																	for (Object o : event) {
-																		if (!(o instanceof JsonObject)) continue;
-																		JsonObject j = (JsonObject) o;
-																		String id = j.getString("id");
-																		recipients.add(id);
-																	}
-																}
-																finalHandler.handle(null);
-															}
-														});
-													} else {
-														finalHandler.handle(null);
-													}
-												}
-											}
+										if(event.isRight()){
+											scrapbookService.notifyUpdate(scrapbook, scrapbook.getJsonObject("modified"), user, request);
 										}
-
 										defaultResponseHandler(request).handle(event);
 									}
 								});
@@ -448,8 +389,9 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			RequestUtils.bodyToClass(request, new TypeReference<List<String>>(){})
 		)
 		.compose(userInfosAndBody -> {
+			final UserInfos user = userInfosAndBody.resultAt(0);
 			final List<String> pageOrder = userInfosAndBody.resultAt(1);
-			return scrapbookService.savePageOrder(scrapbookId, pageOrder, userInfosAndBody.resultAt(0))
+			return scrapbookService.savePageOrder(scrapbookId, pageOrder, userInfosAndBody.resultAt(0), request)
 					.onSuccess(e -> Renders.render(request, new JsonObject().put("success", true), HttpResponseStatus.OK.code()))
 					.onFailure(th -> renderError(request));
 		});
@@ -485,7 +427,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		final String scrapbookId = request.params().get("id");
 		final String pageId = request.params().get("scrapbookPageId");
 		UserUtils.getUserInfos(eb, request, userInfos -> {
-			scrapbookService.deleteScrapbookPage(scrapbookId, pageId, userInfos)
+			scrapbookService.deleteScrapbookPage(scrapbookId, pageId, userInfos, request)
 					.onSuccess(response -> Renders.render(request, response))
 					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
 			eventHelper.onAccess(request);
@@ -601,12 +543,11 @@ public class ScrapbookController extends MongoDbControllerHelper {
 				RequestUtils.bodyToClass(request, ScrapbookPageUpdateRequest.class)
 		)
 		.onSuccess(userInfosAndBody -> {
+			final UserInfos user = userInfosAndBody.resultAt(0);
 			final String scrapbookId = request.params().get("id");
 			final String scrapbookPageId = request.params().get("scrapbookPageId");
-			scrapbookService.updatePage(scrapbookId, scrapbookPageId, userInfosAndBody.resultAt(1), userInfosAndBody.resultAt(0))
-					.onSuccess(page -> {
-						Renders.render(request, page);
-					})
+			scrapbookService.updatePage(scrapbookId, scrapbookPageId, userInfosAndBody.resultAt(1), user, request)
+					.onSuccess(page -> Renders.render(request, page))
 					.onFailure(th -> {
 						final int code;
 						final String errorCode = th.getMessage();

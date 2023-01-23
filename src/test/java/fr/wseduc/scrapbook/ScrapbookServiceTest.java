@@ -11,6 +11,7 @@ import io.vertx.core.json.JsonObject;
 import io.vertx.ext.unit.TestContext;
 import io.vertx.ext.unit.junit.VertxUnitRunner;
 import org.entcore.common.events.EventStoreFactory;
+import org.entcore.common.notification.TimelineHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.test.TestHelper;
 import org.junit.BeforeClass;
@@ -41,7 +42,7 @@ public class ScrapbookServiceTest {
         ScrapbookMetricsRecorderFactory.init(test.vertx(), new JsonObject());
         test.database().initMongo(context, mongoDBContainer);
         final JsonObject serviceConfiguration = new JsonObject();
-        scrapbookService = new ScrapbookServiceMongoImpl(serviceConfiguration, test.vertx());
+        scrapbookService = new ScrapbookServiceMongoImpl(serviceConfiguration, test.vertx(), "", new TimelineHelper(test.vertx(), test.vertx().eventBus(), new JsonObject()));
     }
 
     /**
@@ -128,7 +129,7 @@ public class ScrapbookServiceTest {
             final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
                     createRandomLayers(), "coucou", "tata"
             );
-            return scrapbookService.updatePage(scrapbookId.toString(), createdPage.getId(), updateRequest, user);
+            return scrapbookService.updatePage(scrapbookId.toString(), createdPage.getId(), updateRequest, user, null);
         })
         .onSuccess(updateResponse -> {
             context.assertFalse(updateResponse.isSuccess(), "Page update should have been blocked because it requires locking");
@@ -177,7 +178,7 @@ public class ScrapbookServiceTest {
             return lockedResponse.getPage();
         })
         .compose(createdPage -> {
-            return scrapbookService.updatePage(scrapbookId.toString(), createdPage.getId(), updateRequest, user);
+            return scrapbookService.updatePage(scrapbookId.toString(), createdPage.getId(), updateRequest, user, null);
         })
         .map(updateResponse -> {
             context.assertTrue(updateResponse.isSuccess(), "Page update should have succeeded because the user got a lock");
@@ -265,7 +266,7 @@ public class ScrapbookServiceTest {
                 .assertEquals(ScrapbookService.ErrorCodes.ALREADY_LOCKED.getCode(), modificationResponse.getError()))
 
         // User B tries to update page 1
-        .compose(createdPage -> scrapbookService.updatePage(scrapbookId.toString(), createdPages.get(0).getId(), updateRequest, userB).map(createdPage)
+        .compose(createdPage -> scrapbookService.updatePage(scrapbookId.toString(), createdPages.get(0).getId(), updateRequest, userB, null).map(createdPage)
             .onSuccess(e -> context.fail("User B should not be able to update page"))
             .otherwise(th -> {
                 context.assertEquals(ScrapbookService.ErrorCodes.LOCK_NOT_OWNED.getCode(), th.getMessage(), "User B should see an error telling that the page is already locked");
@@ -296,7 +297,7 @@ public class ScrapbookServiceTest {
                 .assertTrue(modificationResponse.isSuccess(), "User B should not be able to start modifying a page not owned")
                 .assertEquals(3, modificationResponse.getPage().getVersion()))
         // User B tries to update page 1
-        .compose(createdPage -> scrapbookService.updatePage(scrapbookId.toString(), createdPages.get(0).getId(), updateRequest, userB))
+        .compose(createdPage -> scrapbookService.updatePage(scrapbookId.toString(), createdPages.get(0).getId(), updateRequest, userB, null))
         .onSuccess(e -> context.assertEquals(4, e.getPage().getVersion(), "User B update should have incremented the version"))
         // User B tries to release lock of page 1
         .onSuccess(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), userB))

@@ -3,12 +3,12 @@ package fr.wseduc.scrapbook;
 import fr.wseduc.scrapbook.controllers.FolderController;
 import fr.wseduc.scrapbook.controllers.ScrapbookController;
 import fr.wseduc.scrapbook.services.ScrapbookMetricsRecorderFactory;
+import fr.wseduc.scrapbook.services.impl.ScrapbookRepositoryEvents;
 import fr.wseduc.scrapbook.services.impl.ScrapbookServiceMongoImpl;
 import org.entcore.common.http.BaseServer;
 import org.entcore.common.http.filter.ShareAndOwner;
 import org.entcore.common.mongodb.MongoDbConf;
 import org.entcore.common.notification.TimelineHelper;
-import org.entcore.common.service.impl.MongoDbRepositoryEvents;
 
 public class Scrapbook extends BaseServer {
 
@@ -28,7 +28,7 @@ public class Scrapbook extends BaseServer {
 		MongoDbConf.getInstance().setCollection(SCRAPBOOK_COLLECTION);
 		setDefaultResourceFilter(new ShareAndOwner());
 
-		setRepositoryEvents(new MongoDbRepositoryEvents(vertx));
+		setRepositoryEvents(new ScrapbookRepositoryEvents(vertx));
 	}
 
 }

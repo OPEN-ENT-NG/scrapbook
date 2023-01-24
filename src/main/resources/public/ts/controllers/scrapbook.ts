@@ -277,12 +277,14 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.scrapbook.newPage().then(() => {
 			    $scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
 			    $scope.safeApply();
+			    $scope.editScrapbook();
 			}).catch(err => notifyMessageWithParameters(err));
 		};
 
 		$scope.duplicatePage = function () {
 			$scope.scrapbook.duplicatePage($scope.scrapbook.pageIndex).then(() => {
 			    $scope.goToIndex($scope.scrapbook.pageIndex + 1);
+			    $scope.safeApply();
 			}).catch(err => notifyMessageWithParameters(err));
 		};
 

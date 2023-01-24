@@ -279,24 +279,24 @@ scrapbook.Scrapbook.prototype.getPage = function(pageIndex){
 	return this.pages.findWhere({ index: pageIndex }) || this.pages.all[pageIndex];
 };
 
-scrapbook.Scrapbook.prototype.newPage = function(newPage) {
+scrapbook.Scrapbook.prototype.newPage = function(newPage, atIndex: number) {
 	if(!newPage){
 		newPage = new scrapbook.Page();
 	}
-	newPage.index = this.pageIndex;
+	newPage.index = !!atIndex ? atIndex : this.pageIndex;
 	this.pages.forEach(function(page){
 		if(page.index >= newPage.index){
 			page.index ++;
 		}
 	});
-	this.pages.splice(this.pageIndex - 1, 0, newPage);
+	this.pages.splice(newPage.index - 1, 0, newPage);
      return new Promise((resolve, reject) => {
         this.http.post(`/scrapbook/${this._id}/pages`, newPage)
         .then(response => {
             const createdPage = response.data;
             newPage.version = createdPage.version;
             newPage.id = createdPage.id;
-            this.startPageModification(this.pageIndex)
+            this.startPageModification(newPage.index)
             .then(() => resolve(newPage))
             .catch(reject);
         })
@@ -320,8 +320,8 @@ scrapbook.Scrapbook.prototype.duplicatePage = function(index){
 	});
 	newPage.background = this.getPage(index).background ? this.getPage(index).background : undefined;
 	newPage.backgroundColor = this.getPage(index).backgroundColor ? this.getPage(index).backgroundColor : undefined;
-	this.newPage(newPage);
-	return newPage;
+	return this.newPage(newPage, index + 1);
+
 };
 
 scrapbook.Scrapbook.prototype.removePage = function(pageIndex){

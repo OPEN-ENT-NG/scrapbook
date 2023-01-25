@@ -34,7 +34,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	newPage(): void;
 	duplicatePage(): void;
 	removePage(): void;
-	previousPage(): void;
+	previousPage(skipSavePage: boolean): void;
 	nextPage(): void;
 	applyOrder(): void;
 	goToIndex(index?: number): void;
@@ -294,7 +294,8 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 				$scope.scrapbook.removePage($scope.scrapbook.pageIndex).then(() => {
                     $scope.openView('', 'lightbox');
 				    notify.success('scrapbook.page.delete.success');
-                    $scope.previousPage();
+                    $scope.previousPage(false);
+                    $scope.safeApply()
                     callback && callback();
 				}).catch(err => {
 				    notify.error('scrapbook.page.delete.error');
@@ -303,12 +304,17 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 
-		$scope.previousPage = function () {
+		$scope.previousPage = function (skipSavePage: boolean = false) {
             if ($scope.scrapbook.pageIndex > 0) {
                 if($scope.editing) {
-                     $scope.saveScrapbookPage()
-                    .then(() => $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex))
-                    .then(() => {
+                    let maybeSavePage;
+                    if(skipSavePage) {
+                        maybeSavePage = $scope.saveScrapbookPage()
+                                        .then(() => $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex));
+                    } else {
+                        maybeSavePage = Promise.resolve();
+                    }
+                    maybeSavePage.then(() => {
                         $scope.scrapbook.pageIndex--;
                         $scope.loadCurrentPage();
                     });

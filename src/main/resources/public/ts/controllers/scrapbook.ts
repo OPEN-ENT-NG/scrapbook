@@ -361,8 +361,11 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 				$scope.scrapbook.pageIndex = $scope.scrapbook.pages.length();
 			}
 			$scope.scrapbook.pageIndex = parseInt($scope.scrapbook.pageIndex as any) || 0;
-			$scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
-			$scope.swithToEditionModeIfLockOwned();
+			const page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
+			if(page) {
+                $scope.layers = page.layers;
+                $scope.swithToEditionModeIfLockOwned();
+            }
 		};
 
 		$scope.swithToEditionModeIfLockOwned = function() {

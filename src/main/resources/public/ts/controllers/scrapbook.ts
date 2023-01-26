@@ -555,18 +555,9 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		}
 
 		$scope.viewScrapbook = function () {
-		    let saveScrapbookPromise: Promise<void>;
-		    if($scope.editing) {
-		        saveScrapbookPromise = $scope.saveScrapbookPage()
-		            .then(() => $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex));
-		    } else {
-		        saveScrapbookPromise = Promise.resolve();
-		    }
-		    saveScrapbookPromise.then(() => {
-                $scope.scrapbook.trackingEvent.disabled = true;
-                $rootScope.pageIndex = $scope.scrapbook.pageIndex;
-                $scope.quitEditionMode();
-            });
+            $scope.scrapbook.trackingEvent.disabled = true;
+            $rootScope.pageIndex = $scope.scrapbook.pageIndex;
+            $scope.quitEditionMode();
 		};
 
 		$scope.editCurrentScrapbook = function () {

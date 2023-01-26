@@ -593,6 +593,13 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                             notify.error('scrapbook.page.save.error');
                         }
                     }
+                    if(typeof(err) === 'string') {
+                        if(err === 'scrapbook.page.not.found' || err == 'scrapbook.page.already.locked') {
+                            $scope.editing = false;
+					        $scope.$parent.openView('viewer', 'scrapbook');
+                            $scope.goToIndex();
+                        }
+                    }
                     $scope.scrapbook.trackingEvent.onFinish(false);
                     reject(err);
                 });

@@ -566,6 +566,7 @@ scrapbook.Scrapbook.prototype.endPageModification = function(pageIndex) {
             this.http.post(`/scrapbook/${this._id}/pages/${pageId}/end-modification`, {})
             .then(response => {
                 this.stopKeepAlive();
+                myPage.lock = null;
                 resolve(response);
             })
             .catch(error =>  this.handlePageUpsertResponse(error, resolve, reject));

@@ -490,6 +490,11 @@ scrapbook.Scrapbook.prototype.handlePageUpsertResponse = function(error, resolve
             key: 'scrapbook.page.already.locked',
             parameters: [data.page.lock.ownerName]
          });
+    } else if(errorMsg === 'scrapbook.page.not.found') {
+        this.pageIndex--;
+        this.pages.removeAt(this.pageIndex);
+        this.pages.all.splice(this.pageIndex, 1);
+        reject(errorMsg);
     } else if(errorMsg){
         reject(errorMsg);
     } else {

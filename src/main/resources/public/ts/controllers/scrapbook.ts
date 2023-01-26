@@ -312,7 +312,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                            $scope.loadCurrentPage();
                         }
 				    } else {
-                        $scope.previousPage(false);
+                        $scope.previousPage(true);
 				    }
                     $scope.safeApply()
                     callback && callback();

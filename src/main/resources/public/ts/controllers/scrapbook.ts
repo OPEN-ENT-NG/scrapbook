@@ -81,7 +81,8 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	swithToEditionModeIfLockOwned(): void;
 	userPromise: Promise<any>;
 	onKeepAliveInterrupted(shouldReloadPage:boolean, nbAttempts:number): void;
-	quitEditionMode(): void
+	quitEditionMode(): void;
+	doSavePageAndEndModification(): Promise<void>;
 }
 /**
 * Translate a message, inject parameters if they are present and notify the user.
@@ -419,6 +420,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 		$scope.removeLayer = function (layer) {
 			$scope.layers.remove(layer);
+			$scope.scrapbook.onLayerRemoved();
 		};
 
 		$scope.addTextLayer = function () {
@@ -555,10 +557,33 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		}
 
 		$scope.viewScrapbook = function () {
-            $scope.scrapbook.trackingEvent.disabled = true;
-            $rootScope.pageIndex = $scope.scrapbook.pageIndex;
-            $scope.quitEditionMode();
+            let saveScrapbookPromise: Promise<void>;
+            if($scope.editing) {
+                if($scope.scrapbook.guardObjectIsDirty()) {
+                    $scope.openView('confirm-quit-edition', 'lightbox') ;
+                    $rootScope.confirm = function () {
+                        $scope.openView('', 'lightbox');
+                        $scope.scrapbook.guardObjectReset();
+                        $scope.doSavePageAndEndModification();
+                    }
+                } else {
+                    $scope.doSavePageAndEndModification();
+                }
+            } else {
+                $scope.scrapbook.trackingEvent.disabled = true;
+                $rootScope.pageIndex = $scope.scrapbook.pageIndex;
+                $scope.quitEditionMode();
+            }
 		};
+
+		$scope.doSavePageAndEndModification = function() {
+		    return $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex)
+                .then(() => {
+                    $scope.scrapbook.trackingEvent.disabled = true;
+                    $rootScope.pageIndex = $scope.scrapbook.pageIndex;
+                    $scope.quitEditionMode();
+                });
+		}
 
 		$scope.editCurrentScrapbook = function () {
 			const scrapbook = $scope.scrapbook;
@@ -675,9 +700,11 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		$scope.$on("$locationChangeSuccess", function () {
 			$scope.$parent.safeApply();
 		});
+
 		$scope.$on("$destroy", function() {
             if($scope.scrapbook) {
                 $scope.scrapbook.stopKeepAlive();
+                $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex);
             }
         });
 	}]);

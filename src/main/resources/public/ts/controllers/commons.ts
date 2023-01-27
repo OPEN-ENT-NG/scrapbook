@@ -50,7 +50,8 @@ export type ScrapBookModel = Shareable & IObjectGuardDelegate & {
     handlePageUpsertResponse(error: any, resolve, reject, onLockLost: (reloadPage:boolean) => void)
     startKeepAlive(pageIndex, onKeepAliveInterrupted: ((errorMsg:string, reloadPage:boolean) => any)): void
     _doKeepAlive(pageIndex, onKeepAliveInterrupted: ((errorMsg:string, reloadPage:boolean) => any)): void
-	stopKeepAlive(): void;
+	stopKeepAlive(): void
+    onLayerRemoved(): void;
 
 
     toJSON(): {

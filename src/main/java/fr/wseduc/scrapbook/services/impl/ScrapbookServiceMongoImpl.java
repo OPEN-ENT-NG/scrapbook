@@ -555,25 +555,55 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	}
 
 	@Override
-	public Future<ScrapbookPageView> endModification(final String scrapbookPageId, UserInfos userInfos) {
-		return findScrapbookPageById(scrapbookPageId).compose(page -> {
-			final Future<JsonObject> futureLockedPage;
-			final JsonObject lock = page.getJsonObject("lock");
-			if(lock == null) {
-				logger.info("User asked to end modification on a page which doesn't have a lock");
-				futureLockedPage = succeededFuture(page);
-			} else if(isUserLockOwner(lock, userInfos)) {
-				if (isLockExpired(lock)) {
-					metricsRecorder.onEndModificationAfterLockExpired();
-					logger.info("User asked to end modification on a page whose lock has expired but no one claimed it before so we will remove the lock.");
-				}
-				futureLockedPage = doUnlockPage(page, userInfos);
+	public Future releaseLocks(final String scrapbookId, final UserInfos userInfos) {
+		return findScrapbookPagesLockedByUserByScrapbookId(scrapbookId, userInfos)
+		.compose(scrapbookPages -> {
+			final List<Future> futureEndModifications = scrapbookPages.stream()
+				.map(scrapbookPage -> doEndModification((JsonObject) scrapbookPage, userInfos))
+				.collect(toList());
+			return CompositeFuture.join(futureEndModifications);
+		}).mapEmpty();
+	}
+
+	private Future<JsonArray> findScrapbookPagesLockedByUserByScrapbookId(String scrapbookId, UserInfos userInfos) {
+		final Promise<JsonArray> futureScrapbookPages = Promise.promise();
+		final JsonObject query = MongoQueryBuilder.build(
+				QueryBuilder.start("scrapbook.$id").is(scrapbookId)
+				.and("lock.ownerId").is(userInfos.getUserId())
+		);
+		mongo.find(SCRAPBOOK_PAGE_COLLECTION, query, handler -> {
+			final JsonObject body = handler.body();
+			if(isOk(body)) {
+				futureScrapbookPages.complete(body.getJsonArray("results"));
 			} else {
-				logger.info("User tried to release a lock on a page locked by someone else");
-				futureLockedPage = failedFuture(ErrorCodes.LOCK_NOT_OWNED.getCode());
+				futureScrapbookPages.fail(toErrorStr(body));
 			}
-			return futureLockedPage;
-		}).map(this::toPageView);
+		});
+		return futureScrapbookPages.future();
+	}
+
+	@Override
+	public Future<ScrapbookPageView> endModification(final String scrapbookPageId, UserInfos userInfos) {
+		return findScrapbookPageById(scrapbookPageId).compose(page -> doEndModification(page, userInfos)).map(this::toPageView);
+	}
+
+	private Future<JsonObject> doEndModification(final JsonObject page, final  UserInfos userInfos) {
+		final Future<JsonObject> futureLockedPage;
+		final JsonObject lock = page.getJsonObject("lock");
+		if(lock == null) {
+			logger.info("User asked to end modification on a page which doesn't have a lock");
+			futureLockedPage = succeededFuture(page);
+		} else if(isUserLockOwner(lock, userInfos)) {
+			if (isLockExpired(lock)) {
+				metricsRecorder.onEndModificationAfterLockExpired();
+				logger.info("User asked to end modification on a page whose lock has expired but no one claimed it before so we will remove the lock.");
+			}
+			futureLockedPage = doUnlockPage(page, userInfos);
+		} else {
+			logger.info("User tried to release a lock on a page locked by someone else");
+			futureLockedPage = failedFuture(ErrorCodes.LOCK_NOT_OWNED.getCode());
+		}
+		return futureLockedPage;
 	}
 
 	@Override

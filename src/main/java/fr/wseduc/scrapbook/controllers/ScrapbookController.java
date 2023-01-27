@@ -454,6 +454,25 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	}
 
 	/**
+	 * Release all the locks owned by the user for this scrapbook
+	 *
+	 * Reponse body : {@see ScrapbookPageView} the released page (version and other fields may have changed).
+	 *
+	 * @param request
+	 */
+	@Post("/:id/release-locks")
+	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)
+	public void releaseLocks(HttpServerRequest request) {
+		final String scrapbookId = request.params().get("id");
+		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
+			scrapbookService.releaseLocks(scrapbookId, userInfos)
+					.onSuccess(page -> Renders.render(request, new JsonObject().put("success", true)))
+					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
+			eventHelper.onAccess(request);
+		});
+	}
+
+	/**
 	 * Notify the server that a scrapbook page is still in use by the user who locked it.
 	 *
 	 *

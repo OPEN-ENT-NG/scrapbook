@@ -183,10 +183,16 @@ export const scrapbook = {
 			return self.hasChanged(self.lastReset);
 		}
 		self.guardOnUserConfirmNavigate = function(canNavigate){
-			if(canNavigate && self.hasChanged(self.lastReset)){
-				self.trackingEvent.onCancel();
+			if(canNavigate) {
+			    http().post(`/scrapbook/${self._id}/release-locks`, {});
+			    if(self.hasChanged(self.lastReset)){
+				    self.trackingEvent.onCancel();
+			    }
 			}
 		}
+        self.onLayerRemoved = function() {
+            self.lastUpdate = new Date();
+        }
 		self.lastReset = new Date();//set reset date
 		self.trackingEvent =trackingService.trackEdition({resourceId:self._id, resourceUri:`/scrapbook/${self._id || 'new'}`}); 
 		self.trackingEvent.disabled = true;//enable only in edit mode
@@ -560,19 +566,19 @@ scrapbook.Scrapbook.prototype.endPageModification = function(pageIndex) {
     let promiseModification;
     const myPage = this.getPage(pageIndex);
     const pageId = myPage.id;
+	this.stopKeepAlive();
     if(myPage) {
         const pageVersion = myPage.version;
         promiseModification = new Promise((resolve, reject) => {
-            this.http.post(`/scrapbook/${this._id}/pages/${pageId}/end-modification`, {})
+            this.http.post(`/scrapbook/${this._id}/release-locks`, {})
             .then(response => {
-                this.stopKeepAlive();
                 myPage.lock = null;
                 resolve(response);
             })
             .catch(error =>  this.handlePageUpsertResponse(error, resolve, reject));
         });
     } else {
-        promiseModification = Promise.reject("scrapbook.page.does.not.exist"); // TODO JBE
+        promiseModification = Promise.reject("scrapbook.page.does.not.exist");
     }
     return promiseModification;
 };

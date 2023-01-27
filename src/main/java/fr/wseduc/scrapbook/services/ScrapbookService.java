@@ -53,7 +53,9 @@ public interface ScrapbookService {
 										final UserInfos modifier,
 										final HttpServerRequest request);
 
-	enum ErrorCodes {
+    Future<Object> releaseLocks(final String scrapbookId, final UserInfos userInfos);
+
+    enum ErrorCodes {
 		ACQUIRE_LOCK_FAILED("lock.acquire.failed"),
 		WRONG_VERSION("page.wrong.version"),
 		ALREADY_LOCKED("already.locked"),

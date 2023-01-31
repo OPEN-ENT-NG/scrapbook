@@ -7,6 +7,7 @@ declare var jQuery;
 
 const workspaceService = workspace.v2.service;
 const MAX_ATTEMPT_RELOAD_PAGE = 3;
+const DISPLAY_ERROR_TIME = 5000;
 
 export interface ScrapbookControllerScope extends MainControllerScope {
 	display: {
@@ -99,7 +100,8 @@ function notifyMessageWithParameters(message: string | {key: string, parameters:
         for(let i = 0; i< parameters.length; i++) {
             messageWithParams = messageWithParams.replace('{' + i +'}', parameters[i]);
         }
-        notify[level](messageWithParams);
+        const timeout = level === 'error' ? DISPLAY_ERROR_TIME : null;
+        notify[level](messageWithParams, timeout);
     }
 }
 

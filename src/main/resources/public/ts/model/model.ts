@@ -13,7 +13,7 @@ interface ScrapbookModelModel extends BaseModel{
 const model = baseModel as ScrapbookModelModel;
 const drawzoneW = 790, drawzoneH = 575;
 const onScrapbookChanges = new rx.Subject();
-const keepAliveDelay = 60000;
+const keepAliveDelay = 2000;
 function createPropertyFromExample<T>(example:T, updateProperty="lastUpdate"):T{
 	const object:any = {};
 	for(const name in example){
@@ -433,8 +433,15 @@ scrapbook.Scrapbook.prototype.stopKeepAlive = function(pageIndex) {
 
 scrapbook.Scrapbook.prototype._doKeepAlive = function(pageId, onKeepAliveInterrupted: ((errorMsg:string, reload:boolean) => any)) {
     if(this._keepAliveHandle === pageId) {
-        this.http.post(`/scrapbook/${this._id}/pages/${pageId}/keep-alive`, {})
-        .then(() => setTimeout(() => this._doKeepAlive(pageId, onKeepAliveInterrupted), keepAliveDelay))
+        let keepAlivePromise: Promise<any>;
+        // If the scrapbook has changed since the last time we made a keep alive call (-300 ms just to be sure)
+        // we perform the call
+        if(this.hasChanged(new Date(Date.now() - keepAliveDelay - 300))) {
+            keepAlivePromise = this.http.post(`/scrapbook/${this._id}/pages/${pageId}/keep-alive`, {});
+        } else {
+            keepAlivePromise = Promise.resolve();
+        }
+        keepAlivePromise.then(() => setTimeout(() => this._doKeepAlive(pageId, onKeepAliveInterrupted), keepAliveDelay))
         .catch(error =>  {
             const response = error.response || {};
             const status = response.status;

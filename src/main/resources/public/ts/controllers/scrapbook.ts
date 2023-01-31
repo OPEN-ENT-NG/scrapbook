@@ -379,6 +379,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.scrapbook.pages.all = $scope.scrapbook.pages.all.sort((p1, p2) => p1.index - p2.index);
 			$scope.scrapbook.pages.forEach((p, i) => p.index = i + 1);
 			$scope.goToIndex($scope.scrapbook.pageIndex);
+			$scope.scrapbook.guardObjectReset();
 		};
 
 		$scope.goToIndex = function (index) {

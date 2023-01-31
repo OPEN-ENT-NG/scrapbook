@@ -497,6 +497,7 @@ scrapbook.Scrapbook.prototype.handlePageUpsertResponse = function(error, resolve
         let indexOfPage = _.findIndex(this.pages.all, {'id': page.id});
         this.pages[indexOfPage] = page;
         this.pages.all[indexOfPage] = page;
+        this.guardObjectReset();
         this.startPageModification(this.pageIndex, onLockLost).then(resolve).catch(reject);
     } else if(errorMsg === 'already.locked'){
          reject({

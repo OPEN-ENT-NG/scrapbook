@@ -68,13 +68,15 @@
 <body class="app app--scrapbook" ng-controller="MainController">
 	<portal-styles></portal-styles>
 	<article ng-controller="ScrapbookController">
-		<section class="scrapbook" ng-class="$index === 0? 'cyan cover '+getCoverColor() : ''" ng-repeat="page in scrapbook.pages.all | orderBy:'index'" style="width: 900px; height: 630px;">
-			<div class="cover" ng-if="$index === 0">
+		<section class="scrapbook" ng-class="'cyan cover '+getCoverColor()" style="width: 900px; height: 630px;">
+			<div class="cover">
 				<h1 class="printview">[[scrapbook.title]]</h1>
 				<h2 class="printview">[[scrapbook.subTitle]]</h2>
 				<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
 			</div>
-			<div class="drawing-zone" ng-if="$index > 0" ng-style="{ 'background-image' : getBackgroundImageUrl($index) }" ng-class="getBackgroundColor($index)">
+		</section>
+		<section class="scrapbook" ng-repeat="page in scrapbook.pages.all | orderBy:'index'" style="width: 900px; height: 630px;">
+			<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl($index + 1) }" ng-class="getBackgroundColor($index + 1)">
 				<div ng-repeat="layer in page.layers.all">
 					<placed-block ng-if="layer.media.type !== 'audio'"
 								  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
@@ -88,7 +90,7 @@
 					</placed-block>
 				</div>
 				<div class="scrapbook-pagination">
-					[[$index]] / [[scrapbook.pages.length() - 1]]
+					[[$index + 1]] / [[scrapbook.pages.length()]]
 				</div>
 			</div>
 		</section>

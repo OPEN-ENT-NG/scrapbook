@@ -290,15 +290,15 @@ scrapbook.Scrapbook.prototype.newPage = function(newPage, atIndex: number) {
 		newPage = new scrapbook.Page();
 	}
 	newPage.index = !!atIndex ? atIndex : this.pageIndex;
-	this.pages.forEach(function(page){
-		if(page.index >= newPage.index){
-			page.index ++;
-		}
-	});
-	this.pages.splice(newPage.index - 1, 0, newPage);
      return new Promise((resolve, reject) => {
         this.http.post(`/scrapbook/${this._id}/pages`, newPage)
         .then(response => {
+            this.pages.forEach(function(page){
+                if(page.index >= newPage.index){
+                    page.index ++;
+                }
+            });
+            this.pages.splice(newPage.index - 1, 0, newPage);
             const createdPage = response.data;
             newPage.version = createdPage.version;
             newPage.id = createdPage.id;
@@ -511,6 +511,8 @@ scrapbook.Scrapbook.prototype.handlePageUpsertResponse = function(error, resolve
         reject('scrapbook.page.not.found');
     } else if(errorMsg){
         reject(errorMsg);
+    } else if(status === 401) {
+        reject('scrapbook.page.save.error');
     } else {
         reject('scrapbook.page.lock.error');
     }

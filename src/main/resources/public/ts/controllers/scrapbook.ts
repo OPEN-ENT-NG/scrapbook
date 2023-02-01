@@ -587,6 +587,16 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                     $scope.scrapbook.trackingEvent.disabled = true;
                     $rootScope.pageIndex = $scope.scrapbook.pageIndex;
                     $scope.quitEditionMode();
+                })
+                .catch(err => {
+                    if(err === 'scrapbook.page.save.error') {
+                        $scope.scrapbook.trackingEvent.disabled = true;
+                        $rootScope.pageIndex = $scope.scrapbook.pageIndex;
+                        $scope.scrapbook.guardObjectReset();
+                        $scope.quitEditionMode();
+                    } else {
+                        notifyMessageWithParameters(err);
+                    }
                 });
 		}
 

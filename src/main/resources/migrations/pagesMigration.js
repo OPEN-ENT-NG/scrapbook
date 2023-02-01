@@ -31,14 +31,11 @@ function endMeasure(name) {
 startMeasure("scrapbooks");
 db[COLLECTION_SCRAP].find({}).forEach(function (scrapbook) {
     if (scrapbook.pageOrder) {
-        print(`Scrapbook ${scrapbook._id} has already been migrated`);
         count.scrapbookAlreadyMigrated++;
     } else {
-        print(`Migrating scrapbook ${scrapbook._id}`);
         var pages = [];
         if( scrapbook.pages) {
             var scrapbookRef = { "$ref": "scrapbook", "$id": scrapbook._id};
-            print(scrapbook.pages);
             for(let i=0; i < scrapbook.pages.length; i++) {
                 let page = scrapbook.pages[i];
                 let pageId = getUUID();
@@ -49,6 +46,11 @@ db[COLLECTION_SCRAP].find({}).forEach(function (scrapbook) {
                 };
                 let merge = Object.assign(insert, page);
                 pages.push(merge);
+            }
+            pages.sort((p1, p2) => p1.index -  p2.index);
+            if (pages && pages.length > 1 && (!pages[0].layers || pages[0].layers.length == 0)) {
+                // Remove cover page
+                pages.shift();
             }
             db[COLLECTION_PAGE].insert(pages);
             count.pages += pages.length;

@@ -645,7 +645,11 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                 }).catch(err => {
                     if (!silent) {
                         if(typeof(err) === 'string') {
-                            notify.error(err);
+                            if(err === 'Internal server error') {
+                                notify.error('scrapbook.page.save.error');
+                            } else {
+                                notify.error(err);
+                            }
                         } else {
                             notify.error('scrapbook.page.save.error');
                         }

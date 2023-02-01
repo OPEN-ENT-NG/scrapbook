@@ -90,9 +90,11 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 * @param {message} Message to translate. It can be a simple i18n key or a structured object with a key and its parameters.
 * @param {level} info, error, success
 **/
-function notifyMessageWithParameters(message: string | {key: string, parameters: [string]}, level: string = 'error') {
+function notifyMessageWithParameters(message: any, level: string = 'error') {
     if(typeof(message) === 'string') {
         notify[level](message);
+    } else if(message.hasOwnProperty('response') && message.response.hasOwnProperty('status')) {
+       notify[level]('scrapbook.save.error');
     } else {
         let messageObject = <{key: string, parameters: [string]}> message;
         let messageWithParams = idiom.translate(messageObject.key);

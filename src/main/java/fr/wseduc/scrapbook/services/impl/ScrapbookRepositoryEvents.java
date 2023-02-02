@@ -138,7 +138,6 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
 
     @Override
     public void importResources(String importId, String userId, String userLogin, String userName, String importPath, String locale, String host, boolean forceImportAsDuplication, Handler<JsonObject> handler) {
-        final MongoDbRepositoryEvents self = this;
         final JsonObject duplicateSuffixWrapper = new JsonObject();
 
         final Future<Map<String, JsonObject>> readDirs = this.readAllDocumentsFromDir(importPath, userId, userName);
@@ -335,9 +334,69 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
         for (JsonObject scrapbook : scrapbooks) {
             final String id = scrapbook.getString("_id");
             final JsonArray pages = scrapbook.containsKey("pages") ? scrapbook.getJsonArray("pages") : new JsonArray();
-            pagesByOldSBId.put(id, pages);
+            final JsonArray migratedPages = migratePages(pages);
+            pagesByOldSBId.put(id, migratedPages);
             scrapbook.remove("pages");
         }
         return pagesByOldSBId;
+    }
+
+    /**
+     * Old versions of the scrapbook :
+     * <ul>
+     *     <li>can present themselves in an unordered manner, so we have to reorder them by their "index" field</li>
+     *     <li>contain a blank first page which has to be removed</li>
+     * </ul>
+     * @param pages Pages of the (potentially old) scrapbook to import
+     * @return Pages in the current format
+     */
+    private JsonArray migratePages(final JsonArray pages) {
+        final JsonArray migratedPages;
+        if(pages == null) {
+            migratedPages = null;
+        } else {
+            final JsonArray pagesWithoutCover = removeCoverPage(pages);
+            final boolean needReorder = pagesWithoutCover.stream()
+                    .map(page -> (JsonObject) page)
+                    .allMatch(page -> page.containsKey("index"));
+            if(needReorder) {
+                migratedPages = new JsonArray(
+                        pagesWithoutCover.stream()
+                                .map(page -> (JsonObject) page)
+                                .sorted(Comparator.comparingInt(p -> p.getInteger("index", 0)))
+                                .collect(Collectors.toList())
+                );
+            } else {
+                migratedPages = pagesWithoutCover;
+            }
+        }
+        return migratedPages;
+    }
+
+    /**
+     * Remove the page whose index is 0 if it has no content or the page without index if it has no content
+     * and all other pages have an index field.
+     * @param pages The scrapbook pages
+     * @return The same pages but without the cover page if there was one
+     */
+    private JsonArray removeCoverPage(final JsonArray pages) {
+        int firstIndexOfPageWithoutIndexField = -1;
+        int i = 0;
+        int nbPagesWithoutIndex = 0;
+        for (Object elt : pages) {
+            final JsonObject page = (JsonObject) elt;
+            if(page != null && (!page.containsKey("index") || page.getInteger("index") == 0)) {
+                nbPagesWithoutIndex ++;
+                final JsonArray pageLayers = page.getJsonArray("layers");
+                if(firstIndexOfPageWithoutIndexField < 0 && (pageLayers == null || pageLayers.isEmpty())) {
+                    firstIndexOfPageWithoutIndexField = i;
+                }
+            }
+            i++;
+        }
+        if(nbPagesWithoutIndex == 1 && pages.size() > 1) {
+            pages.remove(firstIndexOfPageWithoutIndexField);
+        }
+        return pages;
     }
 }

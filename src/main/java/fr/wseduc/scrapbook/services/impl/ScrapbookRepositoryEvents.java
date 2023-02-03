@@ -369,6 +369,12 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
             } else {
                 migratedPages = pagesWithoutCover;
             }
+            for (Object elt : migratedPages) {
+                final JsonObject page = (JsonObject) elt;
+                if(!page.containsKey("version")) {
+                    page.put("version", 0);
+                }
+            }
         }
         return migratedPages;
     }

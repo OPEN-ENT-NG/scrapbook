@@ -19,6 +19,9 @@ public class ScrapbookPageUpdateResponse {
     public static ScrapbookPageUpdateResponse error(final ScrapbookService.ErrorCodes reason) {
         return new ScrapbookPageUpdateResponse(false, reason.getCode(), null);
     }
+    public static ScrapbookPageUpdateResponse error(final ScrapbookService.ErrorCodes reason, final ScrapbookPageView page) {
+        return new ScrapbookPageUpdateResponse(false, reason.getCode(), page);
+    }
 
     public boolean isSuccess() {
         return success;

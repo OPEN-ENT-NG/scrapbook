@@ -129,7 +129,7 @@ public class ScrapbookServiceTest {
         })
         .compose(createdPage -> {
             final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
-                    createRandomLayers(), "coucou", "tata"
+                    createRandomLayers(), "coucou", "tata", 0
             );
             return scrapbookService.updatePage(scrapbookId.toString(), createdPage.getId(), updateRequest, user, null);
         })
@@ -160,7 +160,7 @@ public class ScrapbookServiceTest {
         final UserInfos user = test.directory().generateUser("contributorB");
         final StringBuilder scrapbookId = new StringBuilder();
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
-                createRandomLayers(), "coucou", "tata"
+                createRandomLayers(), "coucou", "tata", 0
         );
         createScrapbook(user, "testNeedToLockBeforeEditing", "subTitle")
         .compose(id -> {
@@ -179,9 +179,7 @@ public class ScrapbookServiceTest {
                     .assertEquals(user.getUserId(), lockedResponse.getPage().getLock().getOwnerId());
             return lockedResponse.getPage();
         })
-        .compose(createdPage -> {
-            return scrapbookService.updatePage(scrapbookId.toString(), createdPage.getId(), updateRequest, user, null);
-        })
+        .compose(createdPage -> scrapbookService.updatePage(scrapbookId.toString(), createdPage.getId(), updateRequestForVersion(updateRequest, 1), user, null))
         .map(updateResponse -> {
             context.assertTrue(updateResponse.isSuccess(), "Page update should have succeeded because the user got a lock");
             context.assertEquals(2, updateResponse.getPage().getVersion());
@@ -201,6 +199,89 @@ public class ScrapbookServiceTest {
             assertSameScrapbookData(updateRequest, page, context);
         })
         .onComplete(context.asyncAssertSuccess());
+    }
+
+    /**
+     * <u>GOAL</u> : Page can be updated after getting a lock on it only if the specified version is the right one.
+     *
+     * <u>STEPS</u> :
+     * <ol>
+     *     <li>Create a scrapbook</li>
+     *     <li>Create a page</li>
+     *     <li>Get a lock on the page</li>
+     *     <li>Update the page with the correct version</li>
+     *     <li>verify that the page was successfully updated</li>
+     *     <li>Update the page with an incorrect version</li>
+     *     <li>verify that an explicit error is returned</li>
+     *     <li>Update the page with a correct version</li>
+     *     <li>verify that the page was successfully updated</li>
+     * </ol>
+     * @param context Test context
+     */
+    @Test
+    public void testUpdateFailsIfTheVersionIsNotOkay(final TestContext context) {
+        final List<ScrapbookPageCreationRequest> pagesCreationRequest = new ArrayList<>();
+        final List<ScrapbookPageView> createdPages = new ArrayList<>();
+        final UserInfos user = test.directory().generateUser("contributorB");
+        final StringBuilder scrapbookId = new StringBuilder();
+        final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
+                createRandomLayers(), "coucou", "tata", 0
+        );
+        createScrapbook(user, "testNeedToLockBeforeEditing", "subTitle")
+                .compose(id -> {
+                    scrapbookId.append(id);
+                    return createRandomPage(1, scrapbookId, pagesCreationRequest, createdPages, user);
+                })
+                .compose(createdPage -> {
+                    final AcquirePageLockRequest startModifRequest =
+                            new AcquirePageLockRequest(scrapbookId.toString(), createdPage.getId(), 0);
+                    return scrapbookService.startModification(startModifRequest, user);
+                })
+                .map(lockedResponse -> {
+                    context.assertTrue(lockedResponse.isSuccess())
+                            .assertEquals(1, lockedResponse.getPage().getVersion())
+                            .assertNotNull(lockedResponse.getPage().getLock())
+                            .assertEquals(user.getUserId(), lockedResponse.getPage().getLock().getOwnerId());
+                    return lockedResponse.getPage();
+                })
+                // Update OK with good version
+                .compose(createdPage -> scrapbookService.updatePage(scrapbookId.toString(), createdPage.getId(), updateRequestForVersion(updateRequest, 1), user, null))
+                .map(updateResponse -> {
+                    context.assertTrue(updateResponse.isSuccess(), "Page update should have succeeded because the user got a lock");
+                    context.assertEquals(2, updateResponse.getPage().getVersion());
+                    context.assertNotNull(updateResponse.getPage().getLock());
+                    context.assertEquals(user.getUserId(), updateResponse.getPage().getLock().getOwnerId());
+                    return updateResponse;
+                })
+                // Update KO with bad version
+                .compose(createdPage -> {
+                    return scrapbookService.updatePage(scrapbookId.toString(), createdPage.getPage().getId(), updateRequestForVersion(updateRequest, 1), user, null);
+                })
+                .onComplete(asyncResult -> {
+                    context.assertTrue(asyncResult.succeeded(), "Page update should have failed because the version is not the one");
+                    context.assertEquals(ScrapbookService.ErrorCodes.WRONG_VERSION.getCode(), asyncResult.result().getMessage());
+                })
+                // Update OK with good version
+                .compose(createdPage -> scrapbookService.updatePage(scrapbookId.toString(), createdPages.get(0).getId(), updateRequestForVersion(updateRequest, 2), user, null))
+                .map(updateResponse -> {
+                    context.assertTrue(updateResponse.isSuccess(), "Page update should have succeeded because the user got a lock");
+                    context.assertEquals(3, updateResponse.getPage().getVersion());
+                    context.assertNotNull(updateResponse.getPage().getLock());
+                    context.assertEquals(user.getUserId(), updateResponse.getPage().getLock().getOwnerId());
+                    return updateResponse;
+                })
+                .compose(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), user))
+                .map(endLockedPage -> {
+                    context.assertEquals(4, endLockedPage.getVersion());
+                    return endLockedPage;
+                })
+                .compose(page -> scrapbookService.getPage(page.getId(), user))
+                .onSuccess(page -> {
+                    context.assertEquals(4, page.getVersion())
+                            .assertNull(page.getLock());
+                    assertSameScrapbookData(updateRequest, page, context);
+                })
+                .onComplete(context.asyncAssertSuccess());
     }
 
 
@@ -239,7 +320,7 @@ public class ScrapbookServiceTest {
         final List<ScrapbookPageView> createdPages = new ArrayList<>();
         final StringBuilder scrapbookId = new StringBuilder();
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
-                createRandomLayers(), "coucou", "tata"
+                createRandomLayers(), "coucou", "tata", 0
         );
         createScrapbook(userA, "testPageLockPreventUpdatingAPage", "subTitle")
         .onSuccess(id -> scrapbookId.append(id))
@@ -299,7 +380,7 @@ public class ScrapbookServiceTest {
                 .assertTrue(modificationResponse.isSuccess(), "User B should not be able to start modifying a page not owned")
                 .assertEquals(3, modificationResponse.getPage().getVersion()))
         // User B tries to update page 1
-        .compose(createdPage -> scrapbookService.updatePage(scrapbookId.toString(), createdPages.get(0).getId(), updateRequest, userB, null))
+        .compose(createdPage -> scrapbookService.updatePage(scrapbookId.toString(), createdPages.get(0).getId(), updateRequestForVersion(updateRequest, createdPage.getPage().getVersion()), userB, null))
         .onSuccess(e -> context.assertEquals(4, e.getPage().getVersion(), "User B update should have incremented the version"))
         // User B tries to release lock of page 1
         .onSuccess(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), userB))
@@ -351,7 +432,7 @@ public class ScrapbookServiceTest {
         final StringBuilder scrapbookId1 = new StringBuilder();
         final StringBuilder scrapbookId2 = new StringBuilder();
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
-                createRandomLayers(), "coucou", "tata"
+                createRandomLayers(), "coucou", "tata", 0
         );
         // Create scrapbook 1
         createScrapbook(userA, "testPageLockPreventUpdatingAPage1", "subTitle")
@@ -574,5 +655,13 @@ public class ScrapbookServiceTest {
         });
         return promiseCreateScrapbook.future();
     }
+
+    private static ScrapbookPageUpdateRequest updateRequestForVersion(final ScrapbookPageUpdateRequest request, final int version) {
+        return new ScrapbookPageUpdateRequest(request.getLayers(), request.getBackground(), request.getBackgroundColor(), version);
+    }
+
+    final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
+            createRandomLayers(), "coucou", "tata", 0
+    );
 
 }

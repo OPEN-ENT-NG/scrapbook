@@ -475,8 +475,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	/**
 	 * Notify the server that a scrapbook page is still in use by the user who locked it.
 	 *
-	 *
-	 * @param request
+	 * @param request HttpRequest coming from the user
 	 */
 	@Post("/:id/pages/:scrapbookPageId/keep-alive")
 	@SecuredAction(value = contrib_ressource, type = ActionType.RESOURCE)

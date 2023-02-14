@@ -616,19 +616,16 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 				futureKeepAlive = succeededFuture(KeepAliveResponse.error(ErrorCodes.NOT_LOCKED));
 			} else if(isUserLockOwner(lock, userInfos)) {
 				if (isLockExpired(lock)) {
-					// TODO JBE is it really a problem ? Because no one has claimed the resource before.
 					metricsRecorder.onKeepAliveOnExpiredLock();
-					logger.info("User asked to keep an expired lock alive");
-					futureKeepAlive = succeededFuture(KeepAliveResponse.error(ErrorCodes.LOCK_GONE));
-				} else {
-					metricsRecorder.onKeepAlive();
-					futureKeepAlive = doKeepAlive(page)
-							.map(e -> KeepAliveResponse.ok())
-							.otherwise(th -> {
-								logger.error("An error occurred while trying to update page's lock", th);
-								return KeepAliveResponse.error(ErrorCodes.LOCK_UPDATE_ERROR);
-							});
+					logger.info("User is reusing an expired lock");
 				}
+				metricsRecorder.onKeepAlive();
+				futureKeepAlive = doKeepAlive(page)
+						.map(e -> KeepAliveResponse.ok())
+						.otherwise(th -> {
+							logger.error("An error occurred while trying to update page's lock", th);
+							return KeepAliveResponse.error(ErrorCodes.LOCK_UPDATE_ERROR);
+						});
 			} else {
 				logger.info("User tried to keep a lock alive on a page locked by someone else");
 				futureKeepAlive = succeededFuture(KeepAliveResponse.error(ErrorCodes.LOCK_NOT_OWNED));
@@ -808,13 +805,24 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 							} else {
 								recreateLock = false;
 							}
-							future = this.doUpdateLockedPage(scrapbookId, scrapbookPageId, updateRequest, recreateLock, userInfos)
-									.map(pageData -> ScrapbookPageUpdateResponse.ok(toPageView(pageData)))
-									.onSuccess(e -> this.notifyUpdate(scrapbook, lastModified, userInfos, request))
-									.otherwise(th -> {
-										logger.error("Could not update scrapbook page", th);
-										return ScrapbookPageUpdateResponse.error(ErrorCodes.UPDATE_ERROR);
-									});
+							final Promise<ScrapbookPageUpdateResponse> futurePromise = Promise.promise();
+							this.doUpdateLockedPage(scrapbookId, scrapbookPageId, updateRequest, recreateLock, userInfos)
+							.onSuccess(pageData -> {
+								futurePromise.complete(ScrapbookPageUpdateResponse.ok(toPageView(pageData)));
+								this.notifyUpdate(scrapbook, lastModified, userInfos, request);
+							})
+							.onFailure(th -> {
+								logger.error("Could not update scrapbook page", th);
+								final ErrorCodes error = ErrorCodes.fromCode(th.getMessage()).orElse(ErrorCodes.UPDATE_ERROR);
+								if(ErrorCodes.WRONG_VERSION.equals(error)) {
+									findScrapbookPageById(scrapbookPageId)
+										.onSuccess(actualPage -> futurePromise.complete(ScrapbookPageUpdateResponse.error(error, toPageView(actualPage))))
+										.onFailure(futurePromise::fail);
+								} else {
+									futurePromise.complete(ScrapbookPageUpdateResponse.error(error));
+								}
+							});
+							future = futurePromise.future();
 						} else {
 							logger.warn("User tried to update a page without locking it");
 							future = failedFuture(ErrorCodes.LOCK_NOT_OWNED.getCode());
@@ -914,7 +922,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 												  final UserInfos userInfos) {
 		final long now = currentTimeMillis();
 		final Promise<JsonObject> futurePage = Promise.promise();
-		final QueryBuilder query = QueryBuilder.start("_id").is(scrapbookPageId);
+		final QueryBuilder query = QueryBuilder
+				.start("_id").is(scrapbookPageId).and("version")
+				.is(updateRequest.getVersion());
 		final MongoUpdateBuilder modifier = new MongoUpdateBuilder();
 		modifier.set("modified", MongoDb.now());
 		if(recreateLock) {
@@ -924,25 +934,30 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		}
 		modifier.set("background", updateRequest.getBackground());
 		modifier.set("backgroundColor", updateRequest.getBackgroundColor());
-		// TODO JBE change this mapping
 		modifier.set("layers", new JsonArray(updateRequest.getLayers().stream().map(JsonObject::mapFrom).collect(toList())));
 		modifier.inc("version", 1);
 		final Promise<JsonObject> promiseScrapbookUpdate = Promise.promise();
 		final Promise<JsonObject> promiseScrapbookPageUpdate = Promise.promise();
+		mongo.update(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(query), modifier.build(),
+				MongoDbResult.validActionResultHandler(handler -> {
+					if(handler.isLeft()) {
+						promiseScrapbookPageUpdate.fail(handler.left().getValue());
+					} else {
+						final int nbDocUpdated = handler.right().getValue().getInteger("number", 0);
+						if(nbDocUpdated == 1) {
+							promiseScrapbookPageUpdate.complete(handler.right().getValue());
+						} else {
+							logger.info("User tried to update a scrapbook with an old version");
+							promiseScrapbookPageUpdate.fail(ErrorCodes.WRONG_VERSION.getCode());
+						}
+					}
+				}));
 		mongo.update(SCRAPBOOK_COLLECTION, MongoQueryBuilder.build(QueryBuilder.start("_id").is(scrapbookId)),
 				createModifierBuilder(userInfos).build(), MongoDbResult.validActionResultHandler(handler -> {
 					if(handler.isLeft()) {
 						promiseScrapbookUpdate.fail(handler.left().getValue());
 					} else {
 						promiseScrapbookUpdate.complete(handler.right().getValue());
-					}
-				}));
-		mongo.update(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(query), modifier.build(),
-				MongoDbResult.validActionResultHandler(handler -> {
-					if(handler.isLeft()) {
-						promiseScrapbookPageUpdate.fail(handler.left().getValue());
-					} else {
-						promiseScrapbookPageUpdate.complete(handler.right().getValue());
 					}
 				}));
 		CompositeFuture.all(promiseScrapbookUpdate.future(), promiseScrapbookPageUpdate.future()).compose(results ->

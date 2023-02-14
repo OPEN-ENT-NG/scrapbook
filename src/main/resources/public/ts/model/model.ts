@@ -85,7 +85,7 @@ export const scrapbook = {
 	},
 	Page: function(data?){
 		const self :PageModel = this;
-		createPropertiesFromExample(self,["background", "backgroundColor", "index","layers"], data);
+		createPropertiesFromExample(self,["background", "backgroundColor", "index", "layers", "version"], data);
 		this.collection(scrapbook.Layer, {
 			moveToTop: function(layer){
 				layer.z = this.nextLayerIndex();
@@ -474,6 +474,13 @@ scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex: number
         promiseModification = new Promise<void>((resolve, reject) => {
             this.http.post(`/scrapbook/${this._id}/pages/${pageId}/start-modification`, pageVersion)
             .then(response => {
+                const pageFromServer = new scrapbook.Page({
+                    ...response.data.page,
+                    index: myPage.index
+                });
+                let indexOfPage = _.findIndex(this.pages.all, {'id': pageId});
+                this.pages[indexOfPage] = pageFromServer;
+                this.pages.all[indexOfPage] = pageFromServer;
                 this.startKeepAlive(pageIndex, (errorMsg, shouldReload) => onLockLost && onLockLost(shouldReload));
                 this.guardObjectReset();
                 resolve();
@@ -487,12 +494,12 @@ scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex: number
 };
 
 scrapbook.Scrapbook.prototype.handlePageUpsertResponse = function(error, resolve, reject, onLockLost: (reloadPage:boolean) => void = null) {
-    const response = error.response || {};
+    const response = error ? error.response || error : {};
     const status = response.status;
-    const data = response.data || {};
+    const data = response.data || response;
     const errorMsg = data.error || data.message || '';
     if(errorMsg == 'page.wrong.version'){
-        const updatedPage = {...response.data.page, index: this.pageIndex};
+        const updatedPage = {...data.page, index: this.pageIndex};
         const page = new scrapbook.Page(updatedPage);
         let indexOfPage = _.findIndex(this.pages.all, {'id': page.id});
         this.pages[indexOfPage] = page;
@@ -559,11 +566,26 @@ scrapbook.Scrapbook.prototype.savePage = function(pageIndex) {
     if(myPage) {
         const pageVersion = myPage.version;
         promiseModification = new Promise((resolve, reject) => {
-            this.http.put(`/scrapbook/${this._id}/pages/${pageId}`, myPage)
+            const pageToSave = {
+                layers: myPage.layers,
+                background: myPage.background,
+                backgroundColor: myPage.backgroundColor,
+                version: myPage.version,
+            };
+
+            this.http.put(`/scrapbook/${this._id}/pages/${pageId}`, pageToSave)
             .then(response => {
-                // TODO reset page
-                this.guardObjectReset();
-                resolve(response);
+                const data = response.data;
+                if(data.success) {
+                    let indexOfPage = _.findIndex(this.pages.all, {'id': pageId});
+                    const version = data.page.version;
+                    this.pages[indexOfPage].version = version;
+                    this.pages.all[indexOfPage].version = version;
+                    this.guardObjectReset();
+                    resolve(data);
+                } else {
+                    this.handlePageUpsertResponse(data, resolve, reject)
+                }
             }).catch(error => this.handlePageUpsertResponse(error, resolve, reject));
         });
     } else {

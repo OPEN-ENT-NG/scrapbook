@@ -230,6 +230,7 @@ scrapbook.Page.prototype.toJSON = function(){
 		background: this.background,
 		backgroundColor: this.backgroundColor,
 		index: this.index,
+		version: this.version,
 		layers: _.map(this.layers.all, function(layer){
 			return {
 				x: layer.x,
@@ -566,14 +567,7 @@ scrapbook.Scrapbook.prototype.savePage = function(pageIndex) {
     if(myPage) {
         const pageVersion = myPage.version;
         promiseModification = new Promise((resolve, reject) => {
-            const pageToSave = {
-                layers: myPage.layers,
-                background: myPage.background,
-                backgroundColor: myPage.backgroundColor,
-                version: myPage.version,
-            };
-
-            this.http.put(`/scrapbook/${this._id}/pages/${pageId}`, pageToSave)
+            this.http.put(`/scrapbook/${this._id}/pages/${pageId}`, myPage)
             .then(response => {
                 const data = response.data;
                 if(data.success) {

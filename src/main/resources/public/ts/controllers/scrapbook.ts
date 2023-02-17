@@ -643,9 +643,12 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                     $scope.scrapbook.trackingEvent.onFinish(true);
                     resolve();
                 }).catch(err => {
+
                     if (!silent) {
                         if(typeof(err) === 'string') {
-                            if(err === 'Internal server error') {
+                            if(err === 'Internal server error' ||
+                                err === 'lock.not.owned' ||
+                                err === 'already.locked') {
                                 notify.error('scrapbook.page.save.error');
                             } else {
                                 notify.error(err);

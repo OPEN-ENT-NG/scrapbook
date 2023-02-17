@@ -570,12 +570,15 @@ public class ScrapbookController extends MongoDbControllerHelper {
 						final int code;
 						final String errorCode = th.getMessage();
 						final String errorMessage;
-						if(ScrapbookService.ErrorCodes.WRONG_VERSION.name().equals(errorCode)) {
+						if(ScrapbookService.ErrorCodes.WRONG_VERSION.getCode().equals(errorCode)) {
 							code = HttpResponseStatus.BAD_REQUEST.code();
 							errorMessage = "Please upgrade before locking";
-						} else if(ScrapbookService.ErrorCodes.ALREADY_LOCKED.name().equals(errorCode)) {
+						} else if(ScrapbookService.ErrorCodes.ALREADY_LOCKED.getCode().equals(errorCode)) {
 							code = HttpResponseStatus.FORBIDDEN.code();
 							errorMessage = "Lock already owned by someone";
+						} else if(ScrapbookService.ErrorCodes.LOCK_NOT_OWNED.getCode().equals(errorCode)) {
+							code = HttpResponseStatus.FORBIDDEN.code();
+							errorMessage = "Page has to be locked before updating";
 						} else if (ScrapbookService.ErrorCodes.SCRAPBOOK_DELETED.getCode().equals(errorCode)) {
 							code = HttpResponseStatus.GONE.code();
 							errorMessage = errorCode;
@@ -586,7 +589,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 							code = HttpResponseStatus.INTERNAL_SERVER_ERROR.code();
 							errorMessage = "Internal server error";
 						}
-						renderError(request, new JsonObject().put("message", errorMessage), code,  errorMessage);
+						renderError(request, new JsonObject().put("message", code), code,  errorMessage);
 					});
 			eventHelper.onAccess(request);
 		});

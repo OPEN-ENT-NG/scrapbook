@@ -369,13 +369,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 			if(result.isLeft()) {
 				insertedPage.fail(result.left().getValue());
 			} else {
-				findScrapbookPageById(pageDocument.getString("_id")).onComplete(findCompletion -> {
-					if(findCompletion.failed()) {
-						insertedPage.fail(findCompletion.cause());
-					} else {
-						insertedPage.complete(findCompletion.result());
-					}
-				});
+				insertedPage.complete(pageDocument);
 			}
 		}));
 		return insertedPage.future();

@@ -112,5 +112,6 @@
   "scrapbook.deleted": "Ce cahier multimédia a été supprimé par un utilisateur durant votre édition. Les modifications ne pourront pas être prises en compte.",
   "scrapbook.page.not.found": "Cette page semble avoir été supprimée.",
   "scrapbook.page.save.error": "Une erreur est survenue lors de la sauvegarde de la page",
+  "lock.not.owned": "Une erreur est survenue lors de la sauvegarde de la page",
   "scrapbook.page.saved": "Page sauvegardée avec succès"
 }

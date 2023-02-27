@@ -232,16 +232,14 @@ scrapbook.Page.prototype.toJSON = function(){
 		index: this.index,
 		version: this.version,
 		layers: _.map(this.layers.all, function(layer){
+            const media = layer.media ? { type: layer.media.type, src: layer.media.src } : null;
 			return {
 				x: layer.x,
 				y: layer.y,
 				w: layer.w,
 				h: layer.h,
 				z: layer.z,
-				media:{
-					type: layer.media.type,
-					src: layer.media.src
-				}
+				media: media
 			}
 		})
 	}

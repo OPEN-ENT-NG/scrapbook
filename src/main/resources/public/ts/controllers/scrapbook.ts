@@ -85,6 +85,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	onKeepAliveInterrupted(shouldReloadPage:boolean, nbAttempts:number): void;
 	quitEditionMode(): void;
 	doSavePageAndEndModification(): Promise<void>;
+	saving: boolean;
 }
 /**
 * Translate a message, inject parameters if they are present and notify the user.
@@ -240,12 +241,17 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			}
 		};
 		$scope.createOrGetNextPage = function () {
+		    if($scope.editing && $scope.saving) {
+                return Promise.reject('save.in.progress');
+		    }
 		    let promiseCreatedOrGotten;
 		    if($scope.editing) {
+		        $scope.saving = true;
 		        promiseCreatedOrGotten = $scope.saveScrapbookPage()
 		        .then(() => $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex))
 		        .then(() => $scope.doCreateOrGetNextPage())
-		        .catch(err => notify.error(err));
+		        .catch(err => notify.error(err))
+		        .finally(() => $scope.saving = false);
             } else {
                 promiseCreatedOrGotten = $scope.doCreateOrGetNextPage();
             }
@@ -330,8 +336,12 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 
 
 		$scope.previousPage = function (skipSavePage: boolean = false) {
+		    if($scope.editing && $scope.saving) {
+                return Promise.reject('save.in.progress');
+		    }
             if ($scope.scrapbook.pageIndex > 0) {
                 if($scope.editing) {
+                    $scope.saving = true;
                     let maybeSavePage;
                     if(skipSavePage) {
                         maybeSavePage = Promise.resolve();
@@ -346,7 +356,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                             $scope.safeApply();
                         }
                         $scope.loadCurrentPage();
-                    });
+                    }).finally(() => $scope.saving = false);
                 } else {
                     $scope.scrapbook.pageIndex--;
                     $scope.loadCurrentPage();
@@ -660,7 +670,6 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                     $scope.scrapbook.trackingEvent.onFinish(true);
                     resolve();
                 }).catch(err => {
-
                     if (!silent) {
                         if(typeof(err) === 'string') {
                             if(err === 'Internal server error' ||
@@ -746,4 +755,5 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                 $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex);
             }
         });
+        $scope.saving = false;
 	}]);

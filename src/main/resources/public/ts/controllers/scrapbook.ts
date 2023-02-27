@@ -39,6 +39,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	nextPage(): void;
 	applyOrder(): void;
 	goToIndex(index?: number): void;
+	goToInputIndex(oldValue?: number): void;
 	openView(name: string, container: string): void;
 	moveToTop(layer: any): void;
 	removeLayer(layer: any): void;
@@ -59,7 +60,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	removeIcon(): void;
 	closeInfos(): Promise<void>;
 	saveScrapbook(): Promise<void>;
-	saveScrapbookPage(): Promise<void>;
+	saveScrapbookPage(pageIndex?: number, silent?: boolean): Promise<void>;
 	saveScrapbookForOrder(): Promise<void>;
 	shareScrapbook(): void;
 	openPagesReorderDialog(): void;
@@ -384,6 +385,22 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.scrapbook.guardObjectReset();
 		};
 
+		$scope.goToInputIndex = function(oldValue) {
+		    $scope.scrapbook.pageIndex = parseInt($scope.scrapbook.pageIndex);
+		    if ($scope.editing) {
+		        $scope.saveScrapbookPage(parseInt(oldValue), true).then(() => {
+		            $scope.editScrapbook();
+		        }).catch(err => {
+		            console.error(err);
+		            $scope.editing = false;
+                    $scope.safeApply();
+		        });
+		    } else {
+		        $scope.goToIndex();
+                $scope.safeApply();
+		    }
+		}
+
 		$scope.goToIndex = function (index) {
 			if (index !== undefined) {
 				$scope.scrapbook.pageIndex = index;
@@ -635,10 +652,10 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			return promise;
 		};
 
-		$scope.saveScrapbookPage = function (silent: boolean = false) {
+		$scope.saveScrapbookPage = function (pageIndex: number = -1, silent: boolean = false) {
 			$scope.scrapbook.trackingEvent.onStop();
 			let promise = new Promise<void>((resolve, reject) => {
-                $scope.scrapbook.savePage($scope.scrapbook.pageIndex).then(() => {
+                $scope.scrapbook.savePage(pageIndex < 0 ? $scope.scrapbook.pageIndex : pageIndex).then(() => {
                     if (!silent) notify.info('scrapbook.page.saved');
                     $scope.scrapbook.trackingEvent.onFinish(true);
                     resolve();

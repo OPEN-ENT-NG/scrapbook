@@ -109,7 +109,10 @@
 		</div>
 	</div>
 	<div class="scrapbook-pagination right-magnet cell">
-		<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length()]]
+		<input type="text" ng-model="scrapbook.pageIndex"
+			   ng-init="oldValue=0"
+			   ng-focus="oldValue=scrapbook.pageIndex"
+			   ng-change="goToInputIndex(oldValue)"/> / [[scrapbook.pages.length()]]
 	</div>
 	<div class="row top-spacing-four">
 		<div class="scrapbook-addpage right-magnet">

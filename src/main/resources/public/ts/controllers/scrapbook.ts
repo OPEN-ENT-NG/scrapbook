@@ -396,11 +396,13 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.goToInputIndex = function(oldValue) {
+		    const currentlyOpenedPage = parseInt(oldValue);
 		    $scope.scrapbook.pageIndex = parseInt($scope.scrapbook.pageIndex);
 		    if ($scope.editing) {
-		        $scope.saveScrapbookPage(parseInt(oldValue), true).then(() => {
-		            $scope.editScrapbook();
-		        }).catch(err => {
+		        $scope.saveScrapbookPage(currentlyOpenedPage, true)
+		        .then(() => $scope.scrapbook.endPageModification(currentlyOpenedPage))
+                .then(() => $scope.editScrapbook())
+                .catch(err => {
 		            console.error(err);
 		            $scope.editing = false;
                     $scope.safeApply();

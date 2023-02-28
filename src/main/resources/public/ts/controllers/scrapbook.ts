@@ -405,6 +405,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                 .catch(err => {
 		            console.error(err);
 		            $scope.editing = false;
+		            $scope.goToIndex();
                     $scope.safeApply();
 		        });
 		    } else {
@@ -557,27 +558,31 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		$scope.editScrapbook = function (nbAttemptsEditScrapbook: number = 0) {
             //enable tracking
             let onPageFetched;
-            if ($scope.scrapbook.pageIndex === 0) {
-                onPageFetched = $scope.createOrGetNextPage().then(() => {
-                    $scope.scrapbook.guardObjectReset();//dont consider it as change
-                    $scope.scrapbook.trackingEvent.onCancel();
-                });
-            } else {
-                onPageFetched = Promise.resolve();
-            }
-            onPageFetched.then(() => {
-                $scope.scrapbook.startPageModification($scope.scrapbook.pageIndex, reload => $scope.onKeepAliveInterrupted(reload, nbAttemptsEditScrapbook)).then(() => {
-                    var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
-                    $scope.layers = page.layers;
-                    $scope.editing = true;
-                    $scope.scrapbook.trackingEvent.disabled = false;
-                    $rootScope.pageIndex = $scope.scrapbook.pageIndex;
-                    $scope.$parent.openView('editor', 'scrapbook');
-                }).catch(err => {
-                    $scope.quitEditionMode();
-                    notifyMessageWithParameters(err, 'error');
-                    $scope.viewScrapbook();
-                });
+            return new Promise((resolve, reject) => {
+                if ($scope.scrapbook.pageIndex === 0) {
+                    onPageFetched = $scope.createOrGetNextPage().then(() => {
+                        $scope.scrapbook.guardObjectReset();//dont consider it as change
+                        $scope.scrapbook.trackingEvent.onCancel();
+                    });
+                } else {
+                    onPageFetched = Promise.resolve();
+                }
+                onPageFetched.then(() => {
+                    $scope.scrapbook.startPageModification($scope.scrapbook.pageIndex, reload => $scope.onKeepAliveInterrupted(reload, nbAttemptsEditScrapbook)).then(() => {
+                        var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
+                        $scope.layers = page.layers;
+                        $scope.editing = true;
+                        $scope.scrapbook.trackingEvent.disabled = false;
+                        $rootScope.pageIndex = $scope.scrapbook.pageIndex;
+                        $scope.$parent.openView('editor', 'scrapbook');
+                        resolve();
+                    }).catch(err => {
+                        $scope.quitEditionMode();
+                        notifyMessageWithParameters(err, 'error');
+                        $scope.viewScrapbook();
+                        reject(err);
+                    });
+                }).catch(err => reject(err));
             });
 		};
 

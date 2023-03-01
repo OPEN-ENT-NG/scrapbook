@@ -80,7 +80,8 @@
 			</div>
 		</div>
 		<div ng-if="scrapbook.pageIndex !== 0" class="scrapbook-pagination right-magnet top-spacing-four" ng-style="{'transform': display.transformStyleInverse, 'transform-origin': 'bottom right'}">
-			<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"/> / [[scrapbook.pages.length()]]
+			<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"
+				   ng-model-options="{ debounce: 500 }"/> / [[scrapbook.pages.length()]]
 		</div>
 	</section>
 </div>

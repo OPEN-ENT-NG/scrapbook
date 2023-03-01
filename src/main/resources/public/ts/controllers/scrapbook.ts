@@ -396,22 +396,21 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.goToInputIndex = function(oldValue) {
-		    const currentlyOpenedPage = parseInt(oldValue);
-		    $scope.scrapbook.pageIndex = parseInt($scope.scrapbook.pageIndex);
-		    if ($scope.editing) {
-		        $scope.saveScrapbookPage(currentlyOpenedPage, true)
-		        .then(() => $scope.scrapbook.endPageModification(currentlyOpenedPage))
+            const currentlyOpenedPage = parseInt(oldValue);
+            $scope.scrapbook.pageIndex = parseInt($scope.scrapbook.pageIndex);
+            if ($scope.editing) {
+                $scope.saveScrapbookPage(currentlyOpenedPage, true)
+                .then(() => $scope.scrapbook.endPageModification(currentlyOpenedPage))
                 .then(() => $scope.editScrapbook())
                 .catch(err => {
-		            console.error(err);
-		            $scope.editing = false;
-		            $scope.goToIndex();
+                    $scope.quitEditionMode();
+                    $scope.goToIndex();
                     $scope.safeApply();
-		        });
-		    } else {
-		        $scope.goToIndex();
+                });
+            } else {
+                $scope.goToIndex();
                 $scope.safeApply();
-		    }
+            }
 		}
 
 		$scope.goToIndex = function (index) {

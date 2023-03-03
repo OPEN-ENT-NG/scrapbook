@@ -372,7 +372,6 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			scrapbookService.getPages(searchRequest, userInfos)
 					.onSuccess(page -> Renders.render(request, page))
 					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
-			eventHelper.onAccess(request);
 		});
 	}
 
@@ -411,7 +410,6 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			scrapbookService.getPage(pageId, userInfos)
 					.onSuccess(page -> Renders.render(request, page))
 					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
-			eventHelper.onAccess(request);
 		});
 	}
 
@@ -430,7 +428,6 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			scrapbookService.deleteScrapbookPage(scrapbookId, pageId, userInfos, request)
 					.onSuccess(response -> Renders.render(request, response))
 					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
-			eventHelper.onAccess(request);
 		});
 	}
 
@@ -449,7 +446,6 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			scrapbookService.endModification(pageId, userInfos)
 					.onSuccess(page -> Renders.render(request, page))
 					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
-			eventHelper.onAccess(request);
 		});
 	}
 
@@ -468,7 +464,6 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			scrapbookService.releaseLocks(scrapbookId, userInfos)
 					.onSuccess(page -> Renders.render(request, new JsonObject().put("success", true)))
 					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
-			eventHelper.onAccess(request);
 		});
 	}
 
@@ -501,7 +496,6 @@ public class ScrapbookController extends MongoDbControllerHelper {
 						}
 					})
 					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
-			eventHelper.onAccess(request);
 		});
 	}
 
@@ -545,7 +539,6 @@ public class ScrapbookController extends MongoDbControllerHelper {
 						}
 					})
 					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
-			eventHelper.onAccess(request);
 		});
 	}
 
@@ -591,7 +584,6 @@ public class ScrapbookController extends MongoDbControllerHelper {
 						}
 						renderError(request, new JsonObject().put("message", code), code,  errorMessage);
 					});
-			eventHelper.onAccess(request);
 		});
 	}
 

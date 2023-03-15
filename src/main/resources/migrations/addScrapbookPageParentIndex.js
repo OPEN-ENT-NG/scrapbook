@@ -1,0 +1,1 @@
+db.scrapbookPage.createIndex({"scrapbook.$id":1},{name:"idx_scrapbookPage_scrapbookid"});

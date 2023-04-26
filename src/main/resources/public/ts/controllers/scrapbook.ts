@@ -8,6 +8,7 @@ declare var jQuery;
 const workspaceService = workspace.v2.service;
 const MAX_ATTEMPT_RELOAD_PAGE = 3;
 const DISPLAY_ERROR_TIME = 5000;
+const DISPLAY_INFO_TIME = 1000;
 
 export interface ScrapbookControllerScope extends MainControllerScope {
 	display: {
@@ -681,7 +682,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.scrapbook.trackingEvent.onStop();
 			let promise = new Promise<void>((resolve, reject) => {
                 $scope.scrapbook.savePage(pageIndex < 0 ? $scope.scrapbook.pageIndex : pageIndex).then(() => {
-                    if (!silent) notify.info('scrapbook.page.saved');
+                    if (!silent) notify.info('scrapbook.page.saved', DISPLAY_INFO_TIME);
                     $scope.scrapbook.trackingEvent.onFinish(true);
                     resolve();
                 }).catch(err => {

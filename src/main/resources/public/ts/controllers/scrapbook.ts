@@ -291,12 +291,21 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.newPage = function () {
-			$scope.scrapbook.pageIndex++;
-			$scope.scrapbook.newPage().then(() => {
-			    $scope.layers = $scope.scrapbook.getPage($scope.scrapbook.pageIndex).layers;
-			    $scope.safeApply();
-			    $scope.editScrapbook();
-			}).catch(err => notifyMessageWithParameters(err));
+		    let savePagePromise;
+		    if($scope.editing) {
+		        savePagePromise = $scope.saveScrapbookPage()
+                                         .then(() => $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex));
+		    } else {
+		        savePagePromise = Promise.resolve();
+		    }
+		    return savePagePromise.then(() => {
+                    $scope.scrapbook.newPage(null, $scope.scrapbook.pageIndex + 1).then(() => {
+                        $scope.goToIndex($scope.scrapbook.pageIndex + 1);
+                        $scope.safeApply();
+                        $scope.editScrapbook();
+                    }).catch(err => notifyMessageWithParameters(err))
+               })
+               .catch(err => notifyMessageWithParameters(err));
 		};
 
 		$scope.duplicatePage = function () {

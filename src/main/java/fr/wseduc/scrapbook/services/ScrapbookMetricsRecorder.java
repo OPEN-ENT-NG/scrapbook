@@ -33,6 +33,11 @@ public interface ScrapbookMetricsRecorder {
      */
     void onLockDenied();
 
+    /**
+     * An inconsistency between read database and write database was found.
+     */
+    void onDataInconsistency();
+
     /** Implementation that does nothing.*/
     class NoopRecorder implements ScrapbookMetricsRecorder {
 
@@ -63,6 +68,11 @@ public interface ScrapbookMetricsRecorder {
 
         @Override
         public void onLockDenied() {
+
+        }
+
+        @Override
+        public void onDataInconsistency() {
 
         }
     }

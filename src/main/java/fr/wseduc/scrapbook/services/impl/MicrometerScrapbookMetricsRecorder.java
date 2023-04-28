@@ -23,6 +23,7 @@ public class MicrometerScrapbookMetricsRecorder implements ScrapbookMetricsRecor
     private final Counter autoreleaseCounter;
     private final Timer lockLifespanTimer;
     private final Counter lockDeniedCounter;
+    private final Counter inconsistencyCounter;
 
     public MicrometerScrapbookMetricsRecorder(final Configuration configuration) {
         final MeterRegistry registry = BackendRegistries.getDefaultNow();
@@ -44,12 +45,15 @@ public class MicrometerScrapbookMetricsRecorder implements ScrapbookMetricsRecor
         lockDeniedCounter = Counter.builder("scrapbook.lock.denied")
                 .description("number of times a lock was denied to a user")
                 .register(registry);
+        inconsistencyCounter = Counter.builder("scrapbook.inconsistency")
+                .description("number of times a data inconsistency was encountered")
+                .register(registry);
         final Timer.Builder lockLifespanTimerBuilder = Timer.builder("scrapbook.lock.time")
                 .description("scrapbook lock lifespan in milliseconds");
         if(configuration.sla.isEmpty()) {
             lockLifespanTimerBuilder
                 .publishPercentileHistogram()
-                .maximumExpectedValue(Duration.ofMinutes(2L));
+                .maximumExpectedValue(Duration.ofMinutes(20L));
         } else {
             lockLifespanTimerBuilder.sla(configuration.sla.toArray(new Duration[0]));
         }
@@ -85,6 +89,12 @@ public class MicrometerScrapbookMetricsRecorder implements ScrapbookMetricsRecor
     public void onLockDenied() {
         lockDeniedCounter.increment();
     }
+
+    @Override
+    public void onDataInconsistency() {
+        inconsistencyCounter.increment();
+    }
+
 
     public static class Configuration {
         private final List<Duration> sla;

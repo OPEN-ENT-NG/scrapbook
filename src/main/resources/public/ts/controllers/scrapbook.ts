@@ -28,12 +28,14 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	layers: LayersModel
 	writeableScrapbooks: any[]
 	printed: boolean
+	maxPages: number
 	//allPages: PageModel[]
 	getPagesForSorting():PageModel[]
 	createOrGetNextPage(): Promise<void>;
 	doCreateOrGetNextPage(): Promise<void>;
 	copyPageIn(): void;
 	newPage(): void;
+	decrementerPage(): void;
 	duplicatePage(): void;
 	removePage(): void;
 	previousPage(skipSavePage: boolean): void;
@@ -55,6 +57,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	getCoverColor(): string;
 	openVideoDialog(): void;
 	addAudioLayer(): void;
+	showMaxPage(index: number): void;
 	editScrapbook(nbAttempts?: number): void;
 	viewScrapbook(): void;
 	editCurrentScrapbook(): void;
@@ -309,6 +312,15 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                .catch(err => notifyMessageWithParameters(err));
 		};
 
+		$scope.showMaxPage = function (index) {
+			if(index < 15){
+				$scope.maxPages = index;
+			}
+			else{
+				$scope.maxPages = 15;
+			}
+		};
+
 		$scope.duplicatePage = function () {
 			$scope.scrapbook.duplicatePage($scope.scrapbook.pageIndex).then(() => {
 			    $scope.goToIndex($scope.scrapbook.pageIndex + 1);
@@ -355,24 +367,29 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                     let maybeSavePage;
                     if(skipSavePage) {
                         maybeSavePage = Promise.resolve();
+						$scope.decrementerPage();
                     } else {
                         maybeSavePage = $scope.saveScrapbookPage()
-                                        .then(() => $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex));
+                            .then(() => $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex));
+							maybeSavePage.then(() => {
+								$scope.decrementerPage();
+						}).finally(() => $scope.saving = false);
                     }
-                    maybeSavePage.then(() => {
-                        $scope.scrapbook.pageIndex--;
-                        if($scope.scrapbook.pageIndex === 0) {
-                            $scope.quitEditionMode();
-                            $scope.safeApply();
-                        }
-                        $scope.loadCurrentPage();
-                    }).finally(() => $scope.saving = false);
                 } else {
                     $scope.scrapbook.pageIndex--;
                     $scope.loadCurrentPage();
                 }
             }
 		};
+
+		$scope.decrementerPage = function() {
+			$scope.scrapbook.pageIndex--;
+        	if($scope.scrapbook.pageIndex === 0) {
+                $scope.quitEditionMode();
+                $scope.safeApply();
+            }
+            $scope.loadCurrentPage();
+		}
 
 		$scope.nextPage = function () {
 		    if($scope.editing) {
@@ -439,6 +456,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                 $scope.layers = page.layers;
                 $scope.swithToEditionModeIfLockOwned();
             }
+			$scope.showMaxPage(1);
 		};
 
 		$scope.swithToEditionModeIfLockOwned = function() {

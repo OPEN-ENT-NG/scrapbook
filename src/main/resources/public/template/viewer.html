@@ -80,8 +80,16 @@
 			</div>
 		</div>
 		<div ng-if="scrapbook.pageIndex !== 0" class="scrapbook-pagination right-magnet top-spacing-four" ng-style="{'transform': display.transformStyleInverse, 'transform-origin': 'bottom right'}">
-			<input type="text" ng-model="scrapbook.pageIndex" ng-change="goToIndex()"
-				   ng-model-options="{ debounce: 500 }"/> / [[scrapbook.pages.length()]]
+			<select type="text" ng-change="goToIndex()" ng-model="scrapbook.pageIndex" data-ng-attr-size="[[maxPages]]" ng-focus="showMaxPage(scrapbook.pages.length() + 1)" ng-blur="showMaxPage(1)" onchange='this.blur();'>
+				<option ng-value="0">0</option>
+				<option
+				  ng-repeat="option in scrapbook.pages.all track by $index"
+				  ng-value="[[$index + 1]]"
+				>
+				  [[$index + 1]]
+				</option>
+			  </select>
+			  / [[scrapbook.pages.length()]]
 		</div>
 	</section>
 </div>

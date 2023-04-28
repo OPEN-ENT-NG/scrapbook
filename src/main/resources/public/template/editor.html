@@ -109,7 +109,13 @@
 		</div>
 	</div>
 	<div class="scrapbook-pagination right-magnet cell">
-		<select type="text" ng-change="goToIndex()" ng-model="scrapbook.pageIndex" data-ng-attr-size="[[maxPages]]" ng-focus="showMaxPage(scrapbook.pages.length() + 1)" ng-blur="showMaxPage(1)" onchange='this.blur();'>
+		<select type="text"
+				ng-init="oldValue=0"
+				ng-change="goToInputIndex(oldValue); oldValue=scrapbook.pageIndex;"
+				ng-model="scrapbook.pageIndex" data-ng-attr-size="[[maxPages]]"
+				ng-focus="oldValue=scrapbook.pageIndex;showMaxPage(scrapbook.pages.length() + 1)"
+				ng-blur="showMaxPage(1)"
+				onchange='this.blur();'>
 			<option ng-value="0">0</option>
 			<option
 			  ng-repeat="option in scrapbook.pages.all track by $index"

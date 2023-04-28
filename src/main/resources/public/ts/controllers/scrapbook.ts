@@ -9,6 +9,7 @@ const workspaceService = workspace.v2.service;
 const MAX_ATTEMPT_RELOAD_PAGE = 3;
 const DISPLAY_ERROR_TIME = 5000;
 const DISPLAY_INFO_TIME = 1000;
+const MAX_PAGES_TO_SHOW = 15;
 
 export interface ScrapbookControllerScope extends MainControllerScope {
 	display: {
@@ -98,7 +99,9 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 **/
 function notifyMessageWithParameters(message: any, level: string = 'error') {
     if(typeof(message) === 'string') {
-        notify[level](message);
+        if(message !== 'save.in.progress') {
+            notify[level](message);
+        }
     } else if(message.hasOwnProperty('response') && message.response.hasOwnProperty('status')) {
        notify[level]('scrapbook.save.error');
     } else {
@@ -313,11 +316,11 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.showMaxPage = function (index) {
-			if(index < 15){
+			if(index < MAX_PAGES_TO_SHOW){
 				$scope.maxPages = index;
 			}
 			else{
-				$scope.maxPages = 15;
+				$scope.maxPages = MAX_PAGES_TO_SHOW;
 			}
 		};
 
@@ -428,7 +431,15 @@ export let scrapbookController = ng.controller('ScrapbookController', [
             if ($scope.editing) {
                 $scope.saveScrapbookPage(currentlyOpenedPage, true)
                 .then(() => $scope.scrapbook.endPageModification(currentlyOpenedPage))
-                .then(() => $scope.editScrapbook())
+                .then(() => {
+                    if($scope.scrapbook.pageIndex === 0) {
+                        $scope.quitEditionMode();
+                        $scope.goToIndex();
+                        $scope.safeApply();
+                    } else {
+                        $scope.editScrapbook();
+                    }
+                })
                 .catch(err => {
                     $scope.quitEditionMode();
                     $scope.goToIndex();

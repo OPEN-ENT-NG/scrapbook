@@ -609,12 +609,17 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 				logger.info("User asked to keep a lock alive but the lock is not there");
 				futureKeepAlive = succeededFuture(KeepAliveResponse.error(ErrorCodes.NOT_LOCKED));
 			} else if(isUserLockOwner(lock, userInfos)) {
-				if (isLockExpired(lock)) {
+				final long keepAliveLifeSpan;
+				final boolean lockExpired = isLockExpired(lock);
+				if (lockExpired) {
 					metricsRecorder.onKeepAliveOnExpiredLock();
 					logger.info("User is reusing an expired lock");
+					keepAliveLifeSpan = 0L;
+				} else {
+					keepAliveLifeSpan = getLockLifeSpan(lock);
 				}
-				metricsRecorder.onKeepAlive();
-				futureKeepAlive = doKeepAlive(page, userInfos)
+				metricsRecorder.onKeepAlive(keepAliveLifeSpan);
+				futureKeepAlive = doKeepAlive(page, lockExpired, userInfos)
 						.map(e -> KeepAliveResponse.ok())
 						.otherwise(th -> {
 							logger.error("An error occurred while trying to update page's lock", th);
@@ -628,15 +633,21 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		});
 	}
 
-	private Future<Void> doKeepAlive(final JsonObject page, final UserInfos user) {
+	private Future<Void> doKeepAlive(final JsonObject page,
+									 final boolean resetCreationTimestamp,
+									 final UserInfos user) {
+		final long now = currentTimeMillis();
 		final Promise<Void> futureKeepAlive = Promise.promise();
 		final String scrapbookPageId = page.getString("_id");
 		final QueryBuilder query = QueryBuilder
 			.start("_id").is(scrapbookPageId)
 			.and("lock").exists(true)
 			.and("lock.ownerId").is(user.getUserId());
-		final MongoUpdateBuilder modifier = new MongoUpdateBuilder();
-		modifier.set("lock.lastUsed", currentTimeMillis());
+		final MongoUpdateBuilder modifier = new MongoUpdateBuilder()
+				.set("lock.lastUsed", now);
+		if(resetCreationTimestamp) {
+			modifier.set("lock.created", now);
+		}
 		mongo.update(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(query), modifier.build(),
 				MongoDbResult.validActionResultHandler(handler -> {
 					if(handler.isLeft()) {

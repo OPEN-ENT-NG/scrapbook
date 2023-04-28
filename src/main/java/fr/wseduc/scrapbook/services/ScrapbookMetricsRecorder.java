@@ -14,8 +14,9 @@ public interface ScrapbookMetricsRecorder {
 
     /**
      * A keep-alive request is requested by the owner of an unexpired lock.
+     * @param lockLifeSpanInMs Life span of the lock which has been kept alive
      */
-    void onKeepAlive();
+    void onKeepAlive(final long lockLifeSpanInMs);
 
     /**
      * A user was given a lock on an already locked page but the existing lock was expired.
@@ -52,7 +53,7 @@ public interface ScrapbookMetricsRecorder {
         }
 
         @Override
-        public void onKeepAlive() {
+        public void onKeepAlive(final long lockLifeInMs) {
 
         }
 

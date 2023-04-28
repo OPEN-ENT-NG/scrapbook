@@ -22,6 +22,7 @@ public class MicrometerScrapbookMetricsRecorder implements ScrapbookMetricsRecor
     private final Counter keepAliveCounter;
     private final Counter autoreleaseCounter;
     private final Timer lockLifespanTimer;
+    private final Timer keepAliveLifespanTimer;
     private final Counter lockDeniedCounter;
     private final Counter inconsistencyCounter;
 
@@ -58,6 +59,17 @@ public class MicrometerScrapbookMetricsRecorder implements ScrapbookMetricsRecor
             lockLifespanTimerBuilder.sla(configuration.sla.toArray(new Duration[0]));
         }
         lockLifespanTimer = lockLifespanTimerBuilder.register(registry);
+        final Timer.Builder keepAliveLifespanTimerBuilder = Timer.builder("scrapbook.keepalive.time")
+                .description("scrapbook keepalive lifespan");
+        if(configuration.sla.isEmpty()) {
+            keepAliveLifespanTimerBuilder
+                    .publishPercentileHistogram()
+                    .minimumExpectedValue(Duration.ofSeconds(5L))
+                    .maximumExpectedValue(Duration.ofMinutes(20L));
+        } else {
+            keepAliveLifespanTimerBuilder.sla(configuration.sla.toArray(new Duration[0]));
+        }
+        keepAliveLifespanTimer = keepAliveLifespanTimerBuilder.register(registry);
     }
 
     @Override
@@ -71,8 +83,9 @@ public class MicrometerScrapbookMetricsRecorder implements ScrapbookMetricsRecor
     }
 
     @Override
-    public void onKeepAlive() {
+    public void onKeepAlive(final long lockLifeInMs) {
         keepAliveCounter.increment();
+        keepAliveLifespanTimer.record(lockLifeInMs, TimeUnit.MILLISECONDS);
     }
 
     @Override

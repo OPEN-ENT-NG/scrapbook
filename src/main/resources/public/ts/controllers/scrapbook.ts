@@ -366,12 +366,12 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		    }
             if ($scope.scrapbook.pageIndex > 0) {
                 if($scope.editing) {
-                    $scope.saving = true;
                     let maybeSavePage;
                     if(skipSavePage) {
                         maybeSavePage = Promise.resolve();
 						$scope.decrementerPage();
                     } else {
+						$scope.saving = true;
                         maybeSavePage = $scope.saveScrapbookPage()
                             .then(() => $scope.scrapbook.endPageModification($scope.scrapbook.pageIndex));
 							maybeSavePage.then(() => {

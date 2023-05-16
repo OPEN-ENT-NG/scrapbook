@@ -400,7 +400,8 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
             }
             i++;
         }
-        if(nbPagesWithoutIndex == 1 && pages.size() > 1) {
+        // we could have pages without index and with layer causing ArrayOutOfBoundException because nbPagesWithoutIndex=-1
+        if(nbPagesWithoutIndex == 1 && -1 < firstIndexOfPageWithoutIndexField && firstIndexOfPageWithoutIndexField < pages.size()) {
             pages.remove(firstIndexOfPageWithoutIndexField);
         }
         return pages;

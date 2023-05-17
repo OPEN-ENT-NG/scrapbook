@@ -91,5 +91,6 @@
     "scrapbook.page.not.found": "Cette page semble avoir été supprimée.",
     "scrapbook.page.save.error": "Une erreur est survenue lors de la sauvegarde de la page",
     "lock.not.owned": "Une erreur est survenue lors de la sauvegarde de la page",
+    "lock.not.owned.bytab": "Nous détectons que vous éditez la même page du cahier multimédia dans 2 onglets différents de votre navigateur internet. Cela peut entraîner des erreurs de sauvegarde. Veuillez éditer la même page sur un seul onglet pour prévenir ces erreurs.",
     "scrapbook.page.saved": "Page sauvegardée avec succès"
 }

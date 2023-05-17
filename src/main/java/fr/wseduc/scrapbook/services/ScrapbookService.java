@@ -35,14 +35,14 @@ public interface ScrapbookService {
 
 	Future<List<ScrapbookPageView>> getPages(final ScrapbookPageSearchRequest searchRequest, final UserInfos userInfos);
 
-	Future<StartScrapbookPageModificationResponse> startModification(final AcquirePageLockRequest startModificationRequest, final UserInfos userInfos);
+	Future<StartScrapbookPageModificationResponse> startModification(final AcquirePageLockRequest startModificationRequest, final UserTabinfos userInfos);
 
-	Future<ScrapbookPageView> endModification(final String scrapbookPageId, final UserInfos userInfos);
+	Future<ScrapbookPageView> endModification(final String scrapbookPageId, UserTabinfos userTabinfos);
 
 	Future<ScrapbookPageUpdateResponse> updatePage(final String scrapbookId, final String scrapbookPageId, final ScrapbookPageUpdateRequest updateRequest,
-												   final UserInfos userInfos, HttpServerRequest request);
+												   final UserTabinfos userTabInfos, HttpServerRequest request);
 
-	Future<KeepAliveResponse> keepAlive(String pageId, UserInfos userInfos);
+	Future<KeepAliveResponse> keepAlive(String pageId, UserTabinfos userTabinfos);
 
 	Future<ScrapbookDeletePageResponse> deleteScrapbookPage(final String scrapbookId, final String pageId, UserInfos userInfos, HttpServerRequest request);
 
@@ -53,7 +53,7 @@ public interface ScrapbookService {
 										final UserInfos modifier,
 										final HttpServerRequest request);
 
-    Future<Object> releaseLocks(final String scrapbookId, final UserInfos userInfos);
+    Future<Object> releaseLocks(final String scrapbookId, UserTabinfos userTabinfos);
 
     enum ErrorCodes {
 		ACQUIRE_LOCK_FAILED("lock.acquire.failed"),
@@ -61,6 +61,7 @@ public interface ScrapbookService {
 		ALREADY_LOCKED("already.locked"),
 		LOCK_GONE("lock.gone"),
 		LOCK_NOT_OWNED("lock.not.owned"),
+		LOCK_NOT_OWNED_BYTAB("lock.not.owned.bytab"),
 		UPDATE_ERROR("update.error"),
 		NOT_LOCKED("not.locked"),
 		LOCK_UPDATE_ERROR("lock.update.error"),
@@ -85,6 +86,24 @@ public interface ScrapbookService {
 
         public String getCode() {
 			return code;
+		}
+	}
+
+	class UserTabinfos {
+		private final UserInfos userInfos;
+		private final String tabId;
+
+		public UserTabinfos(UserInfos userInfos, String tabId) {
+			this.userInfos = userInfos;
+			this.tabId = tabId;
+		}
+
+		public UserInfos getUserInfos() {
+			return userInfos;
+		}
+
+		public String getTabId() {
+			return tabId;
 		}
 	}
 }

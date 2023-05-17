@@ -549,11 +549,11 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	}
 
 	@Override
-	public Future releaseLocks(final String scrapbookId, final UserInfos userInfos) {
-		return findScrapbookPagesLockedByUserByScrapbookId(scrapbookId, userInfos)
+	public Future releaseLocks(final String scrapbookId, UserTabinfos userTabinfos) {
+		return findScrapbookPagesLockedByUserByScrapbookId(scrapbookId, userTabinfos.getUserInfos())
 				.compose(scrapbookPages -> {
 					final List<Future> futureEndModifications = scrapbookPages.stream()
-							.map(scrapbookPage -> doEndModification((JsonObject) scrapbookPage, userInfos))
+							.map(scrapbookPage -> doEndModification((JsonObject) scrapbookPage, userTabinfos))
 							.collect(toList());
 					return CompositeFuture.join(futureEndModifications);
 				}).mapEmpty();
@@ -577,22 +577,27 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	}
 
 	@Override
-	public Future<ScrapbookPageView> endModification(final String scrapbookPageId, UserInfos userInfos) {
-		return findScrapbookPageById(scrapbookPageId).compose(page -> doEndModification(page, userInfos)).map(this::toPageView);
+	public Future<ScrapbookPageView> endModification(final String scrapbookPageId, UserTabinfos userTabinfos) {
+		return findScrapbookPageById(scrapbookPageId).compose(page -> doEndModification(page, userTabinfos)).map(this::toPageView);
 	}
 
-	private Future<JsonObject> doEndModification(final JsonObject page, final  UserInfos userInfos) {
+	private Future<JsonObject> doEndModification(final JsonObject page, final  UserTabinfos userTabInfos) {
 		final Future<JsonObject> futureLockedPage;
 		final JsonObject lock = page.getJsonObject("lock");
 		if(lock == null) {
 			logger.info("User asked to end modification on a page which doesn't have a lock");
 			futureLockedPage = succeededFuture(page);
-		} else if(isUserLockOwner(lock, userInfos)) {
-			if (isLockExpired(lock)) {
-				metricsRecorder.onEndModificationAfterLockExpired();
-				logger.info("User asked to end modification on a page whose lock has expired but no one claimed it before so we will remove the lock.");
+		} else if(isUserLockOwner(lock, userTabInfos.getUserInfos())) {
+			if(isTabLockOwner(lock, userTabInfos.getTabId())){
+				if (isLockExpired(lock)) {
+					metricsRecorder.onEndModificationAfterLockExpired();
+					logger.info("User asked to end modification on a page whose lock has expired but no one claimed it before so we will remove the lock.");
+				}
+				futureLockedPage = doUnlockPage(page, userTabInfos.getUserInfos());
+			}else{
+				logger.info("User tried to release a lock on a page locked by himself but in another tab");
+				futureLockedPage = failedFuture(ErrorCodes.LOCK_NOT_OWNED_BYTAB.getCode());
 			}
-			futureLockedPage = doUnlockPage(page, userInfos);
 		} else {
 			logger.info("User tried to release a lock on a page locked by someone else");
 			futureLockedPage = failedFuture(ErrorCodes.LOCK_NOT_OWNED.getCode());
@@ -601,30 +606,35 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	}
 
 	@Override
-	public Future<KeepAliveResponse> keepAlive(final String scrapbookPageId, final UserInfos userInfos) {
+	public Future<KeepAliveResponse> keepAlive(final String scrapbookPageId, UserTabinfos userTabinfos) {
 		return findScrapbookPageById(scrapbookPageId).compose(page -> {
 			final Future<KeepAliveResponse> futureKeepAlive;
 			final JsonObject lock = page.getJsonObject("lock");
 			if(lock == null) {
 				logger.info("User asked to keep a lock alive but the lock is not there");
 				futureKeepAlive = succeededFuture(KeepAliveResponse.error(ErrorCodes.NOT_LOCKED));
-			} else if(isUserLockOwner(lock, userInfos)) {
-				final long keepAliveLifeSpan;
-				final boolean lockExpired = isLockExpired(lock);
-				if (lockExpired) {
-					metricsRecorder.onKeepAliveOnExpiredLock();
-					logger.info("User is reusing an expired lock");
-					keepAliveLifeSpan = 0L;
-				} else {
-					keepAliveLifeSpan = getLockLifeSpan(lock);
+			} else if(isUserLockOwner(lock, userTabinfos.getUserInfos())) {
+				if(isTabLockOwner(lock, userTabinfos.getTabId())){
+					final long keepAliveLifeSpan;
+					final boolean lockExpired = isLockExpired(lock);
+					if (lockExpired) {
+						metricsRecorder.onKeepAliveOnExpiredLock();
+						logger.info("User is reusing an expired lock");
+						keepAliveLifeSpan = 0L;
+					} else {
+						keepAliveLifeSpan = getLockLifeSpan(lock);
+					}
+					metricsRecorder.onKeepAlive(keepAliveLifeSpan);
+					futureKeepAlive = doKeepAlive(page, lockExpired, userTabinfos.getUserInfos())
+							.map(e -> KeepAliveResponse.ok())
+							.otherwise(th -> {
+								logger.error("An error occurred while trying to update page's lock", th);
+								return KeepAliveResponse.error(ErrorCodes.LOCK_UPDATE_ERROR);
+							});
+				}else{
+					logger.info("User tried to release a lock on a page locked by himself but in another tab");
+					futureKeepAlive = succeededFuture(KeepAliveResponse.error(ErrorCodes.LOCK_NOT_OWNED_BYTAB));
 				}
-				metricsRecorder.onKeepAlive(keepAliveLifeSpan);
-				futureKeepAlive = doKeepAlive(page, lockExpired, userInfos)
-						.map(e -> KeepAliveResponse.ok())
-						.otherwise(th -> {
-							logger.error("An error occurred while trying to update page's lock", th);
-							return KeepAliveResponse.error(ErrorCodes.LOCK_UPDATE_ERROR);
-						});
 			} else {
 				logger.info("User tried to keep a lock alive on a page locked by someone else");
 				futureKeepAlive = succeededFuture(KeepAliveResponse.error(ErrorCodes.LOCK_NOT_OWNED));
@@ -695,8 +705,10 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	}
 
 	@Override
-	public Future<StartScrapbookPageModificationResponse> startModification(AcquirePageLockRequest startModificationRequest, UserInfos userInfos) {
+	public Future<StartScrapbookPageModificationResponse> startModification(AcquirePageLockRequest startModificationRequest, UserTabinfos userTabInfos) {
 		final String pageId = startModificationRequest.getPageId();
+		final String tabId = userTabInfos.getTabId();
+		final UserInfos userInfos = userTabInfos.getUserInfos();
 		return findScrapbookPageById(pageId).compose(page -> {
 			final Future<StartScrapbookPageModificationResponse> futureLockedPage;
 			final JsonObject lock = page.getJsonObject("lock");
@@ -705,7 +717,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 			} else if(lock == null || StringUtils.isEmpty(lock.getString("ownerId"))) {
 				// Nullity of "ownerId" is tested because in case of database inconsistency you may end up with a lock
 				// with a timestamp but no ownerId
-				futureLockedPage = attributeLockToUser(userInfos, page).map(lockedPage ->
+				futureLockedPage = attributeLockToUser(userTabInfos, page).map(lockedPage ->
 						StartScrapbookPageModificationResponse.ok(this.toPageView(lockedPage))
 				).otherwise(error ->
 						ErrorCodes.fromCode(error.getMessage()).map(errorCode ->
@@ -714,7 +726,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 				);
 			} else if (isLockExpired(lock)) {
 				metricsRecorder.onLockAutoRelease();
-				futureLockedPage = attributeLockToUser(userInfos, page).map(lockedPage ->
+				futureLockedPage = attributeLockToUser(userTabInfos, page).map(lockedPage ->
 						StartScrapbookPageModificationResponse.ok(this.toPageView(lockedPage))
 				).otherwise(error ->
 						ErrorCodes.fromCode(error.getMessage()).map(errorCode ->
@@ -722,8 +734,13 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 								.orElseGet(() -> StartScrapbookPageModificationResponse.error(ErrorCodes.UPDATE_ERROR))
 				);;
 			} else if(isUserLockOwner(lock, userInfos)) {
-				logger.info("User tried to acquire same lock again");
-				futureLockedPage = succeededFuture(StartScrapbookPageModificationResponse.ok(this.toPageView(page)));
+				if(isTabLockOwner(lock, tabId)){
+					logger.info("User tried to acquire same lock again");
+					futureLockedPage = succeededFuture(StartScrapbookPageModificationResponse.ok(this.toPageView(page)));
+				}else{
+					logger.info("User tried to release a lock on a page locked by himself but in another tab");
+					futureLockedPage = succeededFuture(StartScrapbookPageModificationResponse.error(ErrorCodes.LOCK_NOT_OWNED_BYTAB, this.toPageView(page)));
+				}
 			} else {
 				logger.info("User tried to acquire a lock on a page already locked");
 				metricsRecorder.onLockDenied();
@@ -733,12 +750,14 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		});
 	}
 
-	private Future<JsonObject> attributeLockToUser(final UserInfos userInfos, final JsonObject page) {
+	private Future<JsonObject> attributeLockToUser(final UserTabinfos userTabInfos, final JsonObject page) {
 		final Promise<JsonObject> futureLockedPage = Promise.promise();
+		final String tabId = userTabInfos.getTabId();
+		final UserInfos userInfos = userTabInfos.getUserInfos();
 		final long version = page.getLong("version");
 		final long newVersion = version + 1;
 		long now = currentTimeMillis();
-		final Lock lock = createLock(userInfos, now);
+		final Lock lock = createLock(userInfos, now, tabId);
 		final JsonObject rawLock = JsonObject.mapFrom(lock);
 		final QueryBuilder query = QueryBuilder.start("_id").is(page.getString("_id"))
 				.and("version").is(version);
@@ -766,15 +785,19 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		return futureLockedPage.future();
 	}
 
-	private Lock createLock(UserInfos userInfos, long now) {
+	private Lock createLock(UserInfos userInfos, long now, String tabId) {
 		return new Lock(
 				userInfos.getUserId(),
 				userInfos.getFirstName() + " " + userInfos.getLastName(),
-				now, now);
+				now, now, tabId);
 	}
 
 	private boolean isUserLockOwner(JsonObject lock, UserInfos userInfos) {
 		return lock.getString("ownerId", "").equals(userInfos.getUserId());
+	}
+
+	private boolean isTabLockOwner(JsonObject lock, final String tabId) {
+		return lock.getString("tabId", "").equals(tabId);
 	}
 
 	private boolean isLockExpired(JsonObject lock) {
@@ -798,7 +821,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	@Override
 	public Future<ScrapbookPageUpdateResponse> updatePage(final String scrapbookId, final String scrapbookPageId,
 														  final ScrapbookPageUpdateRequest updateRequest,
-														  final UserInfos userInfos, HttpServerRequest request) {
+														  final UserTabinfos userTabinfos, HttpServerRequest request) {
+		final String tabId = userTabinfos.getTabId();
+		final UserInfos userInfos = userTabinfos.getUserInfos();
 		return findScrapbookById(scrapbookId)
 				.compose(scrapbook ->  {
 					final JsonObject lastModified = scrapbook.getJsonObject("modified");
@@ -812,31 +837,36 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 							if (lock == null) {
 								future = succeededFuture(ScrapbookPageUpdateResponse.error(ErrorCodes.LOCK_NOT_OWNED));
 							} else if (isUserLockOwner(lock, userInfos)) {
-								final boolean recreateLock;
-								if (isLockExpired(lock)) {
-									recreateLock = true;
-									metricsRecorder.onLockAutoRelease();
-								} else {
-									recreateLock = false;
+								if(isTabLockOwner(lock, tabId)){
+									final boolean recreateLock;
+									if (isLockExpired(lock)) {
+										recreateLock = true;
+										metricsRecorder.onLockAutoRelease();
+									} else {
+										recreateLock = false;
+									}
+									final Promise<ScrapbookPageUpdateResponse> futurePromise = Promise.promise();
+									this.doUpdateLockedPage(scrapbookId, scrapbookPageId, updateRequest, recreateLock, userInfos, tabId)
+											.onSuccess(pageData -> {
+												futurePromise.complete(ScrapbookPageUpdateResponse.ok(toPageView(pageData)));
+												this.notifyUpdate(scrapbook, lastModified, userInfos, request);
+											})
+											.onFailure(th -> {
+												logger.error("Could not update scrapbook page", th);
+												final ErrorCodes error = ErrorCodes.fromCode(th.getMessage()).orElse(ErrorCodes.UPDATE_ERROR);
+												if(ErrorCodes.WRONG_VERSION.equals(error)) {
+													findScrapbookPageById(scrapbookPageId)
+															.onSuccess(actualPage -> futurePromise.complete(ScrapbookPageUpdateResponse.error(error, toPageView(actualPage))))
+															.onFailure(futurePromise::fail);
+												} else {
+													futurePromise.complete(ScrapbookPageUpdateResponse.error(error));
+												}
+											});
+									future = futurePromise.future();
+								}else{
+									logger.info("User tried to release a lock on a page locked by himself but in another tab");
+									future = failedFuture(ErrorCodes.LOCK_NOT_OWNED_BYTAB.getCode());
 								}
-								final Promise<ScrapbookPageUpdateResponse> futurePromise = Promise.promise();
-								this.doUpdateLockedPage(scrapbookId, scrapbookPageId, updateRequest, recreateLock, userInfos)
-										.onSuccess(pageData -> {
-											futurePromise.complete(ScrapbookPageUpdateResponse.ok(toPageView(pageData)));
-											this.notifyUpdate(scrapbook, lastModified, userInfos, request);
-										})
-										.onFailure(th -> {
-											logger.error("Could not update scrapbook page", th);
-											final ErrorCodes error = ErrorCodes.fromCode(th.getMessage()).orElse(ErrorCodes.UPDATE_ERROR);
-											if(ErrorCodes.WRONG_VERSION.equals(error)) {
-												findScrapbookPageById(scrapbookPageId)
-														.onSuccess(actualPage -> futurePromise.complete(ScrapbookPageUpdateResponse.error(error, toPageView(actualPage))))
-														.onFailure(futurePromise::fail);
-											} else {
-												futurePromise.complete(ScrapbookPageUpdateResponse.error(error));
-											}
-										});
-								future = futurePromise.future();
 							} else {
 								logger.warn("User tried to update a page without locking it");
 								future = failedFuture(ErrorCodes.LOCK_NOT_OWNED.getCode());
@@ -933,7 +963,8 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 												  final String scrapbookPageId,
 												  final ScrapbookPageUpdateRequest updateRequest,
 												  final boolean recreateLock,
-												  final UserInfos userInfos) {
+												  final UserInfos userInfos,
+												  final String tabId) {
 		final long now = currentTimeMillis();
 		final Promise<JsonObject> futurePage = Promise.promise();
 		final QueryBuilder query = QueryBuilder
@@ -942,7 +973,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		final MongoUpdateBuilder modifier = new MongoUpdateBuilder();
 		modifier.set("modified", MongoDb.now());
 		if(recreateLock) {
-			modifier.set("lock", JsonObject.mapFrom(createLock(userInfos, now)));
+			modifier.set("lock", JsonObject.mapFrom(createLock(userInfos, now, tabId)));
 		} else {
 			modifier.set("lock.lastUsed", now);
 		}

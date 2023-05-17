@@ -426,8 +426,8 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		};
 
 		$scope.goToInputIndex = function(oldValue) {
-            const currentlyOpenedPage = parseInt(oldValue);
-            $scope.scrapbook.pageIndex = parseInt($scope.scrapbook.pageIndex);
+            const currentlyOpenedPage = parseInt(oldValue as any);
+            $scope.scrapbook.pageIndex = parseInt($scope.scrapbook.pageIndex as any);
             if ($scope.editing) {
                 $scope.saveScrapbookPage(currentlyOpenedPage, true)
                 .then(() => $scope.scrapbook.endPageModification(currentlyOpenedPage))
@@ -596,7 +596,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 		$scope.editScrapbook = function (nbAttemptsEditScrapbook: number = 0) {
             //enable tracking
             let onPageFetched;
-            return new Promise((resolve, reject) => {
+            return new Promise<void>((resolve, reject) => {
                 if ($scope.scrapbook.pageIndex === 0) {
                     onPageFetched = $scope.createOrGetNextPage().then(() => {
                         $scope.scrapbook.guardObjectReset();//dont consider it as change

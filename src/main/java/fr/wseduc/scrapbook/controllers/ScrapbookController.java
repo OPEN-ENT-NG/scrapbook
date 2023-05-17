@@ -486,7 +486,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 							Renders.render(request, status);
 						} else {
 							final int code;
-							if (ScrapbookService.ErrorCodes.LOCK_NOT_OWNED.getCode().equals(status.getError())) {
+							if (ScrapbookService.ErrorCodes.LOCK_NOT_OWNED.getCode().equals(status.getError()) || ScrapbookService.ErrorCodes.LOCK_NOT_OWNED_BYTAB.getCode().equals(status.getError())) {
 								code = HttpResponseStatus.UNAUTHORIZED.code();
 							} else if (ScrapbookService.ErrorCodes.NOT_LOCKED.getCode().equals(status.getError())) {
 								code = HttpResponseStatus.BAD_REQUEST.code();
@@ -581,6 +581,9 @@ public class ScrapbookController extends MongoDbControllerHelper {
 						} else if(ScrapbookService.ErrorCodes.LOCK_NOT_OWNED.getCode().equals(errorCode)) {
 							code = HttpResponseStatus.FORBIDDEN.code();
 							errorMessage = "Page has to be locked before updating";
+						} else if(ScrapbookService.ErrorCodes.LOCK_NOT_OWNED_BYTAB.getCode().equals(errorCode)) {
+							code = HttpResponseStatus.FORBIDDEN.code();
+							errorMessage = "Page should not be updated from 2 tabs";
 						} else if (ScrapbookService.ErrorCodes.SCRAPBOOK_DELETED.getCode().equals(errorCode)) {
 							code = HttpResponseStatus.GONE.code();
 							errorMessage = errorCode;

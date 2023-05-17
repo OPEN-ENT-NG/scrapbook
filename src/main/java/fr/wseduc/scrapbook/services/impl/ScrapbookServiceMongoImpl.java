@@ -553,6 +553,12 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		return findScrapbookPagesLockedByUserByScrapbookId(scrapbookId, userTabinfos.getUserInfos())
 				.compose(scrapbookPages -> {
 					final List<Future> futureEndModifications = scrapbookPages.stream()
+							// release locks only for mine
+							.filter(objectPage -> {
+								final JsonObject page = (JsonObject) objectPage;
+								final JsonObject lock = page.getJsonObject("lock");
+								return lock!=null && isUserLockOwner(lock, userTabinfos.getUserInfos()) && isTabLockOwner(lock, userTabinfos.getTabId());
+							})
 							.map(scrapbookPage -> doEndModification((JsonObject) scrapbookPage, userTabinfos))
 							.collect(toList());
 					return CompositeFuture.join(futureEndModifications);
@@ -632,7 +638,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 								return KeepAliveResponse.error(ErrorCodes.LOCK_UPDATE_ERROR);
 							});
 				}else{
-					logger.info("User tried to release a lock on a page locked by himself but in another tab");
+					logger.info("User tried to keep a lock on a page locked by himself but in another tab");
 					futureKeepAlive = succeededFuture(KeepAliveResponse.error(ErrorCodes.LOCK_NOT_OWNED_BYTAB));
 				}
 			} else {
@@ -738,7 +744,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 					logger.info("User tried to acquire same lock again");
 					futureLockedPage = succeededFuture(StartScrapbookPageModificationResponse.ok(this.toPageView(page)));
 				}else{
-					logger.info("User tried to release a lock on a page locked by himself but in another tab");
+					logger.info("User tried to acquire a lock on a page locked by himself but in another tab");
 					futureLockedPage = succeededFuture(StartScrapbookPageModificationResponse.error(ErrorCodes.LOCK_NOT_OWNED_BYTAB, this.toPageView(page)));
 				}
 			} else {
@@ -864,7 +870,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 											});
 									future = futurePromise.future();
 								}else{
-									logger.info("User tried to release a lock on a page locked by himself but in another tab");
+									logger.info("User tried to update a lock on a page locked by himself but in another tab");
 									future = failedFuture(ErrorCodes.LOCK_NOT_OWNED_BYTAB.getCode());
 								}
 							} else {

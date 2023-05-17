@@ -2,6 +2,7 @@ import { _, Rights, httpPromisy, trackingService } from 'entcore';
 import * as rx from "rxjs";
 import { http, notify, model as baseModel, Collection, idiom, BaseModel } from 'entcore';
 import { LayerModel, PageModel, ScrapBookModel } from '../controllers/commons';
+import { TAB_ID } from '../commons/tabId';
 
 interface ScrapbookModelModel extends BaseModel{
 	myScrapbooks: any;
@@ -184,7 +185,7 @@ export const scrapbook = {
 		}
 		self.guardOnUserConfirmNavigate = function(canNavigate){
 			if(canNavigate) {
-			    http().post(`/scrapbook/${self._id}/release-locks`, {});
+			    http().post(`/scrapbook/${self._id}/release-locks?tabid=${TAB_ID}`, {});
 			    if(self.hasChanged(self.lastReset)){
 				    self.trackingEvent.onCancel();
 			    }
@@ -436,7 +437,7 @@ scrapbook.Scrapbook.prototype._doKeepAlive = function(pageId, onKeepAliveInterru
         // If the scrapbook has changed since the last time we made a keep alive call (-300 ms just to be sure)
         // we perform the call
         if(this.hasChanged(new Date(Date.now() - keepAliveDelay - 300))) {
-            keepAlivePromise = this.http.post(`/scrapbook/${this._id}/pages/${pageId}/keep-alive`, {});
+            keepAlivePromise = this.http.post(`/scrapbook/${this._id}/pages/${pageId}/keep-alive?tabid=${TAB_ID}`, {});
         } else {
             keepAlivePromise = Promise.resolve();
         }
@@ -471,7 +472,7 @@ scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex: number
     if(myPage) {
         const pageVersion = myPage.version;
         promiseModification = new Promise<void>((resolve, reject) => {
-            this.http.post(`/scrapbook/${this._id}/pages/${pageId}/start-modification`, pageVersion)
+            this.http.post(`/scrapbook/${this._id}/pages/${pageId}/start-modification?tabid=${TAB_ID}`, pageVersion)
             .then(response => {
                 const pageFromServer = new scrapbook.Page({
                     ...response.data.page,
@@ -565,7 +566,7 @@ scrapbook.Scrapbook.prototype.savePage = function(pageIndex) {
     if(myPage) {
         const pageVersion = myPage.version;
         promiseModification = new Promise((resolve, reject) => {
-            this.http.put(`/scrapbook/${this._id}/pages/${pageId}`, myPage)
+            this.http.put(`/scrapbook/${this._id}/pages/${pageId}?tabid=${TAB_ID}`, myPage)
             .then(response => {
                 const data = response.data;
                 if(data.success) {
@@ -594,7 +595,7 @@ scrapbook.Scrapbook.prototype.endPageModification = function(pageIndex) {
     if(myPage) {
         const pageVersion = myPage.version;
         promiseModification = new Promise((resolve, reject) => {
-            this.http.post(`/scrapbook/${this._id}/release-locks`, {})
+            this.http.post(`/scrapbook/${this._id}/release-locks?tabid=${TAB_ID}`, {})
             .then(response => {
                 myPage.lock = null;
                 resolve(response);

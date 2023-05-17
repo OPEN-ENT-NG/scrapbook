@@ -99,8 +99,9 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 **/
 function notifyMessageWithParameters(message: any, level: string = 'error') {
     if(typeof(message) === 'string') {
+		const timeout = message === 'lock.not.owned.bytab'? 5000: undefined;
         if(message !== 'save.in.progress') {
-            notify[level](message);
+            notify[level](message, timeout);
         }
     } else if(message.hasOwnProperty('response') && message.response.hasOwnProperty('status')) {
        notify[level]('scrapbook.save.error');

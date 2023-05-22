@@ -443,8 +443,9 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	public void endModification(HttpServerRequest request) {
 		final String pageId = request.params().get("scrapbookPageId");
 		final String tabId = request.params().get("tabid");
+		final boolean force = "true".equals(request.params().get(("force")));
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
-			scrapbookService.endModification(pageId, new ScrapbookService.UserTabinfos(userInfos, tabId))
+			scrapbookService.endModification(pageId, new ScrapbookService.UserTabinfos(userInfos, tabId, force))
 					.onSuccess(page -> Renders.render(request, page))
 					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
 		});
@@ -462,8 +463,9 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	public void releaseLocks(HttpServerRequest request) {
 		final String scrapbookId = request.params().get("id");
 		final String tabId = request.params().get("tabid");
+		final boolean force = "true".equals(request.params().get(("force")));
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
-			scrapbookService.releaseLocks(scrapbookId, new ScrapbookService.UserTabinfos(userInfos, tabId))
+			scrapbookService.releaseLocks(scrapbookId, new ScrapbookService.UserTabinfos(userInfos, tabId, force))
 					.onSuccess(page -> Renders.render(request, new JsonObject().put("success", true)))
 					.onFailure(th -> handleWellKnownErrorOrRenderUnknownError(th, request));
 		});
@@ -479,8 +481,9 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	public void keepAlive(HttpServerRequest request) {
 		final String pageId = request.params().get("scrapbookPageId");
 		final String tabId = request.params().get("tabid");
+		final boolean force = "true".equals(request.params().get(("force")));
 		UserUtils.getAuthenticatedUserInfos(eb, request).onSuccess(userInfos -> {
-			scrapbookService.keepAlive(pageId, new ScrapbookService.UserTabinfos(userInfos, tabId))
+			scrapbookService.keepAlive(pageId, new ScrapbookService.UserTabinfos(userInfos, tabId, force))
 					.onSuccess(status -> {
 						if(status.isSuccess()) {
 							Renders.render(request, status);
@@ -522,7 +525,8 @@ public class ScrapbookController extends MongoDbControllerHelper {
 					request.params().get("scrapbookPageId"),
 					version);
 			final String tabId = request.params().get("tabid");
-			scrapbookService.startModification(startModificationRequest, new ScrapbookService.UserTabinfos(userInfos, tabId))
+			final boolean force = "true".equals(request.params().get(("force")));
+			scrapbookService.startModification(startModificationRequest, new ScrapbookService.UserTabinfos(userInfos, tabId, force))
 					.onSuccess(lockResponse -> {
 						if(lockResponse.isSuccess()) {
 							Renders.render(request, lockResponse);
@@ -565,7 +569,8 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			final String scrapbookId = request.params().get("id");
 			final String tabId = request.params().get("tabid");
 			final String scrapbookPageId = request.params().get("scrapbookPageId");
-			final ScrapbookService.UserTabinfos userTabinfos = new ScrapbookService.UserTabinfos(user, tabId);
+			final boolean force = "true".equals(request.params().get(("force")));
+			final ScrapbookService.UserTabinfos userTabinfos = new ScrapbookService.UserTabinfos(user, tabId, force);
 			scrapbookService.updatePage(scrapbookId, scrapbookPageId, body, userTabinfos, request)
 					.onSuccess(page -> Renders.render(request, page))
 					.onFailure(th -> {

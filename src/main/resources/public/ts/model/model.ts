@@ -450,7 +450,7 @@ scrapbook.Scrapbook.prototype._doKeepAlive = function(pageId, onKeepAliveInterru
             if (errorMsg === 'scrapbook.deleted' || errorMsg === 'scrapbook.page.not.found') {
                 console.warn("Stopping keep alive because page has disappeared", errorMsg);
                 onKeepAliveInterrupted && onKeepAliveInterrupted(errorMsg, false)
-            } else if(errorMsg === 'not.locked' || errorMsg === 'lock.gone') {
+            } else if(errorMsg === 'not.locked' || errorMsg === 'lock.gone' || errorMsg==="lock.not.owned.bytab") {
                 console.warn("Stopping keep alive because the lock is not ours ", errorMsg);
                 // Update page and get out of edit mode
                 onKeepAliveInterrupted && onKeepAliveInterrupted(errorMsg, true)
@@ -465,14 +465,14 @@ scrapbook.Scrapbook.prototype._doKeepAlive = function(pageId, onKeepAliveInterru
 * @param {onLockLost} Function to call when the lock could not be kept alive. It takes as a first parameter a boolean
 * indicating if the page should be reloaded or not
 **/
-scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex: number, onLockLost: (reloadPage:boolean) => void) {
+scrapbook.Scrapbook.prototype.startPageModification = function(pageIndex: number, onLockLost: (reloadPage:boolean) => void, force=false) {
     const myPage = this.getPage(pageIndex);
     let promiseModification;
     const pageId = myPage.id;
     if(myPage) {
         const pageVersion = myPage.version;
         promiseModification = new Promise<void>((resolve, reject) => {
-            this.http.post(`/scrapbook/${this._id}/pages/${pageId}/start-modification?tabid=${TAB_ID}`, pageVersion)
+            this.http.post(`/scrapbook/${this._id}/pages/${pageId}/start-modification?tabid=${TAB_ID}&force=${force}`, pageVersion)
             .then(response => {
                 const pageFromServer = new scrapbook.Page({
                     ...response.data.page,

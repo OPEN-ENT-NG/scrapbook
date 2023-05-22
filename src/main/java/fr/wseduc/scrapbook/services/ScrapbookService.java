@@ -92,10 +92,11 @@ public interface ScrapbookService {
 	class UserTabinfos {
 		private final UserInfos userInfos;
 		private final String tabId;
-
-		public UserTabinfos(UserInfos userInfos, String tabId) {
+		private final boolean force;
+		public UserTabinfos(UserInfos userInfos, String tabId, boolean force) {
 			this.userInfos = userInfos;
 			this.tabId = tabId;
+			this.force = force;
 		}
 
 		public UserInfos getUserInfos() {
@@ -105,5 +106,7 @@ public interface ScrapbookService {
 		public String getTabId() {
 			return tabId;
 		}
+
+		public boolean isForce() { return force; }
 	}
 }

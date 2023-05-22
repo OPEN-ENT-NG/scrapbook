@@ -37,7 +37,7 @@ public class ScrapbookServiceTest {
     protected static final TestHelper test = TestHelper.helper();
     @ClassRule
     public static MongoDBContainer mongoDBContainer = test.database().createMongoContainer().withReuse(true);
-
+    private boolean force = false;
     @BeforeClass
     public static void setUp(final TestContext context) throws Exception {
         EventStoreFactory.getFactory().setVertx(test.vertx());
@@ -123,7 +123,7 @@ public class ScrapbookServiceTest {
         final UserInfos user = test.directory().generateUser("contributorA");
         final StringBuilder scrapbookId = new StringBuilder();
         final String tabId = "ID";
-        final ScrapbookService.UserTabinfos userTabInfos = new ScrapbookService.UserTabinfos(user, tabId);
+        final ScrapbookService.UserTabinfos userTabInfos = new ScrapbookService.UserTabinfos(user, tabId, force);
         createScrapbook(user, "testNeedToLockBeforeEditing", "subTitle")
         .compose(id -> {
             scrapbookId.append(id);
@@ -162,7 +162,7 @@ public class ScrapbookServiceTest {
         final UserInfos user = test.directory().generateUser("contributorB");
         final StringBuilder scrapbookId = new StringBuilder();
         final String tabId = "ID";
-        final ScrapbookService.UserTabinfos userTabInfos = new ScrapbookService.UserTabinfos(user, tabId);
+        final ScrapbookService.UserTabinfos userTabInfos = new ScrapbookService.UserTabinfos(user, tabId, force);
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
                 createRandomLayers(), "coucou", "tata", 0
         );
@@ -191,7 +191,7 @@ public class ScrapbookServiceTest {
             context.assertEquals(user.getUserId(), updateResponse.getPage().getLock().getOwnerId());
             return updateResponse;
         })
-        .compose(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), new ScrapbookService.UserTabinfos(user, tabId)))
+        .compose(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), new ScrapbookService.UserTabinfos(user, tabId, force)))
         .map(endLockedPage -> {
             context.assertEquals(3, endLockedPage.getVersion());
             return endLockedPage;
@@ -232,7 +232,7 @@ public class ScrapbookServiceTest {
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
                 createRandomLayers(), "coucou", "tata", 0
         );
-        final ScrapbookService.UserTabinfos userTabInfos = new ScrapbookService.UserTabinfos(user, tabId);
+        final ScrapbookService.UserTabinfos userTabInfos = new ScrapbookService.UserTabinfos(user, tabId, force);
         createScrapbook(user, "testNeedToLockBeforeEditing", "subTitle")
                 .compose(id -> {
                     scrapbookId.append(id);
@@ -276,7 +276,7 @@ public class ScrapbookServiceTest {
                     context.assertEquals(user.getUserId(), updateResponse.getPage().getLock().getOwnerId());
                     return updateResponse;
                 })
-                .compose(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), new ScrapbookService.UserTabinfos(user, tabId)))
+                .compose(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), new ScrapbookService.UserTabinfos(user, tabId, force)))
                 .map(endLockedPage -> {
                     context.assertEquals(4, endLockedPage.getVersion());
                     return endLockedPage;
@@ -326,8 +326,8 @@ public class ScrapbookServiceTest {
         final List<ScrapbookPageView> createdPages = new ArrayList<>();
         final StringBuilder scrapbookId = new StringBuilder();
         final String tabId = "ID";
-        final ScrapbookService.UserTabinfos userTabInfosA = new ScrapbookService.UserTabinfos(userA, tabId);
-        final ScrapbookService.UserTabinfos userTabInfosB = new ScrapbookService.UserTabinfos(userB, tabId);
+        final ScrapbookService.UserTabinfos userTabInfosA = new ScrapbookService.UserTabinfos(userA, tabId, force);
+        final ScrapbookService.UserTabinfos userTabInfosB = new ScrapbookService.UserTabinfos(userB, tabId, force);
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
                 createRandomLayers(), "coucou", "tata", 0
         );
@@ -366,7 +366,7 @@ public class ScrapbookServiceTest {
             })
         )
         // User B tries to release lock of page 1
-        .compose(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), new ScrapbookService.UserTabinfos(userB, tabId)).mapEmpty()
+        .compose(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), new ScrapbookService.UserTabinfos(userB, tabId, force)).mapEmpty()
             .onSuccess(e -> context.fail("User B should not be able to release lock of page 1"))
             .otherwise(th -> {
                 context.assertEquals(ScrapbookService.ErrorCodes.LOCK_NOT_OWNED.getCode(), th.getMessage(), "User B should see an error telling that the page is already locked");
@@ -374,7 +374,7 @@ public class ScrapbookServiceTest {
             })
         )
         // User A releases lock of page 1
-        .compose(createdPage -> scrapbookService.endModification(createdPages.get(0).getId(), new ScrapbookService.UserTabinfos(userA, tabId)))
+        .compose(createdPage -> scrapbookService.endModification(createdPages.get(0).getId(), new ScrapbookService.UserTabinfos(userA, tabId, force)))
         .onSuccess(releasedPage -> {
             context.assertEquals(2, releasedPage.getVersion(), "Version should have been incremented")
                     .assertNull(releasedPage.getLock());
@@ -392,7 +392,7 @@ public class ScrapbookServiceTest {
         .compose(createdPage -> scrapbookService.updatePage(scrapbookId.toString(), createdPages.get(0).getId(), updateRequestForVersion(updateRequest, createdPage.getPage().getVersion()), userTabInfosB, null))
         .onSuccess(e -> context.assertEquals(4, e.getPage().getVersion(), "User B update should have incremented the version"))
         // User B tries to release lock of page 1
-        .onSuccess(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), new ScrapbookService.UserTabinfos(userB, tabId)))
+        .onSuccess(createdPage -> scrapbookService.endModification(createdPage.getPage().getId(), new ScrapbookService.UserTabinfos(userB, tabId, force)))
         .onSuccess(e -> context.assertEquals(4, e.getPage().getVersion(), "User B lock release should not have incremented the version"))
         .onComplete(context.asyncAssertSuccess());
     }
@@ -444,8 +444,8 @@ public class ScrapbookServiceTest {
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
                 createRandomLayers(), "coucou", "tata", 0
         );
-        final ScrapbookService.UserTabinfos userTabInfosA = new ScrapbookService.UserTabinfos(userA, tabId);
-        final ScrapbookService.UserTabinfos userTabInfosB = new ScrapbookService.UserTabinfos(userB, tabId);
+        final ScrapbookService.UserTabinfos userTabInfosA = new ScrapbookService.UserTabinfos(userA, tabId, force);
+        final ScrapbookService.UserTabinfos userTabInfosB = new ScrapbookService.UserTabinfos(userB, tabId, force);
         // Create scrapbook 1
         createScrapbook(userA, "testPageLockPreventUpdatingAPage1", "subTitle")
         .onSuccess(scrapbookId1::append)
@@ -544,7 +544,7 @@ public class ScrapbookServiceTest {
             return promise.future();
         })
         // User A releases all her locks on scrapbook 1
-        .compose(createdPage -> scrapbookService.releaseLocks(scrapbookId1.toString(), new ScrapbookService.UserTabinfos(userA, tabId)))
+        .compose(createdPage -> scrapbookService.releaseLocks(scrapbookId1.toString(), new ScrapbookService.UserTabinfos(userA, tabId, force)))
         // User B tries to start modifying a page previously owned by A
         .compose(createdPage -> {
             final List<Pair<String, String>> pageIdentifications = new ArrayList<>();
@@ -597,13 +597,9 @@ public class ScrapbookServiceTest {
      *     <li>verify that the request is accepted and the version of the page is incremented</li>
      *     <li>tabB tries to start modifying page 3 of scrapbook 2</li>
      *     <li>verify that the request is denied</li>
+     *     <li>tabB tries to start modifying page 3 of scrapbook 2 with force flag</li>
+     *     <li>verify that the request is accepted</li>
      *
-     *     <li>tabA tries to start modifying page 3 of scrapbook 1</li>
-     *     <li>verify that the request is denied</li>
-     *     <li>tabA tries to update page 1 of scrapbook 1</li>
-     *     <li>verify that the request is denied because the page is not locked</li>
-     *     <li>tabA tries to update page 2 of scrapbook 1</li>
-     *     <li>verify that the request is denied because the page is not locked</li>
      * </ol>
      * @param context Test context
      */
@@ -621,8 +617,8 @@ public class ScrapbookServiceTest {
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
                 createRandomLayers(), "coucou", "tata", 0
         );
-        final ScrapbookService.UserTabinfos userTabInfosA = new ScrapbookService.UserTabinfos(user, tabIdA);
-        final ScrapbookService.UserTabinfos userTabInfosB = new ScrapbookService.UserTabinfos(user, tabIdB);
+        final ScrapbookService.UserTabinfos userTabInfosA = new ScrapbookService.UserTabinfos(user, tabIdA, force);
+        final ScrapbookService.UserTabinfos userTabInfosB = new ScrapbookService.UserTabinfos(user, tabIdB, force);
         // Create scrapbook 1
         createScrapbook(user, "testPageLockPreventUpdatingAPage1", "subTitle")
                 .onSuccess(scrapbookId1::append)
@@ -667,6 +663,7 @@ public class ScrapbookServiceTest {
                             new AcquirePageLockRequest(scrapbookId2.toString(), createdPages2.get(1).getId(), 0);
                     return scrapbookService.startModification(startModifRequest, userTabInfosB);
                 })
+                // TAB A lock the last page of scrapbook 2
                 .compose(createdPage -> {
                     final AcquirePageLockRequest startModifRequest =
                             new AcquirePageLockRequest(scrapbookId2.toString(), createdPages2.get(2).getId(), 0);
@@ -685,6 +682,7 @@ public class ScrapbookServiceTest {
                             .collect(Collectors.toList());
                     CompositeFuture.join(futures).onComplete(e -> {
                         if(e.succeeded()) {
+                            // verify that the request is denied
                             context.assertTrue(futures.stream()
                                             .map(f -> (StartScrapbookPageModificationResponse) f.result())
                                             .map(StartScrapbookPageModificationResponse::getError)
@@ -709,6 +707,7 @@ public class ScrapbookServiceTest {
                             .collect(Collectors.toList());
                     CompositeFuture.join(futures).onComplete(e -> {
                         if(e.succeeded()) {
+                            // verify that the request is denied
                             context.assertTrue(futures.stream()
                                             .map(f -> (StartScrapbookPageModificationResponse) f.result())
                                             .map(StartScrapbookPageModificationResponse::getError)
@@ -721,20 +720,22 @@ public class ScrapbookServiceTest {
                     return promise.future();
                 })
                 // TAB A releases all her locks on scrapbook 1
-                .compose(createdPage -> scrapbookService.endModification(createdPages1.get(1).getId(), userTabInfosA))
+                .compose(createdPage -> scrapbookService.endModification(createdPages1.get(0).getId(), userTabInfosA))
                 .compose(createdPage -> scrapbookService.endModification(createdPages1.get(1).getId(), userTabInfosA))
                 // TAB B tries to start modifying a page previously owned by TAB A
                 .compose(createdPage -> {
                     final List<Pair<String, String>> pageIdentifications = new ArrayList<>();
+                    // tabB tries to start modifying page 1 of scrapbook 1
                     pageIdentifications.add(Pair.of(scrapbookId1.toString(), createdPages1.get(0).getId()));
+                    // tabB tries to start modifying page 2 of scrapbook 1
                     pageIdentifications.add(Pair.of(scrapbookId1.toString(), createdPages1.get(1).getId()));
-                    pageIdentifications.add(Pair.of(scrapbookId2.toString(), createdPages2.get(2).getId()));
                     final Promise<Void> promise = Promise.promise();
                     final List<Future> futures = pageIdentifications.stream()
                             .map(pi -> new AcquirePageLockRequest(pi.getKey(), pi.getValue(), 1))
                             .map(req -> scrapbookService.startModification(req, userTabInfosB))
                             .collect(Collectors.toList());
                     CompositeFuture.join(futures).onComplete(e -> {
+                        // verify that the request is accepted
                         if(e.succeeded()) {
                             promise.complete();
                         } else {
@@ -744,13 +745,34 @@ public class ScrapbookServiceTest {
                     return promise.future();
                 })
                 // TAB B tries to modify a page still owned by TAB A
+                // tabB tries to start modifying page 3 of scrapbook 2
                 .compose(createdPage -> {
                     final AcquirePageLockRequest startModifRequest =
                             new AcquirePageLockRequest(scrapbookId2.toString(), createdPages2.get(2).getId(), 1);
-                    return scrapbookService.startModification(startModifRequest, userTabInfosB);
+                    return scrapbookService.startModification(startModifRequest, userTabInfosB).onComplete(e -> {
+                        if(e.succeeded()) {
+                            // verify that the request is denied
+                            final StartScrapbookPageModificationResponse res = e.result();
+                            context.assertTrue(ScrapbookService.ErrorCodes.LOCK_NOT_OWNED_BYTAB.getCode().equals(res.getError()),
+                                    "Should not have been able to lock page"
+                            );
+                        }
+                    });
                 })
-                // TAB A can update a page he still owns on a different scrapbook
-                .compose(createdPage -> scrapbookService.updatePage(scrapbookId2.toString(), createdPages2.get(2).getId(), updateRequest, userTabInfosA, null))
+                // tabB tries to start modifying page 3 of scrapbook 2 with force flag
+                .compose(createdPage -> {
+                    final AcquirePageLockRequest startModifRequest =
+                            new AcquirePageLockRequest(scrapbookId2.toString(), createdPages2.get(2).getId(), 1);
+                    return scrapbookService.startModification(startModifRequest, new ScrapbookService.UserTabinfos(userTabInfosB.getUserInfos(), userTabInfosB.getTabId(), true)).onComplete(e -> {
+                        if(e.succeeded()) {
+                            // verify that the request is denied
+                            final StartScrapbookPageModificationResponse res = e.result();
+                            context.assertFalse(ScrapbookService.ErrorCodes.LOCK_NOT_OWNED_BYTAB.getCode().equals(res.getError()),
+                                    "Should have been able to lock page"
+                            );
+                        }
+                    });
+                })
                 .onComplete(context.asyncAssertSuccess());
     }
 

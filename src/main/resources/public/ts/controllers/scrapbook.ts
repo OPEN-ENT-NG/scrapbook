@@ -12,6 +12,7 @@ const DISPLAY_INFO_TIME = 1000;
 const MAX_PAGES_TO_SHOW = 15;
 
 export interface ScrapbookControllerScope extends MainControllerScope {
+    $rootScope:any
 	display: {
 		copyPage?: boolean,
 		orderPages?: boolean,
@@ -60,6 +61,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 	addAudioLayer(): void;
 	showMaxPage(index: number): void;
 	editScrapbook(nbAttempts?: number): void;
+	editScrapbook(nbAttempts?: number, force?:boolean): void;
 	viewScrapbook(): void;
 	editCurrentScrapbook(): void;
 	removeIcon(): void;
@@ -97,12 +99,20 @@ export interface ScrapbookControllerScope extends MainControllerScope {
 * @param {message} Message to translate. It can be a simple i18n key or a structured object with a key and its parameters.
 * @param {level} info, error, success
 **/
-function notifyMessageWithParameters(message: any, level: string = 'error') {
+function notifyMessageWithParameters($scope:ScrapbookControllerScope, message: any, level: string = 'error') {
     if(typeof(message) === 'string') {
 		const timeout = message === 'lock.not.owned.bytab'? 5000: undefined;
-        if(message !== 'save.in.progress') {
+		if(message === 'lock.not.owned.bytab'){
+			$scope.openView('confirm-lock-bytab', 'lightbox');
+			$scope.$rootScope.forceLockForTab = function(){
+				$scope.openView('', 'lightbox');
+				$scope.editScrapbook(0, true)
+			}
+		}else if(message !== 'save.in.progress') {
             notify[level](message, timeout);
-        }
+        }else{
+			notify[level](message);
+		}
     } else if(message.hasOwnProperty('response') && message.response.hasOwnProperty('status')) {
        notify[level]('scrapbook.save.error');
     } else {
@@ -120,6 +130,7 @@ function notifyMessageWithParameters(message: any, level: string = 'error') {
 
 export let scrapbookController = ng.controller('ScrapbookController', [
 	'$scope', '$rootScope', '$http', 'route', 'model', ($scope: ScrapbookControllerScope , $rootScope, $http, route, model) => {
+		$scope.$rootScope = $rootScope;
 		route({
 			printScrapbook: function (params) {
 				$scope.scrapbook = new scrapbook.Scrapbook({ _id: params.scrapbookId });
@@ -311,9 +322,9 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                         $scope.goToIndex($scope.scrapbook.pageIndex + 1);
                         $scope.safeApply();
                         $scope.editScrapbook();
-                    }).catch(err => notifyMessageWithParameters(err))
+                    }).catch(err => notifyMessageWithParameters($scope, err))
                })
-               .catch(err => notifyMessageWithParameters(err));
+               .catch(err => notifyMessageWithParameters($scope, err));
 		};
 
 		$scope.showMaxPage = function (index) {
@@ -329,9 +340,8 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.scrapbook.duplicatePage($scope.scrapbook.pageIndex).then(() => {
 			    $scope.goToIndex($scope.scrapbook.pageIndex + 1);
 			    $scope.safeApply();
-			}).catch(err => notifyMessageWithParameters(err));
+			}).catch(err => notifyMessageWithParameters($scope, err));
 		};
-
 		$scope.removePage = function (callback?: () => void){
 			$scope.openView('confirm-remove', 'lightbox');
 			$rootScope.confirm = function () {
@@ -594,7 +604,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
 			$scope.layers.addLayer(layer);
 		};
 
-		$scope.editScrapbook = function (nbAttemptsEditScrapbook: number = 0) {
+		$scope.editScrapbook = function (nbAttemptsEditScrapbook: number = 0, force = false) {
             //enable tracking
             let onPageFetched;
             return new Promise<void>((resolve, reject) => {
@@ -607,7 +617,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                     onPageFetched = Promise.resolve();
                 }
                 onPageFetched.then(() => {
-                    $scope.scrapbook.startPageModification($scope.scrapbook.pageIndex, reload => $scope.onKeepAliveInterrupted(reload, nbAttemptsEditScrapbook)).then(() => {
+                    $scope.scrapbook.startPageModification($scope.scrapbook.pageIndex, reload => $scope.onKeepAliveInterrupted(reload, nbAttemptsEditScrapbook), force).then(() => {
                         var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
                         $scope.layers = page.layers;
                         $scope.editing = true;
@@ -617,7 +627,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                         resolve();
                     }).catch(err => {
                         $scope.quitEditionMode();
-                        notifyMessageWithParameters(err, 'error');
+                        notifyMessageWithParameters($scope, err, 'error');
                         $scope.viewScrapbook();
                         reject(err);
                     });
@@ -668,7 +678,7 @@ export let scrapbookController = ng.controller('ScrapbookController', [
                         $scope.scrapbook.guardObjectReset();
                         $scope.quitEditionMode();
                     } else {
-                        notifyMessageWithParameters(err);
+                        notifyMessageWithParameters($scope, err);
                     }
                 });
 		}

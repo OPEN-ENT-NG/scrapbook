@@ -41,7 +41,7 @@ export type ScrapBookModel = Shareable & IObjectGuardDelegate & {
     trigger(event: string): void
     newPage(): Promise<PageModel>
     save(cb?, errorCb?): Promise<void>
-    startPageModification(pageIndex: number, onKeepAliveInterrupted: ((reloadPage:boolean) => any)): Promise<void>
+    startPageModification(pageIndex: number, onKeepAliveInterrupted: ((reloadPage:boolean) => any), force?:boolean): Promise<void>
     endPageModification(pageIndex: number): Promise<void>
     savePage(pageIndex: number): Promise<void>
     createNewPage(pageIndex: number): Promise<void>

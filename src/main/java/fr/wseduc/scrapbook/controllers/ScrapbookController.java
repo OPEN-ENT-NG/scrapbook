@@ -540,6 +540,9 @@ public class ScrapbookController extends MongoDbControllerHelper {
 							} else if(ScrapbookService.ErrorCodes.ALREADY_LOCKED.getCode().equals(errorCode)) {
 								code = HttpResponseStatus.LOCKED.code();
 								errorMessage = "Lock already owned by someone";
+							} else if(ScrapbookService.ErrorCodes.LOCK_NOT_OWNED_BYTAB.getCode().equals(errorCode)) {
+								code = HttpResponseStatus.LOCKED.code();
+								errorMessage = "Lock already owned by another tab";
 							} else {
 								code = HttpResponseStatus.INTERNAL_SERVER_ERROR.code();
 								errorMessage = "Internal server error";

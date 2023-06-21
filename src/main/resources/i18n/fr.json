@@ -117,5 +117,9 @@
   "lock.bytab.title": "Conflits lors de la modification",
   "lock.bytab.content": "Nous détectons que vous éditez la même page du cahier multimédia dans 2 onglets différents de votre navigateur internet. Cela peut entraîner des erreurs de sauvegarde. Souhaitez vous poursuivre la modification de ce cahier?",
   "lock.bytab.action": "Poursuivre",
-  "scrapbook.page.saved": "Page sauvegardée avec succès"
+  "scrapbook.page.saved": "Page sauvegardée avec succès",
+  "scrapbook.export": "Exporter",
+  "scrapbook.export.modal.title": "Export HTML",
+  "scrapbook.export.modal.descrition1": "Que ce soit pour garder des archives, les ré-importer dans l’ent ou partager à un format lisible hors ent les ressources, il y a toujours une bonne raison de les exporter ! Pensez à vous assurer que les droits de diffusion et droits à l’image hors ent sont respectés.",
+  "scrapbook.export.modal.descrition2": "Export hmtl - les vidéos, sons et éléments interactifs sont lisibles dans ce format"
 }

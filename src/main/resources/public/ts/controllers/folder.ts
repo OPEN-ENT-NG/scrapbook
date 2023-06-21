@@ -56,6 +56,7 @@ export interface FolderControllerScope {
 	dropTo(folder: Folder | string, event: any): void;
 	dropToTrash(event: any): void;
 	share(): void;
+	export(): void;
 	openScrapbook(scrapbook: ScrapBook): void;
 	restore(): void;
 	getCoverColor(): string;
@@ -335,6 +336,11 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 	$scope.share = function () {
 		$rootScope.shared = $scope.currentFolder.ressources.sel.selected;
 		$scope.openView('share', 'lightbox');
+	};
+
+	$scope.export = function () {
+		$rootScope.shared = $scope.currentFolder.ressources.sel.selected;
+		$scope.openView('export', 'lightbox');
 	};
 
 	$scope.openScrapbook = function (scrapbook) {

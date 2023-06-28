@@ -19,6 +19,7 @@
         "mode": "prod",
         "entcore.port": 8009,
         "lock-delay": {{ scrapbookLockDelay || 60000 }},
+        "export-path": "{{ exportPath | default('/srv/storage/exports') }}",
         "publicConf": {
             "xiti": {
                 "ID_SERVICE": {

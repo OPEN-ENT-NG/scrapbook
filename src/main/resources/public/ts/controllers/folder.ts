@@ -39,7 +39,8 @@ export interface FolderControllerScope {
 	openFolder(folder: Folder): void;
 	searchScrapbook(blog: ScrapBook): void;
 	searchFolder(folder: Folder): void;
-	createUserFolder(): void
+	createUserFolder(): void;
+	exportHtml(): void;
 	openRoot(): void
 	openMyScrapbooks(): void
 	switchAll(): void;
@@ -56,7 +57,6 @@ export interface FolderControllerScope {
 	dropTo(folder: Folder | string, event: any): void;
 	dropToTrash(event: any): void;
 	share(): void;
-	export(): void;
 	openScrapbook(scrapbook: ScrapBook): void;
 	restore(): void;
 	getCoverColor(): string;
@@ -201,6 +201,11 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 		$scope.safeApply();
 	};
 
+	$scope.exportHtml = () => {
+		const scrapbook = $scope.currentFolder.selection[0] as ScrapBook;
+		scrapbook.exportHtml();
+	}
+
 	$scope.switchAll = function () {
 		if ($scope.select.all) {
 			$scope.currentFolder.ressources.selectAll();
@@ -336,11 +341,6 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 	$scope.share = function () {
 		$rootScope.shared = $scope.currentFolder.ressources.sel.selected;
 		$scope.openView('share', 'lightbox');
-	};
-
-	$scope.export = function () {
-		$rootScope.shared = $scope.currentFolder.ressources.sel.selected;
-		$scope.openView('export', 'lightbox');
 	};
 
 	$scope.openScrapbook = function (scrapbook) {

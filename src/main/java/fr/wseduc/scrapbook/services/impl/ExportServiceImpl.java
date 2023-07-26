@@ -84,6 +84,11 @@ public class ExportServiceImpl implements ExportService {
                                                             "Documents" + File.separator + idFilenameMap.get(fileId));
                                                 }
 
+                                                // Replace src path starting with //assets to https://[platform]/assets
+                                                dataJsonUpdatedString = dataJsonUpdatedString.replaceAll(
+                                                        "/assets/themes/",
+                                                        "https://" + host + "/assets/themes/");
+
                                                 // Create "data.js" file from updated resource json file, putting the JsonObjet into a "data" variable
                                                 final String dataJsFilePath = exportResourcesEvent.getPath() + File.separator + "data.js";
                                                 Buffer jsonDataBuffer = Buffer.buffer("const data = ");

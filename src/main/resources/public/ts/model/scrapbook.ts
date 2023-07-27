@@ -202,7 +202,7 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
     }
 
     exportHtml(): void {
-        window.location.href = `/scrapbook/exportHtml/${this._id}`;
+        window.open(`/scrapbook/exportHtml/${this._id}`);
     }
 
     toJSON() {

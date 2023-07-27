@@ -126,17 +126,20 @@ public class ScrapbookController extends MongoDbControllerHelper {
 												log.error("Error deleting folder: " + exportPath + ". Error: " + deleteEvent.cause());
 											}
 										});
-									} else if (!request.response().ended()) {
-										notFound(request);
+									} else {
+										log.error("Error sending Zip file: " + sendEvent.cause());
+										renderError(request, new JsonObject().put("error", "Error sending Zip file: " + sendEvent.cause()));
 										return;
 									}
 								});
 							})
 							.onFailure(event -> {
+								log.error("Error exportHtml: " + event.getMessage());
 								renderError(request, new JsonObject().put("error", event.getMessage()));
 								return;
 							});
 				} else {
+					log.error("No scrapbook found with id: " + resourceId);
 					renderError(request, new JsonObject().put("error", "No scrapbook found with id: " + resourceId));
 					return;
 				}

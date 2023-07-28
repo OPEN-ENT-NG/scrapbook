@@ -33,6 +33,7 @@ import org.entcore.common.notification.TimelineHelper;
 import org.entcore.common.storage.Storage;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
+import org.entcore.common.utils.StringUtils;
 
 import java.io.File;
 import java.util.*;
@@ -97,22 +98,27 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			// so we need to get scrapbook name to read file
 			scrapbookService.getScrapbook(resourceId, getScrapbookEvent -> {
 				if (getScrapbookEvent.isRight()) {
-					// Information for export path
-					final String scrapbookName = getScrapbookEvent.right().getValue().getString("name");
+					// Get scrapbook name for export path
+					String scrapbookName = getScrapbookEvent.right().getValue().getString("title");
+					if (scrapbookName == null) {
+						scrapbookName = getScrapbookEvent.right().getValue().getString("name");
+					}
+					// replace forbidden characters from scrapbookname
+					final String escapedScrapbookName = StringUtils.replaceForbiddenCharacters(scrapbookName);
 					final String exportPath = config.getString("export-path", System.getProperty("java.io.tmpdir")) + File.separator + UUID.randomUUID().toString();
 
 					// Export will generate a ZIP file with:
 					// - a data.js file containing information,
 					// - a "Documents" folder containing medias
 					// - an index.html file to read everything in the browser
-					this.exportService.exportHtml(resourceId, scrapbookName, exportPath, userEvent.getUserId(), I18n.acceptLanguage(request), getHost(request))
+					this.exportService.exportHtml(resourceId, escapedScrapbookName, exportPath, userEvent.getUserId(), I18n.acceptLanguage(request), getHost(request))
 							.onSuccess(exportEvent -> {
 								final String zipPath = exportEvent.getPath();
 
 								// Prepare response to attach ZIP file
 								final HttpServerResponse resp = request.response();
 								resp.putHeader("Content-Type", "application/zip");
-								resp.putHeader("Content-Disposition", "attachment; filename=\"" + scrapbookName + ".zip\"");
+								resp.putHeader("Content-Disposition", "attachment; filename=\"" + escapedScrapbookName + ".zip\"");
 
 								resp.sendFile(zipPath, sendEvent -> {
 									if (sendEvent.succeeded() && request.response().getStatusCode() == 200) {

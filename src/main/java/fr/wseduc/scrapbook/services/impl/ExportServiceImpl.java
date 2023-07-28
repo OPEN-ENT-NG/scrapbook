@@ -48,12 +48,15 @@ public class ExportServiceImpl implements ExportService {
                         host,
                         exportResourcesEvent -> {
                             if (exportResourcesEvent.getStatus() != null && exportResourcesEvent.getStatus().equals(true)) {
-                                // Get media filenames from exported Documents folder to replace media path in data.json
-                                vertx.fileSystem().readDir(exportResourcesEvent.getPath() + File.separator + "Documents", readDirEvent -> {
-                                    if (readDirEvent.succeeded()) {
-                                        Map<String, String> idFilenameMap = new HashMap<>();
+                                vertx.fileSystem().readDir(exportResourcesEvent.getPath() + File.separator + "Documents", readDocumentsDirEvent -> {
+                                    if (readDocumentsDirEvent.failed()) {
+                                        logger.info("No Documents folder found for scrapbook: " + resourceId);
+                                    }
+                                    // Get media filenames from exported Documents folder to replace media path in data.json
+                                    final Map<String, String> idFilenameMap = new HashMap<>();
+                                    if (readDocumentsDirEvent.succeeded()) {
                                         for (String filepath :
-                                                readDirEvent.result()) {
+                                                readDocumentsDirEvent.result()) {
                                             String[] filepathSplit = filepath.split(File.separator);
                                             String filename = filepathSplit[filepathSplit.length - 1];
                                             // handle some pictures file format without extension, example: _b9694b54-8c07-4ef4-803b-3a3250450935 or image_499845d9-b551-4866-a6fa-e19b88300928
@@ -69,63 +72,64 @@ public class ExportServiceImpl implements ExportService {
                                             }
                                             idFilenameMap.put(id, filename);
                                         }
+                                    }
 
-                                        // Read data JSON file
-                                        final String dataJsonFilePath = exportResourcesEvent.getPath() + File.separator + resourceName;
-                                        vertx.fileSystem().readFile(dataJsonFilePath, readFileEvent -> {
-                                            if (readFileEvent.succeeded()) {
-                                                // Replace workspace links by Documents path in JSON file
-                                                Buffer dataJsonBuffer = readFileEvent.result().getBuffer(0, readFileEvent.result().length());
-                                                String dataJsonUpdatedString = dataJsonBuffer.toString();
+                                    // Read data JSON file
+                                    final String dataJsonFilePath = exportResourcesEvent.getPath() + File.separator + resourceName;
+                                    vertx.fileSystem().readFile(dataJsonFilePath, readFileEvent -> {
+                                        if (readFileEvent.succeeded()) {
+                                            Buffer dataJsonBuffer = readFileEvent.result().getBuffer(0, readFileEvent.result().length());
+                                            String dataJsonUpdatedString = dataJsonBuffer.toString();
+
+                                            if (readDocumentsDirEvent.succeeded()) {
+                                                // Replace /workspace/documents/id links by ./Documents/filename path in data JSON file
                                                 for (String fileId :
                                                         idFilenameMap.keySet()) {
                                                     dataJsonUpdatedString = dataJsonUpdatedString.replaceAll(
                                                             "\\/workspace\\/document\\/" + fileId,
-                                                            "Documents" + File.separator + idFilenameMap.get(fileId));
+                                                            "./Documents" + File.separator + idFilenameMap.get(fileId));
                                                 }
-
-                                                // Replace src path starting with //assets to https://[platform]/assets
-                                                dataJsonUpdatedString = dataJsonUpdatedString.replaceAll(
-                                                        "/assets/themes/",
-                                                        "https://" + host + "/assets/themes/");
-
-                                                // Create "data.js" file from updated resource json file, putting the JsonObjet into a "data" variable
-                                                final String dataJsFilePath = exportResourcesEvent.getPath() + File.separator + "data.js";
-                                                Buffer jsonDataBuffer = Buffer.buffer("const data = ");
-                                                jsonDataBuffer.appendString(dataJsonUpdatedString);
-
-                                                vertx.fileSystem().writeFile(dataJsFilePath, jsonDataBuffer, writeDataJsFile -> {
-                                                    if (writeDataJsFile.succeeded()) {
-                                                        // Delete json file
-                                                        vertx.fileSystem().delete(dataJsonFilePath, deleteEvent -> {
-                                                            // Copy view/exportHtml/index.html to resource path to get zipped
-                                                            vertx.fileSystem().copy(FileResolver.absolutePath("view/exportHtml/index.html"), exportResourcesEvent.getPath() + File.separator + "index.html", indexCopyEvent -> {
-                                                                if (indexCopyEvent.succeeded()) {
-                                                                    // Zip folder containing index.html, data.js and Documents folder
-                                                                    final String zipPath = exportPath + File.separator + resourceName + ".zip";
-                                                                    Zip.getInstance().zipFolder(exportResourcesEvent.getPath(), zipPath, true, Deflater.BEST_COMPRESSION, zipEvent -> {
-                                                                        if ("ok".equals(zipEvent.body().getString("status"))) {
-                                                                            promise.complete(new ExportResult(true, zipPath));
-                                                                        } else {
-                                                                            promise.fail(zipEvent.body().getString("message"));
-                                                                        }
-                                                                    });
-                                                                } else {
-                                                                    promise.fail("An error occurred while copying exportHtml/index.html file. Error: " + indexCopyEvent.cause());
-                                                                }
-                                                            });
-                                                        });
-                                                    } else {
-                                                        promise.fail("Cannot write file: " + dataJsFilePath + ". Error: " + readFileEvent.cause());
-                                                    }
-                                                });
-                                            } else {
-                                                promise.fail("Cannot read file: " + dataJsonFilePath + ". Error: " + readFileEvent.cause());
                                             }
-                                        });
-                                    } else {
-                                        promise.fail("The following error occurred while retrieving Documents folder files: " + readDirEvent.cause());
-                                    }
+
+                                            // Replace src path starting with //assets to https://[platform]/assets
+                                            dataJsonUpdatedString = dataJsonUpdatedString.replaceAll(
+                                                    "/assets/themes/",
+                                                    "https://" + host + "/assets/themes/");
+
+                                            // Create "data.js" file from updated resource json file, putting the JsonObjet into a "data" variable
+                                            final String dataJsFilePath = exportResourcesEvent.getPath() + File.separator + "data.js";
+                                            Buffer jsonDataBuffer = Buffer.buffer("const data = ");
+                                            jsonDataBuffer.appendString(dataJsonUpdatedString);
+
+                                            vertx.fileSystem().writeFile(dataJsFilePath, jsonDataBuffer, writeDataJsFile -> {
+                                                if (writeDataJsFile.succeeded()) {
+                                                    // Delete json file
+                                                    vertx.fileSystem().delete(dataJsonFilePath, deleteEvent -> {
+                                                        // Copy view/exportHtml/index.html to resource path to get zipped
+                                                        vertx.fileSystem().copy(FileResolver.absolutePath("view/exportHtml/index.html"), exportResourcesEvent.getPath() + File.separator + "index.html", indexCopyEvent -> {
+                                                            if (indexCopyEvent.succeeded()) {
+                                                                // Zip folder containing index.html, data.js and Documents folder
+                                                                final String zipPath = exportPath + File.separator + resourceName + ".zip";
+                                                                Zip.getInstance().zipFolder(exportResourcesEvent.getPath(), zipPath, true, Deflater.BEST_COMPRESSION, zipEvent -> {
+                                                                    if ("ok".equals(zipEvent.body().getString("status"))) {
+                                                                        promise.complete(new ExportResult(true, zipPath));
+                                                                    } else {
+                                                                        promise.fail(zipEvent.body().getString("message"));
+                                                                    }
+                                                                });
+                                                            } else {
+                                                                promise.fail("An error occurred while copying exportHtml/index.html file. Error: " + indexCopyEvent.cause());
+                                                            }
+                                                        });
+                                                    });
+                                                } else {
+                                                    promise.fail("Cannot write file: " + dataJsFilePath + ". Error: " + readFileEvent.cause());
+                                                }
+                                            });
+                                        } else {
+                                            promise.fail("Cannot read file: " + dataJsonFilePath + ". Error: " + readFileEvent.cause());
+                                        }
+                                    });
                                 });
                             } else {
                                 promise.fail("Resources export failed.");

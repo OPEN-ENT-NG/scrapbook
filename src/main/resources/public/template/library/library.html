@@ -241,7 +241,7 @@
 						target="_blank" translate content="print" workflow="scrapbook.print"
 						></button>
 					<button class="cell" ng-click="display.export = true"
-						ng-if="hasOneElement() && !isTrashFolder()">
+						ng-if="hasOneScrapbook() && !isTrashFolder()">
 						<i18n>scrapbook.export</i18n>
 					</button>
 					<resource-right name="manager" resource="currentFolder.selection">

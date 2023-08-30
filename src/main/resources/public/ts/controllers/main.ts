@@ -1,7 +1,6 @@
-import { moment, template, angular, ui } from "entcore";
-import { ng } from "entcore";
-import { FolderDelegate, FolderControllerScope } from "./folder";
-import { scrapbook, ScrapBook } from "../model";
+import { angular, moment, ng, template, ui } from "entcore";
+import { ScrapBook, scrapbook } from "../model";
+import { FolderControllerScope, FolderDelegate } from "./folder";
 
 export interface MainControllerScope extends FolderControllerScope {
 	fullscreenable: boolean,
@@ -144,7 +143,7 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		const actualWidth = wrapperElement.offsetWidth;
 		$scope.display.scaleX = actualWidth / $scope.display.baseWidth;
 		if ($scope.display.fullscreen) {
-			const actualHeight = (wrapperElement.closest('article') as Element).clientHeight - wrapperElement.offsetTop - ($scope.display.fullscreen ? 0 : 24); // 24px margin-bottom
+			const actualHeight = (wrapperElement.closest('article') as Element).clientHeight - wrapperElement.offsetTop - ($scope.display.fullscreen ? 12 : 24); // 24px margin-bottom
 			$scope.display.scaleY = actualHeight / $scope.display.baseHeight;
 			$scope.display.scale = Math.min($scope.display.scaleX, $scope.display.scaleY);
 		} else {
@@ -157,8 +156,9 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		if (!$scope.display.fullscreen) {
 			$scope.display.scale = $scope.display.scale > 1 ? 1 : $scope.display.scale;
 		}
+
 		$scope.display.isEditable = !ui.breakpoints.checkMaxWidth(800);
-		$scope.display.transformStyle = `scale(${$scope.display.scale})`;
+		$scope.display.transformStyle = `translate(${Math.min(0, (actualWidth - $scope.display.baseWidth) / 2)}px, 0) scale(${$scope.display.scale})`;
 		$scope.display.transformStyleInverse = `scale(${1 / $scope.display.scale})`;
 		$scope.safeApply();
 	}

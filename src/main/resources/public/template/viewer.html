@@ -48,7 +48,7 @@
 
 <div class="scrapbook-wrapper" id="scrapbook-wrapper" ng-style="{height: display.baseHeight * display.scale + 'px'}">
 	<section class="scrapbook" ng-init="computeScale()" ng-class="{ cover: scrapbook.pageIndex === 0 }"
-	ng-style="{'transform': display.transformStyle, 'transform-origin': display.scaleX < 1 ? 'top left' : 'top center' , width: display.baseWidth, height: display.baseHeight}">
+	ng-style="{'transform': display.transformStyle, 'transform-origin': 'top center' , width: display.baseWidth, height: display.baseHeight}">
 
 		<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
 

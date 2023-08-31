@@ -24,6 +24,8 @@ export interface MainControllerScope extends FolderControllerScope {
 		baseWidth?: number; // Base width of a scrap-book. 900px;
 		baseHeight?: number; // Base height of a scrap-book. 630px;
 		isEditable?: boolean; // Editable when in landscape orientation with enough width;
+		isMobileLandscapeFullscreen?: boolean;
+		isMobilePortraitFullscreen?: boolean;
 		fullscreen?: boolean;
 		isEditingInfos?: boolean;
 	}
@@ -35,6 +37,7 @@ export interface MainControllerScope extends FolderControllerScope {
 	 * Updates the display scale of the scrapbook. Call it whenever the <div#scrapbook-wrapper> can be resized.
 	 */
 	computeScale: () => void;
+	computeLandscapeFullscreen: () => void;
 	toggleFullscreen: () => void;
 	handleFullscreenKeydown: (e: Event) => void;
 }
@@ -136,14 +139,27 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		return moment(dateStr).format('DD MMMM YYYY')
 	};
 
+	$scope.computeLandscapeFullscreen = () => {
+		$scope.display.isEditable = !ui.breakpoints.checkMaxWidth(800);
+		const wrapperElement = document.getElementById("scrapbook-wrapper");
+		if (!wrapperElement) return;
+		const actualWidth = wrapperElement.offsetWidth;
+		const actualHeight = (wrapperElement.closest('article') as Element).clientHeight - wrapperElement.offsetTop - ($scope.display.fullscreen && !$scope.display.isEditable ? 4 : 24); // 24px margin-bottom
+		$scope.display.isMobileLandscapeFullscreen = !$scope.display.isEditable && (actualWidth / actualHeight - $scope.display.baseWidth / $scope.display.baseHeight) > 0.1;
+		$scope.display.isMobilePortraitFullscreen = !$scope.display.isEditable && !$scope.display.isMobileLandscapeFullscreen;
+		$scope.display.transformStyle = `translate(${Math.min(0, (actualWidth - $scope.display.baseWidth) / 2)}px, 0) scale(${$scope.display.scale})`;
+		$scope.safeApply();
+	}
+
 	var w = angular.element($window);
 	$scope.computeScale = () => {
 		const wrapperElement = document.getElementById("scrapbook-wrapper");
 		if (!wrapperElement) return;
 		const actualWidth = wrapperElement.offsetWidth;
+		const topPosition = wrapperElement.offsetTop;
+		const actualHeight = (wrapperElement.closest('article') as Element).clientHeight - wrapperElement.offsetTop - ($scope.display.fullscreen && !$scope.display.isEditable ? 4 : 24); // 24px margin-bottom
 		$scope.display.scaleX = actualWidth / $scope.display.baseWidth;
 		if ($scope.display.fullscreen) {
-			const actualHeight = (wrapperElement.closest('article') as Element).clientHeight - wrapperElement.offsetTop - ($scope.display.fullscreen ? 12 : 24); // 24px margin-bottom
 			$scope.display.scaleY = actualHeight / $scope.display.baseHeight;
 			$scope.display.scale = Math.min($scope.display.scaleX, $scope.display.scaleY);
 		} else {
@@ -158,16 +174,20 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		}
 
 		$scope.display.isEditable = !ui.breakpoints.checkMaxWidth(800);
-		$scope.display.transformStyle = `translate(${Math.min(0, (actualWidth - $scope.display.baseWidth) / 2)}px, 0) scale(${$scope.display.scale})`;
+		$scope.display.isMobileLandscapeFullscreen = !$scope.display.isEditable && (actualWidth / actualHeight - $scope.display.baseWidth / $scope.display.baseHeight) > 0.1;
+		$scope.display.isMobilePortraitFullscreen = !$scope.display.isEditable && !$scope.display.isMobileLandscapeFullscreen;
+		$scope.display.transformStyle = `translate(${Math.min(0, (actualWidth - $scope.display.baseWidth) / 2)}px, ${$scope.display.fullscreen ? (window.innerHeight - topPosition - $scope.display.baseHeight * $scope.display.scale)/2.2 : 0}px) scale(${$scope.display.scale})`;
 		$scope.display.transformStyleInverse = `scale(${1 / $scope.display.scale})`;
 		$scope.safeApply();
 	}
 
 	angular.element(document).bind('ready', function () {
+		$scope.computeLandscapeFullscreen();
 		$scope.computeScale();
 	});
 
 	w.bind('resize', function () {
+		$scope.computeLandscapeFullscreen();
 		$scope.computeScale();
 	});
 

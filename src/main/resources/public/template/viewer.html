@@ -57,7 +57,7 @@
 </div>
 
 <div class="scrapbook-wrapper" id="scrapbook-wrapper" ng-style="{height: display.baseHeight * display.scale + 'px'}">
-	<section class="scrapbook" ng-init="computeScale()" ng-class="{ cover: scrapbook.pageIndex === 0 }"
+	<section class="scrapbook" ng-init="computeInit()" ng-class="{ cover: scrapbook.pageIndex === 0 }"
 	ng-style="{'transform': display.transformStyle, 'transform-origin': 'top center' , width: display.baseWidth, height: display.baseHeight, 'margin-bottom': display.fullscreen ? '0px' : undefined, 'margin-top': display.fullscreen ? '0px' : undefined }">
 
 		<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>

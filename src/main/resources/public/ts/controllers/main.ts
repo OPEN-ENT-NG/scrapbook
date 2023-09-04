@@ -37,11 +37,13 @@ export interface MainControllerScope extends FolderControllerScope {
 	 * Updates the display scale of the scrapbook. Call it whenever the <div#scrapbook-wrapper> can be resized.
 	 */
 	computeScale: () => void;
+	computeInit: () => void;
 	computeLandscapeFullscreen: () => void;
 	toggleFullscreen: () => void;
 	handleFullscreenKeydown: (e: Event) => void;
 }
 export const mainController = ng.controller('MainController', ['$scope', '$rootScope', '$window', 'model', 'route', ($scope: MainControllerScope, $rootScope, $window, model, route) => {
+	let searchParams = new URLSearchParams(document.location.search);
 	$scope.fullscreenable = true;
 	$scope.setFullscreenable = function(value: boolean): void {
 		$scope.fullscreenable = value;
@@ -52,7 +54,9 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		scale: 1,
 		transformStyle: "none",
 		baseWidth: 900,
-		baseHeight: 630
+		baseHeight: 630,
+		fullscreen: !!searchParams.get('fullscreen'),
+		isMobileLandscapeFullscreen: true,
 	};
 	$scope.safeApply = function (fn?) {
 		const phase = this.$root && this.$root.$$phase;
@@ -76,7 +80,8 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 				$rootScope.currentFolder.scrapbooks.current = new scrapbook.Scrapbook(_scrapbook);
 				$rootScope.currentFolder.scrapbooks.current.behaviours('scrapbook');
 				model.trigger('set-scrapbook', _scrapbook);
-				$scope.openView('scrapbook', 'main');
+				let scrapbookParentView = !!searchParams.get('fullscreen') ? "scrapbook-fullscreen" : "scrapbook";
+				$scope.openView(scrapbookParentView, 'main');
 				$scope.safeApply();
             }).catch(e => {
                 $scope.openView('notfound', 'main');
@@ -181,10 +186,14 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		$scope.safeApply();
 	}
 
-	angular.element(document).bind('ready', function () {
+	$scope.computeInit = () => {
 		$scope.computeLandscapeFullscreen();
+		if (searchParams.get('fullscreen')) {
+			$scope.toggleFullscreen();
+		}
 		$scope.computeScale();
-	});
+		$scope.safeApply();
+	}
 
 	w.bind('resize', function () {
 		$scope.computeLandscapeFullscreen();
@@ -194,11 +203,12 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 	$scope.toggleFullscreen = () => {
 		$scope.display.fullscreen = !$scope.display.fullscreen;
 		setTimeout(() => $scope.computeScale());
-
-		if ($scope.display.fullscreen) {
-			w.on('keyup', $scope.handleFullscreenKeydown);
-		} else {
-			w.off('keyup', $scope.handleFullscreenKeydown);
+		if (!searchParams.get('fullscreen')) {
+			if ($scope.display.fullscreen) {
+				w.on('keyup', $scope.handleFullscreenKeydown);
+			} else {
+				w.off('keyup', $scope.handleFullscreenKeydown);
+			}
 		}
 	}
 

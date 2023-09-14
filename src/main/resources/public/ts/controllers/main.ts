@@ -49,13 +49,14 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		$scope.fullscreenable = value;
 		$scope.safeApply();
 	};
+	const isForcedFullscreen = !!searchParams.get('fullscreen');
 	$scope.viewsContainers = {};
 	$scope.display = {
 		scale: 1,
 		transformStyle: "none",
 		baseWidth: 900,
 		baseHeight: 630,
-		fullscreen: !!searchParams.get('fullscreen'),
+		fullscreen: isForcedFullscreen,
 		isMobileLandscapeFullscreen: true,
 	};
 	$scope.safeApply = function (fn?) {
@@ -80,7 +81,7 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 				$rootScope.currentFolder.scrapbooks.current = new scrapbook.Scrapbook(_scrapbook);
 				$rootScope.currentFolder.scrapbooks.current.behaviours('scrapbook');
 				model.trigger('set-scrapbook', _scrapbook);
-				let scrapbookParentView = !!searchParams.get('fullscreen') ? "scrapbook-fullscreen" : "scrapbook";
+				let scrapbookParentView = isForcedFullscreen ? "scrapbook-fullscreen" : "scrapbook";
 				$scope.openView(scrapbookParentView, 'main');
 				$scope.safeApply();
             }).catch(e => {
@@ -188,7 +189,7 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 
 	$scope.computeInit = () => {
 		$scope.computeLandscapeFullscreen();
-		if (searchParams.get('fullscreen')) {
+		if (isForcedFullscreen) {
 			$scope.toggleFullscreen();
 		}
 		$scope.computeScale();
@@ -203,11 +204,13 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 	$scope.toggleFullscreen = () => {
 		$scope.display.fullscreen = !$scope.display.fullscreen;
 		setTimeout(() => $scope.computeScale());
-		if (!searchParams.get('fullscreen')) {
+		if (!isForcedFullscreen) {
 			if ($scope.display.fullscreen) {
 				w.on('keyup', $scope.handleFullscreenKeydown);
+				angular.element(document).find('body').addClass('scrapbook-fullscreen');
 			} else {
 				w.off('keyup', $scope.handleFullscreenKeydown);
+				angular.element(document).find('body').removeClass('scrapbook-fullscreen');
 			}
 		}
 	}
@@ -216,6 +219,12 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		if (e.key === "Escape") {
 			$scope.toggleFullscreen();
 		}
+	}
+
+	if (isForcedFullscreen) {
+		angular.element(document).find('body').addClass('scrapbook-fullscreen');
+	} else {
+		angular.element(document).find('body').removeClass('scrapbook-fullscreen');
 	}
 
 	//start delegate after

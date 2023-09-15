@@ -1,0 +1,157 @@
+
+
+<div class="scrapbook-wrapper" id="scrapbook-wrapper" ng-style="{height: display.baseHeight * display.scale + 'px'}">
+	<section class="scrapbook" ng-init="computeInit()" ng-class="{ cover: scrapbook.pageIndex === 0 }"
+	ng-style="{'transform': display.transformStyle, 'transform-origin': 'top center' , width: display.baseWidth, height: display.baseHeight, 'margin-bottom': display.fullscreen ? '0px' : undefined, 'margin-top': display.fullscreen ? '0px' : undefined }">
+
+		<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
+
+		<div class="flip-left" ng-click="previousPage()">
+			<div class="left-arrow" ng-class="{ disabled: scrapbook.pageIndex < 1 }"></div>
+		</div>
+		<div class="flip-right" ng-click="nextPage()">
+			<div class="right-arrow" ng-class="{ disabled: scrapbook.pageIndex >= scrapbook.pages.length() }"></div>
+		</div>
+		<div class="cover" ng-if="scrapbook.pageIndex === 0" ng-class="{ disabled: scrapbook.pageIndex < scrapbook.pages.all.length }">
+			<h1 ng-class="{ 'cover-white': scrapbook.coverColor === 'white' }">[[scrapbook.title]]</h1>
+			<h2 ng-class="{ 'cover-white': scrapbook.coverColor === 'white' }">[[scrapbook.subTitle]]</h2>
+			<img ng-src="[[scrapbook.icon]]" ng-if="scrapbook.icon" />
+		</div>
+		<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl() }" ng-class="getBackgroundColor()" ng-if="scrapbook.pageIndex !== 0">
+			<div ng-repeat="layer in layers.all">
+				<placed-block ng-if="layer.media.type !== 'audio'" x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z" class="scrapbook-layer-[[layer.media.type]]">
+					<div class="image-container" ng-if="layer.media.type === 'image'">
+						<div style="overflow: hidden; width: 100%; height: 100%;">
+							<img ng-src="[[layer.media.src]]" />
+						</div>
+					</div>
+					<div ng-if="layer.media.type === 'text' || layer.media.type === 'video'" bind-html="layer.media.src"></div>
+				</placed-block>
+				<placed-block class="reduce-block-six scrapbook-layer-audio" ng-if="layer.media.type === 'audio'"
+							x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+					<audio ng-src="[[layer.media.src]]" controls />
+				</placed-block>
+			</div>
+		</div>
+		<div ng-if="scrapbook.pageIndex !== 0" class="scrapbook-pagination right-magnet top-spacing-four" ng-style="{'transform': display.transformStyleInverse, 'transform-origin': 'bottom right'}">
+			<select type="text" ng-change="goToIndex()" ng-model="scrapbook.pageIndex" data-ng-attr-size="[[maxPages]]" ng-focus="showMaxPage(scrapbook.pages.length() + 1)" ng-blur="showMaxPage(1)" onchange='this.blur();'>
+				<option ng-value="0">0</option>
+				<option
+				  ng-repeat="option in scrapbook.pages.all track by $index"
+				  ng-value="[[$index + 1]]"
+				>
+				  [[$index + 1]]
+				</option>
+			  </select>
+			  / [[scrapbook.pages.length()]]
+		</div>
+	</section>
+</div>
+
+<style id="widget-container-css">
+    /**
+    * For the correct positioning of the placeholder element, the dnd-list and
+    * it's children must have position: relative
+    */
+    ul[dnd-list],
+    ul[dnd-list] > li {
+        position: relative;
+    }
+
+    /**
+    * The dnd-list should always have a min-height,
+    * otherwise you can't drop to it once it's empty
+    */
+    /* ul[dnd-list] {
+        min-height: 42px;
+        padding-left: 0px;
+    } */
+
+    /**
+    * The dndDraggingSource class will be applied to
+    * the source element of a drag operation. It makes
+    * sense to hide it to give the user the feeling
+    * that he's actually moving it.
+    */
+	ul[dnd-list] .dndDragging .scrapbook-thumbnails-page {
+        display: none;
+    }
+
+    ul[dnd-list] .dndDraggingSource {
+        display: none;
+    }
+
+    /**
+    * An element with .dndPlaceholder class will be
+    * added to the dnd-list while the user is dragging
+    * over it.
+    */
+    ul[dnd-list] .dndPlaceholder {
+        display: block;
+        background-color: #FFDBB7;
+        min-height: 90px;
+        border-radius: 6px;
+        margin-bottom: 2em;
+    }
+
+    .dndDragging:not(.dndDraggingSource) {
+        border: 1px solid rgb(255 133 0);
+    }
+</style>
+
+<lightbox show="display.orderPages" on-close="applyOrder()" class="scrapbook-thumbnails">
+	<h2><i18n>scrapbook.pages.organize</i18n></h2>
+	<div class="row drawing-zone" style="height: auto">
+		<ul sortable-list ng-if="display.orderPages" style="margin-bottom: 120px;" on-change="saveScrapbookForOrder()">
+			<li ng-repeat="page in getPagesForSorting() | orderBy:'index'" sortable-element ng-model="page.index">
+				<section class="scrapbook" ng-style="{width: display.baseWidth, height: display.baseHeight}">
+
+					<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
+					<div class="drawing-zone" ng-style="{ 'background-image' : getBackgroundImageUrl(page) }" ng-class="getBackgroundColor(page)">
+						<div ng-repeat="layer in page.layers.all">
+							<placed-block class="clip adaptable scrapbook-layer-text" ng-if="layer.media.type === 'text'"
+										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+								<div bind-html="layer.media.src"></div>
+							</placed-block>
+							<placed-block class="clip adaptable scrapbook-layer-video" ng-if="layer.media.type === 'video'"
+										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+								<img skin-src="/img/icons/video-large.png" />
+							</placed-block>
+							<placed-block class="scrapbook-layer-image" ng-if="layer.media.type === 'image'"
+										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+								<img class="cell" ng-src="[[layer.media.src]]?thumbnail=50x50" ng-if="layer.media.src" />
+							</placed-block>
+							<placed-block class="reduce-block-six scrapbook-layer-audio" ng-if="layer.media.type === 'audio'"
+										  x="layer.x" y="layer.y" w="layer.w" h="layer.h" z="layer.z">
+								<img skin-src="/img/icons/audio-large.png" />
+							</placed-block>
+						</div>
+					</div>
+				</section>
+			</li>
+		</ul>
+	</div>
+
+</lightbox>
+
+
+<lightbox show="display.copyPage" on-close="display.copyPage = false">
+	<h2><i18n>copy.page</i18n></h2>
+	<p class="info"><i18n>copy.page.help</i18n></p>
+	<ul class="illustrated-list">
+		<li ng-repeat="scrapbook in writeableScrapbooks">
+			<input type="checkbox" ng-model="scrapbook.selected" />
+			<img skin-src="/img/illustrations/scrapbook.svg" ng-if="scrapbook.icon === undefined || scrapbook.icon.trim().length === 0" />
+			<img ng-src="[[scrapbook.icon]]?thumbnail=120x120" ng-if="scrapbook.icon !== undefined && scrapbook.icon.trim().length > 0" />
+			[[scrapbook.title]]
+		</li>
+	</ul>
+	<div class="row ng-scope">
+		<button class="right-magnet" ng-click="copyPageIn()">
+			<i18n><span class="no-style ng-scope">scrapbook.copy</span></i18n>
+		</button>
+		<button class="right-magnet cancel" ng-click="display.copyPage = false">
+			<i18n><span class="no-style ng-scope">scrapbook.cancel</span></i18n>
+		</button>
+	</div>
+</lightbox>

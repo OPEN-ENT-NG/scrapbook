@@ -1,5 +1,9 @@
     {
-      "name": "fr.wseduc~scrap-book~2.1-develop-pedago-SNAPSHOT",
+<<<<<<< HEAD
+      "name": "fr.wseduc~scrap-book~2.1-develop-mozo-SNAPSHOT",
+=======
+      "name": "fr.wseduc~scrap-book~2.1-b2school-SNAPSHOT",
+>>>>>>> develop-b2school
       "config": {
         "main" : "fr.wseduc.scrapbook.ScrapBook",
         "port" : 8220,

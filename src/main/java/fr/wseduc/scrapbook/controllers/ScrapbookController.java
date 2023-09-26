@@ -9,6 +9,7 @@ import fr.wseduc.rs.Get;
 import fr.wseduc.rs.Post;
 import fr.wseduc.rs.Put;
 import fr.wseduc.scrapbook.Scrapbook;
+import fr.wseduc.scrapbook.explorer.ScrapbookExplorerPlugin;
 import fr.wseduc.scrapbook.services.ExportService;
 import fr.wseduc.scrapbook.services.ScrapbookService;
 import fr.wseduc.scrapbook.to.*;
@@ -29,11 +30,13 @@ import org.entcore.common.events.EventHelper;
 import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
+import org.entcore.common.neo4j.Neo;
 import org.entcore.common.notification.TimelineHelper;
 import org.entcore.common.storage.Storage;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
 import org.entcore.common.utils.StringUtils;
+import org.vertx.java.core.http.RouteMatcher;
 
 import java.io.File;
 import java.util.*;
@@ -68,6 +71,15 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		this.storage = storage;
 		final EventStore eventStore = EventStoreFactory.getFactory().getEventStore(Scrapbook.class.getSimpleName());
 		this.eventHelper = new EventHelper(eventStore);
+	}
+
+	public void init(Vertx vertx, JsonObject config, RouteMatcher rm,
+					 Map<String, fr.wseduc.webutils.security.SecuredAction> securedActions) {
+		super.init(vertx, config, rm, securedActions);
+		final Map<String, List<String>> groupedActions = new HashMap<>();
+		groupedActions.put("manager", loadManagerActions(securedActions.values()));
+		final ScrapbookExplorerPlugin plugin = scrapbookService.getPlugin();
+		this.shareService = plugin.createShareService(groupedActions);
 	}
 
 	//BASIC VIEWS
@@ -237,54 +249,52 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	public void updateScrapbook(final HttpServerRequest request) {
 		final String scrapbookId = request.params().get("id");
 		final TimelineHelper notificationHelper = this.notification;
-		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
-			public void handle(final UserInfos user) {
-				if(user == null){
-					badRequest(request);
-					return;
-				}
-
-				RequestUtils.bodyToJson(request, pathPrefix + "update", new Handler<JsonObject>() {
-					public void handle(final JsonObject data) {
-						scrapbookService.getScrapbook(scrapbookId, new Handler<Either<String,JsonObject>>() {
-							public void handle(Either<String, JsonObject> event) {
-								if(event.isLeft()){
-									defaultResponseHandler(request).handle(event);
-									return;
-								}
-
-								final JsonObject scrapbook = event.right().getValue();
-
-								final Object modified = scrapbook.getValue("modified", 0L);
-								final Date lastUpdate;
-								if(modified instanceof Long) {
-									lastUpdate = new Date((long)modified);
-								} else {
-									lastUpdate = MongoDb.parseIsoDate((JsonObject) modified);
-								}
-								final Calendar lastUpdateCal = Calendar.getInstance();
-								lastUpdateCal.setTime(lastUpdate);
-
-								final Calendar today = Calendar.getInstance();
-								today.set(Calendar.HOUR_OF_DAY, 0);
-								today.set(Calendar.MINUTE, 0);
-								today.set(Calendar.SECOND, 0);
-								today.set(Calendar.MILLISECOND, 0);
-
-								scrapbookService.updateScrapbook(scrapbookId, data, new Handler<Either<String,JsonObject>>() {
-									public void handle(Either<String, JsonObject> event) {
-										if(event.isRight()){
-											scrapbookService.notifyUpdate(scrapbook, scrapbook.getJsonObject("modified"), user, request);
-										}
+		UserUtils.getAuthenticatedUserInfos(eb, request)
+				.onSuccess(user -> {
+					RequestUtils.bodyToJson(request, pathPrefix + "update", new Handler<JsonObject>() {
+						public void handle(final JsonObject data) {
+							scrapbookService.getScrapbook(scrapbookId, new Handler<Either<String,JsonObject>>() {
+								public void handle(Either<String, JsonObject> event) {
+									if(event.isLeft()){
 										defaultResponseHandler(request).handle(event);
+										return;
 									}
-								});
-							}
-						});
-					}
+
+									final JsonObject scrapbook = event.right().getValue();
+
+									final Object modified = scrapbook.getValue("modified", 0L);
+									final Date lastUpdate;
+									if(modified instanceof Long) {
+										lastUpdate = new Date((long)modified);
+									} else {
+										lastUpdate = MongoDb.parseIsoDate((JsonObject) modified);
+									}
+									final Calendar lastUpdateCal = Calendar.getInstance();
+									lastUpdateCal.setTime(lastUpdate);
+
+									final Calendar today = Calendar.getInstance();
+									today.set(Calendar.HOUR_OF_DAY, 0);
+									today.set(Calendar.MINUTE, 0);
+									today.set(Calendar.SECOND, 0);
+									today.set(Calendar.MILLISECOND, 0);
+
+									scrapbookService.updateScrapbook(scrapbookId, user, data, new Handler<Either<String,JsonObject>>() {
+										public void handle(Either<String, JsonObject> event) {
+											if(event.isRight()){
+												scrapbookService.notifyUpdate(scrapbook, scrapbook.getJsonObject("modified"), user, request);
+											}
+											defaultResponseHandler(request).handle(event);
+										}
+									});
+								}
+							});
+						}
+				}
+				);
+			})
+				.onFailure(error -> {
+					badRequest(request);
 				});
-			}
-		});
 	}
 
 	/**
@@ -294,7 +304,15 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@Delete("/:id")
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void deleteScrapbook(final HttpServerRequest request) {
-		scrapbookService.deleteScrapbook(request.params().get("id"), defaultResponseHandler(request));
+		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
+			public void handle(final UserInfos user) {
+				if (user == null) {
+					badRequest(request);
+					return;
+				}
+				scrapbookService.deleteScrapbook(request.params().get("id"), user, defaultResponseHandler(request));
+			}
+		});
 	}
 
 	///////////////////
@@ -722,6 +740,19 @@ public class ScrapbookController extends MongoDbControllerHelper {
 				renderError(request);
 			}
 		}
+	}
+
+	private List<String> loadManagerActions(Collection<fr.wseduc.webutils.security.SecuredAction> actions) {
+		List<String> managerActions = new ArrayList<>();
+		if (actions != null) {
+			for (fr.wseduc.webutils.security.SecuredAction a : actions) {
+				if (a.getName() != null && "RESOURCE".equals(a.getType())
+						&& ScrapbookController.manage_ressource.equals(a.getDisplayName())) {
+					managerActions.add(a.getName().replaceAll("\\.", "-"));
+				}
+			}
+		}
+		return managerActions;
 	}
 
 }

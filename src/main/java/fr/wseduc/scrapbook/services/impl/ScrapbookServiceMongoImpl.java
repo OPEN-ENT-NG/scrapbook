@@ -9,12 +9,14 @@ import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.mongodb.MongoQueryBuilder;
 import fr.wseduc.mongodb.MongoUpdateBuilder;
 import fr.wseduc.scrapbook.Scrapbook;
+import fr.wseduc.scrapbook.explorer.ScrapbookExplorerPlugin;
 import fr.wseduc.scrapbook.services.ScrapbookMetricsRecorder;
 import fr.wseduc.scrapbook.services.ScrapbookMetricsRecorderFactory;
 import fr.wseduc.scrapbook.services.ScrapbookService;
 import fr.wseduc.scrapbook.to.*;
 import fr.wseduc.webutils.Either;
 import fr.wseduc.webutils.Server;
+import fr.wseduc.webutils.Utils;
 import io.vertx.core.*;
 import io.vertx.core.eventbus.EventBus;
 import io.vertx.core.eventbus.Message;
@@ -24,12 +26,15 @@ import io.vertx.core.json.JsonObject;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
 import org.apache.commons.lang3.StringUtils;
+import org.entcore.common.explorer.ExplorerMessage;
+import org.entcore.common.explorer.IdAndVersion;
+import org.entcore.common.explorer.IngestJobState;
+import org.entcore.common.explorer.impl.ExplorerPlugin;
 import org.entcore.common.mongodb.MongoDbResult;
 import org.entcore.common.notification.TimelineHelper;
 import org.entcore.common.service.impl.MongoDbCrudService;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
-import org.entcore.common.utils.HtmlUtils;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -62,8 +67,11 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	private final ScrapbookMetricsRecorder metricsRecorder;
 	private final String pathPrefix;
 	private final TimelineHelper notificationHelper;
+	private  final ScrapbookExplorerPlugin scrapbookPlugin;
+	List<String> FIELDS = Arrays.asList("owner", "title", "subTitle", "created", "modified", "trashed", "shared");
+	List<String> REQUIREDFIELDS = Arrays.asList("title", "subTitle");
 
-	public ScrapbookServiceMongoImpl(JsonObject config, Vertx vertx, final String pathPrefix, final TimelineHelper notification) {
+	public ScrapbookServiceMongoImpl(JsonObject config, Vertx vertx, final String pathPrefix, final TimelineHelper notification, final ScrapbookExplorerPlugin scrapbookPlugin) {
 		super(Scrapbook.SCRAPBOOK_COLLECTION);
 		this.mongo = MongoDb.getInstance();
 		this.eb = Server.getEventBus(vertx);
@@ -72,13 +80,30 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		this.metricsRecorder = ScrapbookMetricsRecorderFactory.getRecorder();
 		this.pathPrefix = pathPrefix;
 		this.notificationHelper = notification;
+		this.scrapbookPlugin = scrapbookPlugin;
+	}
+
+	@Override
+	public ScrapbookExplorerPlugin getPlugin() {
+		return scrapbookPlugin;
 	}
 
 	@Override
 	public void createScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+		final long version = currentTimeMillis();
 		data.put("trashed", 0);
 		data.put("name", data.getString("title"));
-		super.create(data, user, handler);
+
+		JsonObject validJsonObject = Utils.validAndGet(data, FIELDS, REQUIREDFIELDS);
+		scrapbookPlugin.setIngestJobStateAndVersion(validJsonObject, IngestJobState.TO_BE_SENT, version);
+		scrapbookPlugin.create(user, validJsonObject, false)
+				.onSuccess((result) -> {
+					handler.handle(new Either.Right<>(data.put("_id", result)));
+				})
+				.onFailure(error -> {
+					logger.error("Failed to create scrapbook: ", error.getMessage());
+					handler.handle(new Either.Left<>(error.getMessage()));
+				});
 	}
 
 	@Override
@@ -126,20 +151,48 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	}
 
 	@Override
-	public void updateScrapbook(String id, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+	public void updateScrapbook(String id, UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler) {
+		final long version = currentTimeMillis();
 		String icon = data.getString("icon");
 		data.put("icon", icon == null ? "" : icon);
 		if(data.containsKey("title"))
 			data.put("name", data.getString("title"));
-		super.update(id, data, handler);
+
+		JsonObject validJsonObject = Utils.validAndGet(data, FIELDS, let $scope = angular.element($0).scope()
+		);
+		scrapbookPlugin.setIngestJobStateAndVersion(data, IngestJobState.TO_BE_SENT, version);
+		super.update(id, data, handlerResponse -> {
+			if (handlerResponse.isLeft()) {
+				logger.error("Failed to create scrapbook: ", handlerResponse.left());
+				handler.handle(new Either.Left<>(handlerResponse.left().getValue()));
+			} else {
+				validJsonObject.put("_id", id);
+				validJsonObject.put("updatedAt", currentTimeMillis());
+				scrapbookPlugin.setVersion(validJsonObject, version);
+				scrapbookPlugin.notifyUpsert(user, validJsonObject)
+						.onSuccess((result) -> {
+							handler.handle(new Either.Right<>(data));
+						})
+						.onFailure(error -> {
+							logger.error("Failed to create scrapbook: ", error);
+							handler.handle(new Either.Left<>(error.getMessage()));
+						});
+			}
+		});
 	}
 
 	@Override
-	public void deleteScrapbook(final String id, Handler<Either<String, JsonObject>> handler) {
+	public void deleteScrapbook(final String id, UserInfos user, Handler<Either<String, JsonObject>> handler) {
+		final long now = currentTimeMillis();
 		mongo.delete(SCRAPBOOK_PAGE_COLLECTION, new JsonObject().put("scrapbook.$id", id), event -> {
 			final JsonObject body = event.body();
 			if(MongoDb.isOk(body)) {
-				super.delete(id, handler);
+				scrapbookPlugin.notifyDeleteById(user, new IdAndVersion(id, now)).onComplete(e-> {
+					if (e.failed()) {
+						logger.error("Failed to notify delete scrapbook: ", e.cause());
+					}
+					super.delete(id, handler);
+				});
 			} else {
 				handler.handle(new Either.Left<>(MongoDb.toErrorStr(body)));
 			}
@@ -200,7 +253,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 										}
 									}
 
-									updateScrapbook(event.right().getValue().getString("_id"), data, new Handler<Either<String, JsonObject>>() {
+									updateScrapbook(event.right().getValue().getString("_id"), user, data, new Handler<Either<String, JsonObject>>() {
 										@Override
 										public void handle(Either<String, JsonObject> event1) {
 											if (event.isRight())

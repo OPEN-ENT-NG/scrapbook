@@ -197,8 +197,10 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 	}
 
 	w.bind('resize', function () {
-		$scope.computeLandscapeFullscreen();
-		$scope.computeScale();
+		setTimeout(() => {
+			$scope.computeLandscapeFullscreen();
+			$scope.computeScale();
+		}, 100); // Some hack here... Timeout is needed to let iOS Webviews re-render because they handle resize event before new sizes are computed...
 	});
 
 	$scope.toggleFullscreen = () => {

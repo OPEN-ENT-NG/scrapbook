@@ -59,7 +59,11 @@ compileTestJava {
 dependencies {
   compileOnly "io.vertx:vertx-core:$vertxVersion"
   compile "org.entcore:common:$entCoreVersion"
+  testCompile "junit:junit:$junitVersion"
   testCompile "org.entcore:test:$entCoreVersion:fat"
+  testCompile "org.entcore:tests:$entCoreVersion"
+  testCompile "com.opendigitaleducation:explorer:$explorerVersion:fat"
+  testCompile "com.opendigitaleducation:explorer:$explorerVersion:tests"
   testCompile 'io.gatling.highcharts:gatling-charts-highcharts:2.2.2'
 }
 

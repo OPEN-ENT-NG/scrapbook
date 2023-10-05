@@ -1,5 +1,7 @@
 package fr.wseduc.scrapbook;
 
+import com.opendigitaleducation.explorer.tests.ExplorerTestHelper;
+import fr.wseduc.scrapbook.explorer.ScrapbookExplorerPlugin;
 import fr.wseduc.scrapbook.services.ScrapbookMetricsRecorderFactory;
 import fr.wseduc.scrapbook.services.ScrapbookService;
 import fr.wseduc.scrapbook.services.impl.ScrapbookServiceMongoImpl;
@@ -16,6 +18,7 @@ import io.vertx.ext.unit.TestContext;
 import io.vertx.ext.unit.junit.VertxUnitRunner;
 import org.apache.commons.lang3.tuple.Pair;
 import org.entcore.common.events.EventStoreFactory;
+import org.entcore.common.explorer.IExplorerPluginCommunication;
 import org.entcore.common.notification.TimelineHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.test.TestHelper;
@@ -41,15 +44,19 @@ public class ScrapbookServiceTest {
     protected static final TestHelper test = TestHelper.helper();
     @ClassRule
     public static MongoDBContainer mongoDBContainer = test.database().createMongoContainer().withReuse(true);
+    @ClassRule
+    public static ExplorerTestHelper explorerTest = new ExplorerTestHelper(ScrapbookExplorerPlugin.APPLICATION);
     private boolean force = false;
-    
+
     @BeforeClass
     public static void setUp(final TestContext context) throws Exception {
         EventStoreFactory.getFactory().setVertx(test.vertx());
         ScrapbookMetricsRecorderFactory.init(test.vertx(), new JsonObject());
         test.database().initMongo(context, mongoDBContainer);
         final JsonObject serviceConfiguration = new JsonObject();
-        scrapbookService = new ScrapbookServiceMongoImpl(serviceConfiguration, test.vertx(), "", new TimelineHelper(test.vertx(), test.vertx().eventBus(), new JsonObject()));
+        scrapbookService = new ScrapbookServiceMongoImpl(serviceConfiguration, test.vertx(), "",
+                new TimelineHelper(test.vertx(), test.vertx().eventBus(), new JsonObject()), new ScrapbookExplorerPlugin(explorerTest.getCommunication(),
+                test.database().createMongoClient(mongoDBContainer), test.share().getSecuredActions(context)));
     }
 
     /**

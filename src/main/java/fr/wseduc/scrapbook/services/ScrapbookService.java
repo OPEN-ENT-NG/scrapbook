@@ -1,5 +1,6 @@
 package fr.wseduc.scrapbook.services;
 
+import fr.wseduc.scrapbook.explorer.ScrapbookExplorerPlugin;
 import fr.wseduc.scrapbook.to.*;
 import fr.wseduc.webutils.Either;
 import io.vertx.core.Future;
@@ -17,12 +18,14 @@ import java.util.Optional;
  */
 public interface ScrapbookService {
 
-		//CRUD
+	ScrapbookExplorerPlugin getPlugin();
+
+	//CRUD
 		void createScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler);
 		void getScrapbook(String id, Handler<Either<String, JsonObject>> handler);
 		void listScrapbooks(UserInfos user, String filter, Handler<Either<String, JsonArray>> handler);
-		void updateScrapbook(String id, JsonObject data, Handler<Either<String, JsonObject>> handler);
-		void deleteScrapbook(String id, Handler<Either<String, JsonObject>> handler);
+		void updateScrapbook(String id,UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler);
+		void deleteScrapbook(String id, UserInfos user, Handler<Either<String, JsonObject>> handler);
 		void copyScrapbook(UserInfos user, JsonObject data, Handler<Either<String, JsonObject>> handler);
 		
 		//TRASHBIN

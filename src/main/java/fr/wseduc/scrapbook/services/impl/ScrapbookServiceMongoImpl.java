@@ -101,7 +101,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 					handler.handle(new Either.Right<>(data.put("_id", result)));
 				})
 				.onFailure(error -> {
-					logger.error("Failed to create scrapbook: ", error.getMessage());
+					logger.error("Failed to create scrapbook: ", error);
 					handler.handle(new Either.Left<>(error.getMessage()));
 				});
 	}
@@ -158,8 +158,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		if(data.containsKey("title"))
 			data.put("name", data.getString("title"));
 
-		JsonObject validJsonObject = Utils.validAndGet(data, FIELDS, let $scope = angular.element($0).scope()
-		);
+		JsonObject validJsonObject = Utils.validAndGet(data, FIELDS, REQUIREDFIELDS);
 		scrapbookPlugin.setIngestJobStateAndVersion(data, IngestJobState.TO_BE_SENT, version);
 		super.update(id, data, handlerResponse -> {
 			if (handlerResponse.isLeft()) {
@@ -174,7 +173,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 							handler.handle(new Either.Right<>(data));
 						})
 						.onFailure(error -> {
-							logger.error("Failed to create scrapbook: ", error);
+							logger.error("Failed to update scrapbook: ", error);
 							handler.handle(new Either.Left<>(error.getMessage()));
 						});
 			}

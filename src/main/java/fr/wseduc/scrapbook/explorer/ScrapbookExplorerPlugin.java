@@ -101,7 +101,7 @@ public class ScrapbookExplorerPlugin extends ExplorerPluginResourceMongo {
     protected void setCreatorForModel(UserInfos user, JsonObject json) {
         final JsonObject owner = new JsonObject();
         owner.put("userId", user.getUserId());
-        owner.put("username", user.getUsername());
+        owner.put("displayName", user.getUsername());
         owner.put("login", user.getLogin());
         json.put("owner", owner);
     }

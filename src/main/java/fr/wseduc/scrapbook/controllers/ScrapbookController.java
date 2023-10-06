@@ -86,8 +86,19 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@Get("")
 	@SecuredAction(read_only)
 	public void view(HttpServerRequest request) {
-		renderView(request);
+		renderView(request, new JsonObject(), "scrapbook-explorer.html", null);
 		eventHelper.onAccess(request);
+	}
+
+	@Get("/:scrapbookId")
+	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
+	public void get(final HttpServerRequest request) {
+		final String scrapbookId = request.params().get("scrapbookId");
+		if (scrapbookId == null || scrapbookId.trim().isEmpty()) {
+			badRequest(request);
+			return;
+		}
+		scrapbookService.getScrapbook(scrapbookId, defaultResponseHandler(request));
 	}
 
 	@Get("/print")

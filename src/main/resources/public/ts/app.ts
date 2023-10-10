@@ -7,11 +7,8 @@ import { LibraryServiceProvider } from "entcore/types/src/ts/library/library.ser
 import { IdAndLibraryResourceInformation } from "entcore/types/src/ts/library/library.types";
 import { ScrapBook } from "./model";
 
-// declare var require: any;
-// const dndLists = require('angular-drag-and-drop-lists');
-
-const URL = new URLSearchParams(location.search)
-const HAS_VIEW = URL.has("view")
+const URL = new URLSearchParams(location.search);
+const HAS_VIEW = URL.has("view");
 
 ng.configs.push(
   ng.config([
@@ -39,7 +36,8 @@ ng.configs.push(
 );
 
 function redirectToReact() {
-  if(!HAS_VIEW && window.location.pathname !== '/scrapbook/print/scrapbook'){
+  console.log("redirectToReact");
+  if (!HAS_VIEW && window.location.pathname !== "/scrapbook/print/scrapbook") {
     window.open("/scrapbook?view=home", "_self");
   }
 }
@@ -60,11 +58,9 @@ routes.define(function ($routeProvider) {
     })
     .otherwise({
       action: HAS_VIEW && "includedView",
-      redirectTo:!HAS_VIEW && redirectToReact,
+      redirectTo: redirectToReact,
     });
 });
-
-//ng.addRequiredModule('dndLists');
 
 ng.controllers.push(mainController, scrapbookController);
 

@@ -85,17 +85,10 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	//BASIC VIEWS
 	@Get("")
 	@SecuredAction(read_only)
-	public void view(HttpServerRequest request) {
+	public void blog(HttpServerRequest request) {
 		final String view = request.params().get("view");
-		final boolean useNewUi = this.config.getBoolean("use-explorer-ui", true);
 		if("home".equals(view)){
-			if(useNewUi){
-				// use new ui by default
-				renderView(request, new JsonObject(), "scrapbook-explorer.html", null);
-			}else{
-				// use old ui by default
-				renderView(request);
-			}
+			renderView(request, new JsonObject(), "scrapbook-explorer.html", null);
 		}else if("resource".equals(view)){
 			// force new ui
 			renderView(request, new JsonObject(), "scrapbook-explorer.html", null);
@@ -104,17 +97,6 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			renderView(request);
 		}
 		eventHelper.onAccess(request);
-	}
-
-	@Get("/:scrapbookId")
-	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
-	public void get(final HttpServerRequest request) {
-		final String scrapbookId = request.params().get("scrapbookId");
-		if (scrapbookId == null || scrapbookId.trim().isEmpty()) {
-			badRequest(request);
-			return;
-		}
-		scrapbookService.getScrapbook(scrapbookId, defaultResponseHandler(request));
 	}
 
 	@Get("/print")

@@ -10,6 +10,9 @@ import { ScrapBook } from "./model";
 // declare var require: any;
 // const dndLists = require('angular-drag-and-drop-lists');
 
+const URL = new URLSearchParams(location.search)
+const HAS_VIEW = URL.has("view")
+
 ng.configs.push(
   ng.config([
     "libraryServiceProvider",
@@ -35,6 +38,12 @@ ng.configs.push(
   ])
 );
 
+function redirectToReact() {
+  if(!HAS_VIEW && window.location.pathname !== '/scrapbook/print/scrapbook'){
+    window.open("/scrapbook?view=home", "_self");
+  }
+}
+
 routes.define(function ($routeProvider) {
   $routeProvider
     .when("/print-scrapbook/:scrapbookId", {
@@ -43,11 +52,15 @@ routes.define(function ($routeProvider) {
     .when("/view-scrapbook/:scrapbookId", {
       action: "viewScrapbook",
     })
+    .when("/create-scrapbook", {
+      action: "createScrapbook",
+    })
     .when("/edit-scrapbook/:scrapbookId", {
       action: "editScrapbook",
     })
     .otherwise({
-      action: "includedView",
+      action: HAS_VIEW && "includedView",
+      redirectTo:!HAS_VIEW && redirectToReact,
     });
 });
 

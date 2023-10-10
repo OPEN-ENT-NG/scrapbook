@@ -216,9 +216,7 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 	};
 	
 	$scope.newScrapbook = function () {
-		$scope.openView('scrapbook-infos', 'main');
-		$scope.scrapbook = new scrapbook.Scrapbook();
-		$scope.scrapbook.trackingEvent.disabled = true;
+		window.location.hash = "/create-scrapbook/";
 	};
 
 	$scope.saveInfos = async function (oldScrap) {

@@ -85,7 +85,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	//BASIC VIEWS
 	@Get("")
 	@SecuredAction(read_only)
-	public void blog(HttpServerRequest request) {
+	public void view(HttpServerRequest request) {
 		final String view = request.params().get("view");
 		if("home".equals(view)){
 			renderView(request, new JsonObject(), "scrapbook-explorer.html", null);

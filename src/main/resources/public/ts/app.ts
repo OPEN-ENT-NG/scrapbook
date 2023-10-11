@@ -38,7 +38,7 @@ ng.configs.push(
 function redirectToReact() {
   console.log("redirectToReact");
   if (!HAS_VIEW && window.location.pathname !== "/scrapbook/print/scrapbook") {
-    window.open("/scrapbook?view=home", "_self");
+    window.location.replace("/scrapbook?view=home");
   }
 }
 

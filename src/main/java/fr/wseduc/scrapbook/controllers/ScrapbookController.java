@@ -86,7 +86,16 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@Get("")
 	@SecuredAction(read_only)
 	public void view(HttpServerRequest request) {
-		renderView(request);
+		final String view = request.params().get("view");
+		if("home".equals(view)){
+			renderView(request, new JsonObject(), "scrapbook-explorer.html", null);
+		}else if("resource".equals(view)){
+			// force new ui
+			renderView(request, new JsonObject(), "scrapbook-explorer.html", null);
+		}else {
+			// use old ui by default for routing
+			renderView(request);
+		}
 		eventHelper.onAccess(request);
 	}
 

@@ -88,6 +88,16 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
                 $scope.openView('notfound', 'main');
             })
 		},
+		createScrapbook: function (params) {
+			$scope.setFullscreenable(true);
+			if ($scope.display.fullscreen) {
+			  $scope.toggleFullscreen();
+			}
+			$scope.openView("scrapbook-infos", "main");
+			$scope.scrapbook = new scrapbook.Scrapbook();
+			$scope.scrapbook.trackingEvent.disabled = true;
+			$scope.safeApply();
+		},
 		editScrapbook: function (params) {
 			$scope.setFullscreenable(true);
 			if ($scope.display.fullscreen) {

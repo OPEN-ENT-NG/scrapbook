@@ -44,6 +44,7 @@ import java.util.*;
 import static io.vertx.core.CompositeFuture.all;
 import static org.entcore.common.http.response.DefaultResponseHandler.arrayResponseHandler;
 import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
+import static org.entcore.common.user.UserUtils.getUserInfos;
 
 public class ScrapbookController extends MongoDbControllerHelper {
 	static final String RESOURCE_NAME = "scrapbook";
@@ -367,7 +368,22 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@Get("/share/json/:id")
 	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
 	public void listRights(final HttpServerRequest request) {
-		super.shareJson(request, false);
+		final String scrapbookId = request.params().get("id");
+		if (scrapbookId == null || scrapbookId.trim().isEmpty()) {
+			badRequest(request);
+			return;
+		}
+		getUserInfos(eb, request, new Handler<UserInfos>() {
+			@Override
+			public void handle(UserInfos user) {
+				if (user != null) {
+					shareService.shareInfos(user.getUserId(), scrapbookId, I18n.acceptLanguage(request),
+							request.params().get("search"), defaultResponseHandler(request));
+				} else {
+					unauthorized(request);
+				}
+			}
+		});
 	}
 
 	/**

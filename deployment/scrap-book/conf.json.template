@@ -15,6 +15,8 @@
         "app-registry.port" : 8012,
         "auto-redeploy": false,
         "mode" : "${mode}",
+        "use-explorer-folder-api": true,
+        "use-explorer-ui": true,
         "entcore.port" : 8009
       }
     }

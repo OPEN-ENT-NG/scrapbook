@@ -9,6 +9,7 @@ import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.mongodb.MongoQueryBuilder;
 import fr.wseduc.mongodb.MongoUpdateBuilder;
 import fr.wseduc.scrapbook.Scrapbook;
+import fr.wseduc.scrapbook.explorer.PagesExplorerPlugin;
 import fr.wseduc.scrapbook.explorer.ScrapbookExplorerPlugin;
 import fr.wseduc.scrapbook.services.ScrapbookMetricsRecorder;
 import fr.wseduc.scrapbook.services.ScrapbookMetricsRecorderFactory;
@@ -68,10 +69,11 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	private final String pathPrefix;
 	private final TimelineHelper notificationHelper;
 	private  final ScrapbookExplorerPlugin scrapbookPlugin;
+	private final PagesExplorerPlugin pagesExplorerPlugin;
 	List<String> FIELDS = Arrays.asList("owner", "title", "subTitle", "created", "modified", "trashed", "shared");
 	List<String> REQUIREDFIELDS = Arrays.asList("title", "subTitle");
 
-	public ScrapbookServiceMongoImpl(JsonObject config, Vertx vertx, final String pathPrefix, final TimelineHelper notification, final ScrapbookExplorerPlugin scrapbookPlugin) {
+	public ScrapbookServiceMongoImpl(JsonObject config, Vertx vertx, final String pathPrefix, final TimelineHelper notification, final ScrapbookExplorerPlugin scrapbookPlugin, final PagesExplorerPlugin pagesExplorerPlugin) {
 		super(Scrapbook.SCRAPBOOK_COLLECTION);
 		this.mongo = MongoDb.getInstance();
 		this.eb = Server.getEventBus(vertx);
@@ -81,6 +83,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		this.pathPrefix = pathPrefix;
 		this.notificationHelper = notification;
 		this.scrapbookPlugin = scrapbookPlugin;
+		this.pagesExplorerPlugin = pagesExplorerPlugin;
 	}
 
 	@Override
@@ -355,6 +358,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	@Override
 	public Future<ScrapbookPageView> createPage(final ScrapbookPageCreationRequest pageCreationRequest, final UserInfos user) {
+		final long version = System.currentTimeMillis();
 		final Promise<ScrapbookPageView> promise = Promise.promise();
 		findScrapbookById(pageCreationRequest.getScrapbookId())
 				.flatMap(this::filterTrashedScrapbook)
@@ -370,6 +374,11 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 							doCreatePage(pageDocument),
 							insertPageAtPosition(pageId, pageCreationRequest.getPageData().getIndex(), scrapbook.getString("_id"), user)
 					);
+				})
+				.compose(result -> {
+						pagesExplorerPlugin.setIngestJobStateAndVersion(result.result().resultAt(0), IngestJobState.TO_BE_SENT, version);
+						upsertPagePluginMethod(((JsonObject)result.result().resultAt(0)).getString("_id"), user, new JsonObject());
+					return succeededFuture(result);
 				})
 				.onComplete(results -> {
 					if(results.failed()) {
@@ -426,6 +435,23 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 			}
 		}));
 		return insertedPage.future();
+	}
+
+	private Future<Void> upsertPagePluginMethod(String pageId, UserInfos user, JsonObject page) {
+		final Promise<Void> promise = Promise.promise();
+
+		pagesExplorerPlugin.notifyUpsert(pageId, user, page).onComplete(e->{
+			if(e.failed()){
+				pagesExplorerPlugin.setIngestJobState(page, IngestJobState.SEND_KO);
+				logger.error("Failed to notify upsert page: ", e.cause());
+				promise.fail(e.cause());
+			} else {
+				pagesExplorerPlugin.setIngestJobState(page, IngestJobState.SENT);
+				promise.complete();
+			}
+		});
+
+		return promise.future();
 	}
 
 	private JsonObject addCreationMetadata(JsonObject pageDocument) {
@@ -512,7 +538,12 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 			CompositeFuture.join(
 					doDeleteScrapbookPageFromScrapbookPageOrder(scrapbookId, pageId, userInfos),
 					doDeleteScrapbookPage(scrapbookId, pageId)
-			).onComplete(results -> {
+			)
+			.compose(result -> {
+				pagesExplorerPlugin.notifyUpsert(scrapbookId, userInfos, new JsonObject().put("_id", pageId).put("version", new Date().getTime()));
+				return succeededFuture(result);
+			})
+			.onComplete(results -> {
 				final ScrapbookDeletePageResponse response;
 				if(results.succeeded()) {
 					final ScrapbookPageOrderAndVersion scrapbookInformations = results.result().resultAt(0);
@@ -893,6 +924,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	public Future<ScrapbookPageUpdateResponse> updatePage(final String scrapbookId, final String scrapbookPageId,
 														  final ScrapbookPageUpdateRequest updateRequest,
 														  final UserTabinfos userTabinfos, HttpServerRequest request) {
+		final long version = System.currentTimeMillis();
 		final String tabId = userTabinfos.getTabId();
 		final UserInfos userInfos = userTabinfos.getUserInfos();
 		return findScrapbookById(scrapbookId)
@@ -918,6 +950,11 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 									}
 									final Promise<ScrapbookPageUpdateResponse> futurePromise = Promise.promise();
 									this.doUpdateLockedPage(scrapbookId, scrapbookPageId, updateRequest, recreateLock, userInfos, tabId)
+											.compose(result -> {
+												pagesExplorerPlugin.setIngestJobStateAndVersion(result, IngestJobState.TO_BE_SENT, updateRequest.getVersion());
+												upsertPagePluginMethod(((JsonObject)result).getString("_id"), userTabinfos.getUserInfos(), page);
+												return succeededFuture(result);
+											})
 											.onSuccess(pageData -> {
 												futurePromise.complete(ScrapbookPageUpdateResponse.ok(toPageView(pageData)));
 												this.notifyUpdate(scrapbook, lastModified, userInfos, request);

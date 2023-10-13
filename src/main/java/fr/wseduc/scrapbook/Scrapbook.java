@@ -1,9 +1,11 @@
 package fr.wseduc.scrapbook;
 
-import fr.wseduc.mongodb.MongoDb;
-import fr.wseduc.scrapbook.controllers.FolderController;
+import fr.wseduc.scrapbook.controllers.FolderControllerLegacy;
+import fr.wseduc.scrapbook.controllers.FoldersControllerExplorer;
+import fr.wseduc.scrapbook.controllers.FoldersControllerProxy;
 import fr.wseduc.scrapbook.controllers.ScrapbookController;
 import fr.wseduc.scrapbook.explorer.ScrapbookExplorerPlugin;
+import fr.wseduc.scrapbook.explorer.PagesExplorerPlugin;
 import fr.wseduc.scrapbook.services.ExportService;
 import fr.wseduc.scrapbook.services.ScrapbookMetricsRecorderFactory;
 import fr.wseduc.scrapbook.services.impl.ExportServiceImpl;
@@ -25,6 +27,7 @@ public class Scrapbook extends BaseServer {
 
 	public final static String APPLICATION = "scrapbook";
 	public final static String SCRAPBOOK_TYPE = "scrapbook";
+	public static final String PAGE_TYPE = "page";
 	public final static String SCRAPBOOK_COLLECTION = "scrapbook";
 	public final static String SCRAPBOOK_FOLDER_COLLECTION = "scrapbookFolder";
 	public final static String SCRAPBOOK_PAGE_COLLECTION = "scrapbookPage";
@@ -47,14 +50,18 @@ public class Scrapbook extends BaseServer {
 		setRepositoryEvents(new ExplorerRepositoryEvents(new ScrapbookRepositoryEvents(vertx), pluginClientPerCollection, mainClient));
 
 		scrapbookPlugin = ScrapbookExplorerPlugin.create(securedActions);
-
-		final ScrapbookServiceMongoImpl scrapbookService = new ScrapbookServiceMongoImpl(this.config(), vertx, getPathPrefix(config()), notification, scrapbookPlugin);
+		final PagesExplorerPlugin pagesExplorerPlugin = scrapbookPlugin.pagesPlugin();
+		final ScrapbookServiceMongoImpl scrapbookService = new ScrapbookServiceMongoImpl(this.config(), vertx, getPathPrefix(config()), notification, scrapbookPlugin, pagesExplorerPlugin);
 		final ExportService exportService = new ExportServiceImpl(vertx, scrapbookRepositoryEvents);
 
 
 
 		addController(new ScrapbookController(SCRAPBOOK_COLLECTION, scrapbookService, exportService, new StorageFactory(vertx, config).getStorage(), vertx));
-		addController(new FolderController(SCRAPBOOK_FOLDER_COLLECTION));
+		if(config().getBoolean("use-explorer-folder-api", true)){
+			addController(new FoldersControllerProxy(new FoldersControllerExplorer(vertx, scrapbookPlugin)));
+		}else{
+			addController(new FoldersControllerProxy(new FolderControllerLegacy(SCRAPBOOK_FOLDER_COLLECTION)));
+		}
 
 		MongoDbConf.getInstance().setCollection(SCRAPBOOK_COLLECTION);
 		setDefaultResourceFilter(new ShareAndOwner());

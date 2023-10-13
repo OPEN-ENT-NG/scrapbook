@@ -9,6 +9,7 @@ import fr.wseduc.security.SecuredAction;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.json.JsonObject;
+import org.entcore.common.explorer.to.FolderResponse;
 import org.entcore.common.http.filter.ResourceFilter;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.vertx.java.core.http.RouteMatcher;
@@ -17,11 +18,11 @@ import java.util.Map;
 
 import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
 
-public class FolderController extends MongoDbControllerHelper {
+public class FolderControllerLegacy  extends MongoDbControllerHelper implements FoldersController {
 
 	private final FolderService folderService;
 
-	public FolderController(String folderCollection) {
+	public FolderControllerLegacy(String folderCollection) {
 		super(folderCollection);
 		this.folderService = new FolderServiceMongoImpl(folderCollection);
 	}
@@ -30,6 +31,11 @@ public class FolderController extends MongoDbControllerHelper {
 	public void init(Vertx vertx, JsonObject config, RouteMatcher rm,
 					 Map<String, fr.wseduc.webutils.security.SecuredAction> securedActions) {
 		super.init(vertx, config, rm, securedActions);
+	}
+
+	@Override
+	public JsonObject adapt(final FolderResponse response){
+		return new JsonObject();
 	}
 
 	@Override

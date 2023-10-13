@@ -18,7 +18,6 @@ import io.vertx.ext.unit.TestContext;
 import io.vertx.ext.unit.junit.VertxUnitRunner;
 import org.apache.commons.lang3.tuple.Pair;
 import org.entcore.common.events.EventStoreFactory;
-import org.entcore.common.explorer.IExplorerPluginCommunication;
 import org.entcore.common.notification.TimelineHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.test.TestHelper;

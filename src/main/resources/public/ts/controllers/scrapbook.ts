@@ -382,6 +382,7 @@ export let scrapbookController = ng.controller("ScrapbookController", [
         $scope.scrapbook
           .removePage($scope.scrapbook.pageIndex)
           .then(() => {
+            $scope.quitEditionMode()
             $scope.openView("", "lightbox");
             notify.success("scrapbook.page.delete.success");
             if ($scope.scrapbook.pageIndex === 1) {

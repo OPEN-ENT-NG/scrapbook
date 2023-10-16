@@ -358,7 +358,6 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	@Override
 	public Future<ScrapbookPageView> createPage(final ScrapbookPageCreationRequest pageCreationRequest, final UserInfos user) {
-		final long version = System.currentTimeMillis();
 		final Promise<ScrapbookPageView> promise = Promise.promise();
 		findScrapbookById(pageCreationRequest.getScrapbookId())
 				.flatMap(this::filterTrashedScrapbook)
@@ -376,8 +375,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 					);
 				})
 				.compose(result -> {
-						pagesExplorerPlugin.setIngestJobStateAndVersion(result.result().resultAt(0), IngestJobState.TO_BE_SENT, version);
-						upsertPagePluginMethod(((JsonObject)result.result().resultAt(0)).getString("_id"), user, new JsonObject());
+						pagesExplorerPlugin.setIngestJobStateAndVersion(result.result().resultAt(0), IngestJobState.TO_BE_SENT, 1);
+					final JsonObject page = result.resultAt(0);
+					upsertPagePluginMethod(page.getString("_id"), user, page);
 					return succeededFuture(result);
 				})
 				.onComplete(results -> {
@@ -950,10 +950,10 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 									}
 									final Promise<ScrapbookPageUpdateResponse> futurePromise = Promise.promise();
 									this.doUpdateLockedPage(scrapbookId, scrapbookPageId, updateRequest, recreateLock, userInfos, tabId)
-											.compose(result -> {
-												pagesExplorerPlugin.setIngestJobStateAndVersion(result, IngestJobState.TO_BE_SENT, updateRequest.getVersion());
-												upsertPagePluginMethod(((JsonObject)result).getString("_id"), userTabinfos.getUserInfos(), page);
-												return succeededFuture(result);
+											.compose(updatedPage -> {
+												pagesExplorerPlugin.setIngestJobStateAndVersion(updatedPage, IngestJobState.TO_BE_SENT, updateRequest.getVersion());
+												upsertPagePluginMethod(updatedPage.getString("_id"), userTabinfos.getUserInfos(), updatedPage);
+												return succeededFuture(updatedPage);
 											})
 											.onSuccess(pageData -> {
 												futurePromise.complete(ScrapbookPageUpdateResponse.ok(toPageView(pageData)));

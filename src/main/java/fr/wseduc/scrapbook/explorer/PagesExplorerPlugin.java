@@ -79,7 +79,7 @@ public class PagesExplorerPlugin extends ExplorerSubResourceMongo {
     protected Future<ExplorerMessage> doToMessage(final ExplorerMessage message, final JsonObject source) {
         final String id = source.getString("_id");
 
-        JsonArray pageLayers = source.getJsonObject("pageData", new JsonObject()).getJsonArray("layers", new JsonArray());
+        JsonArray pageLayers = source.getJsonArray("layers", new JsonArray());
 //        Boolean hasTextField = pageLayers.stream()
 //                .filter(JsonObject.class::isInstance)
 //                .map(JsonObject.class::cast)
@@ -95,10 +95,7 @@ public class PagesExplorerPlugin extends ExplorerSubResourceMongo {
                             pageHtmlContent.append(layer.getJsonObject("media").getString("src"));
                     });
 //        }
-
-
-        message.withVersion(System.currentTimeMillis());
-        message.withSubResourceHtml(id, pageHtmlContent.toString(), source.getLong("version", 0L));
+        message.withSubResourceHtml(id, pageHtmlContent.toString(), source.getInteger("version", 0));
         return Future.succeededFuture(message);
     }
 

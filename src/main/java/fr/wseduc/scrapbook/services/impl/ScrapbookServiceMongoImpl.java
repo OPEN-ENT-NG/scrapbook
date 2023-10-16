@@ -439,8 +439,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	private Future<Void> upsertPagePluginMethod(String pageId, UserInfos user, JsonObject page) {
 		final Promise<Void> promise = Promise.promise();
+		final String scrapbookId = page.getJsonObject("scrapbook").getString("$id");
 
-		pagesExplorerPlugin.notifyUpsert(pageId, user, page).onComplete(e->{
+		pagesExplorerPlugin.notifyUpsert(scrapbookId, user, page).onComplete(e->{
 			if(e.failed()){
 				pagesExplorerPlugin.setIngestJobState(page, IngestJobState.SEND_KO);
 				logger.error("Failed to notify upsert page: ", e.cause());

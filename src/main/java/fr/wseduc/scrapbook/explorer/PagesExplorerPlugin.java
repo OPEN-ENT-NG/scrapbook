@@ -79,22 +79,25 @@ public class PagesExplorerPlugin extends ExplorerSubResourceMongo {
     protected Future<ExplorerMessage> doToMessage(final ExplorerMessage message, final JsonObject source) {
         final String id = source.getString("_id");
 
-        JsonArray pageLayers = source.getJsonArray("layers", new JsonArray());
-//        Boolean hasTextField = pageLayers.stream()
-//                .filter(JsonObject.class::isInstance)
-//                .map(JsonObject.class::cast)
-//                .anyMatch(layer -> Objects.equals(layer.getJsonObject("media", new JsonObject()).getString("type", ""), "text"));
+        JsonArray pageLayers = source.getJsonObject("pageData", new JsonObject()).getJsonArray("layers", new JsonArray());
+        Boolean hasTextField = pageLayers.stream()
+                .filter(JsonObject.class::isInstance)
+                .map(JsonObject.class::cast)
+                .anyMatch(layer -> Objects.equals(layer.getJsonObject("media", new JsonObject()).getString("type", ""), "text"));
 
         StringBuilder pageHtmlContent = new StringBuilder();
-//        if (hasTextField) {
+        if (hasTextField) {
+            pageHtmlContent.append("<div>");
             pageLayers.stream()
                     .filter(JsonObject.class::isInstance)
                     .map(JsonObject.class::cast)
                     .forEach(layer -> {
                         if (Objects.equals(layer.getJsonObject("media", new JsonObject()).getString("type", ""), "text"))
-                            pageHtmlContent.append(layer.getJsonObject("media").getString("src"));
+                            pageHtmlContent.append(layer.getJsonObject("media", new JsonObject()).getString("src", ""));
                     });
-//        }
+            pageHtmlContent.append("</div>");
+        }
+
         message.withSubResourceHtml(id, pageHtmlContent.toString(), source.getInteger("version", 0));
         return Future.succeededFuture(message);
     }

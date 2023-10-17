@@ -925,8 +925,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	public Future<ScrapbookPageUpdateResponse> updatePage(final String scrapbookId, final String scrapbookPageId,
 														  final ScrapbookPageUpdateRequest updateRequest,
 														  final UserTabinfos userTabinfos, HttpServerRequest request) {
-		final long version = System.currentTimeMillis();
-		final String tabId = userTabinfos.getTabId();
+ 		final String tabId = userTabinfos.getTabId();
 		final UserInfos userInfos = userTabinfos.getUserInfos();
 		return findScrapbookById(scrapbookId)
 				.compose(scrapbook ->  {

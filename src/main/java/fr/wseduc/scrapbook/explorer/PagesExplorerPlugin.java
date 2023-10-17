@@ -79,7 +79,7 @@ public class PagesExplorerPlugin extends ExplorerSubResourceMongo {
     protected Future<ExplorerMessage> doToMessage(final ExplorerMessage message, final JsonObject source) {
         final String id = source.getString("_id");
 
-        JsonArray pageLayers = source.getJsonObject("pageData", new JsonObject()).getJsonArray("layers", new JsonArray());
+        JsonArray pageLayers = source.getJsonArray("layers", new JsonArray());
         Boolean hasTextField = pageLayers.stream()
                 .filter(JsonObject.class::isInstance)
                 .map(JsonObject.class::cast)

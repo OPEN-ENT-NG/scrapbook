@@ -38,6 +38,7 @@ public class ScrapbookExplorerPluginTest {
     //private final PagesExplorerPlugin scrapbookFoldersExplorerPlugin;
     static ShareService shareService;
     static ScrapbookExplorerPlugin scrapbookPlugin;
+    static PagesExplorerPlugin pagesPlugin;
 
     @BeforeClass
     public static void setUp(TestContext context) throws Exception {
@@ -52,8 +53,9 @@ public class ScrapbookExplorerPluginTest {
         final IExplorerPluginCommunication communication = explorerTest.getCommunication();
         final MongoClient mongoClient = test.database().createMongoClient(mongoDBContainer);
         scrapbookPlugin = new ScrapbookExplorerPlugin(communication, mongoClient, securedActions);
+        pagesPlugin = new PagesExplorerPlugin(scrapbookPlugin);
         scrapbookService = new ScrapbookServiceMongoImpl(new JsonObject(), test.vertx(), "",
-                new TimelineHelper(test.vertx(), test.vertx().eventBus(), new JsonObject()), scrapbookPlugin);
+                new TimelineHelper(test.vertx(), test.vertx().eventBus(), new JsonObject()), scrapbookPlugin, pagesPlugin);
         shareService = scrapbookPlugin.createMongoShareService(Scrapbook.SCRAPBOOK_COLLECTION, securedActions, new HashMap<>());
     }
 

@@ -200,6 +200,11 @@ export class ScrapBook extends Model<ScrapBook> implements Selectable, Shareable
         data.title = "Copie_" + data.title;
         return Mix.castAs(ScrapBook, data);
     }
+
+    exportHtml(): void {
+        window.open(`/scrapbook/exportHtml/${this._id}`);
+    }
+
     toJSON() {
         const { trashed } = this;
         return {

@@ -29,6 +29,7 @@ import org.entcore.common.notification.TimelineHelper;
 import org.entcore.common.service.impl.MongoDbCrudService;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
+import org.entcore.common.utils.HtmlUtils;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -1071,4 +1072,6 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 				.put("_id", scrapbookId)
 				.put("trashed", 0);
 	}
+
+
 }

@@ -153,6 +153,8 @@ export let scrapbookController = ng.controller("ScrapbookController", [
   "model",
   ($scope: ScrapbookControllerScope, $rootScope, $http, route, model) => {
     $scope.$rootScope = $rootScope;
+    let params = new URLSearchParams(document.location.search);
+    let scrapbookView = !!params.get('fullscreen') ? "viewer-fullscreen" : "viewer";
     route({
       printScrapbook: function (params) {
         $scope.scrapbook = new scrapbook.Scrapbook({ _id: params.scrapbookId });
@@ -200,7 +202,7 @@ export let scrapbookController = ng.controller("ScrapbookController", [
             $scope.scrapbook.trigger("change");
           }
 
-          $scope.$parent.openView("viewer", "scrapbook");
+          $scope.$parent.openView(scrapbookView, "scrapbook");
         });
       },
       includedView: function () {},
@@ -219,7 +221,7 @@ export let scrapbookController = ng.controller("ScrapbookController", [
 
     $scope.quitEditionMode = () => {
       $scope.editing = false;
-      $scope.$parent.openView("viewer", "scrapbook");
+      $scope.$parent.openView(scrapbookView, "scrapbook");
     };
 
     $scope.getPagesForSorting = () => {
@@ -268,7 +270,7 @@ export let scrapbookController = ng.controller("ScrapbookController", [
         $scope.scrapbook.trigger("change");
       }
 
-      $scope.$parent.openView("viewer", "scrapbook");
+      $scope.$parent.openView(scrapbookView, "scrapbook");
     }
     $scope.safeApply = function (fn?) {
       const phase = this.$root && this.$root.$$phase;
@@ -782,7 +784,7 @@ export let scrapbookController = ng.controller("ScrapbookController", [
       window.history.back();
       //HACK => angularjs not triggering route action on back
       if ((window.location.hash || "").indexOf("view-scrapbook") > -1) {
-        $scope.openView("viewer", "scrapbook");
+        $scope.openView(scrapbookView, "scrapbook");
       } else {
         $scope.currentFolder.deselectAll();
         $scope.openView("library/library", "main");

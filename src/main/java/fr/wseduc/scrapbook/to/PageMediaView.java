@@ -3,6 +3,8 @@ package fr.wseduc.scrapbook.to;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.entcore.common.utils.HtmlUtils;
+import org.entcore.common.utils.SanitizerUtils;
 
 import java.util.Objects;
 
@@ -14,7 +16,7 @@ public class PageMediaView {
     @JsonCreator
     public PageMediaView(@JsonProperty("type") final String type, @JsonProperty("src") String src) {
         this.type = type;
-        this.src = src;
+        this.src = SanitizerUtils.sanitizeHtml(src);
     }
 
     public String getType() {

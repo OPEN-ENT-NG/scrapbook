@@ -39,7 +39,8 @@ export interface FolderControllerScope {
 	openFolder(folder: Folder): void;
 	searchScrapbook(blog: ScrapBook): void;
 	searchFolder(folder: Folder): void;
-	createUserFolder(): void
+	createUserFolder(): void;
+	exportHtml(): void;
 	openRoot(): void
 	openMyScrapbooks(): void
 	switchAll(): void;
@@ -199,6 +200,11 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 		$scope.create.userFolder = new Folder();
 		$scope.safeApply();
 	};
+
+	$scope.exportHtml = () => {
+		const scrapbook = $scope.currentFolder.selection[0] as ScrapBook;
+		scrapbook.exportHtml();
+	}
 
 	$scope.switchAll = function () {
 		if ($scope.select.all) {

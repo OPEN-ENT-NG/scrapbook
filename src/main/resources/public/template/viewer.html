@@ -1,5 +1,5 @@
 <div class="row">
-	<header class="infos-block cell block-container">
+	<header ng-if="!(display.fullscreen && (display.isMobileLandscapeFullscreen || display.isMobilePortraitFullscreen))" class="infos-block cell block-container">
 		<div class="right-magnet" ng-if="scrapbook && !display.fullscreen">
 			<plus class="right-magnet" ng-if="scrapbook.pageIndex === 0">
 				<resource-right name="manager" resource="scrapbook">
@@ -46,9 +46,19 @@
 
 </div>
 
+<div ng-if="display.fullscreen && (display.isMobileLandscapeFullscreen || display.isMobilePortraitFullscreen)" class="right-spacing row" ng-class="{'top-spacing-twice': display.isMobileLandscapeFullscreen, 'right-magnet' : display.isMobileLandscapeFullscreen, 'absolute-magnet': display.isMobileLandscapeFullscreen}">
+	<a class="right-magnet"
+		ng-click="toggleFullscreen()"
+		>
+		<img
+		style="width: 24px; height: 24px;" 
+		src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' id='close' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M4.222 4.222a1.1 1.1 0 0 1 1.556 0l14 14a1.1 1.1 0 1 1-1.556 1.556l-14-14a1.1 1.1 0 0 1 0-1.556Z'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M19.778 4.222a1.1 1.1 0 0 1 0 1.556l-14 14a1.1 1.1 0 1 1-1.556-1.556l14-14a1.1 1.1 0 0 1 1.556 0Z'/%3E%3C/svg%3E"/>
+	</a>
+</div>
+
 <div class="scrapbook-wrapper" id="scrapbook-wrapper" ng-style="{height: display.baseHeight * display.scale + 'px'}">
-	<section class="scrapbook" ng-init="computeScale()" ng-class="{ cover: scrapbook.pageIndex === 0 }"
-	ng-style="{'transform': display.transformStyle, 'transform-origin': display.scaleX < 1 ? 'top left' : 'top center' , width: display.baseWidth, height: display.baseHeight}">
+	<section class="scrapbook" ng-init="computeInit()" ng-class="{ cover: scrapbook.pageIndex === 0 }"
+	ng-style="{'transform': display.transformStyle, 'transform-origin': 'top center' , width: display.baseWidth, height: display.baseHeight, 'margin-bottom': display.fullscreen ? '0px' : undefined, 'margin-top': display.fullscreen ? '0px' : undefined }">
 
 		<div class="bloc-svg" ng-include="'scrapbook/public/template/scrapbook-svg.html'"></div>
 

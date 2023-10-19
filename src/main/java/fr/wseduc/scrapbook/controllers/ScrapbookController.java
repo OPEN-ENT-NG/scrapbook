@@ -373,17 +373,9 @@ public class ScrapbookController extends MongoDbControllerHelper {
 			badRequest(request);
 			return;
 		}
-		getUserInfos(eb, request, new Handler<UserInfos>() {
-			@Override
-			public void handle(UserInfos user) {
-				if (user != null) {
-					shareService.shareInfos(user.getUserId(), scrapbookId, I18n.acceptLanguage(request),
-							request.params().get("search"), defaultResponseHandler(request));
-				} else {
-					unauthorized(request);
-				}
-			}
-		});
+		UserUtils.getAuthenticatedUserInfos(eb, request)
+				.onSuccess(user -> shareService.shareInfos(user.getUserId(), scrapbookId, I18n.acceptLanguage(request),
+									request.params().get("search"), defaultResponseHandler(request)));
 	}
 
 	/**

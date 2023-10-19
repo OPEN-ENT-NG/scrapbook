@@ -27,10 +27,6 @@ public class FoldersControllerProxy extends BaseController implements FoldersCon
         super.init(vertx, config, rm, securedActions);
         this.controller.init(vertx, config, rm, securedActions);
     }
-    @Override
-    public JsonObject adapt(final FolderResponse response){
-        return new JsonObject();
-    }
 
     @Override
     @Get("folder/list/:filter")

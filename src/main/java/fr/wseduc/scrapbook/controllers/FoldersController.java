@@ -11,7 +11,6 @@ import org.vertx.java.core.http.RouteMatcher;
 import java.util.Map;
 
 public interface FoldersController {
-    JsonObject adapt(final FolderResponse response);
     void list(HttpServerRequest request);
     void add(HttpServerRequest request);
     void update(HttpServerRequest request);

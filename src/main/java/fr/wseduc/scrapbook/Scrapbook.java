@@ -27,7 +27,7 @@ public class Scrapbook extends BaseServer {
 
 	public final static String APPLICATION = "scrapbook";
 	public final static String SCRAPBOOK_TYPE = "scrapbook";
-	public static final String PAGE_TYPE = "page";
+	public static final String PAGE_TYPE = "scrapbookPage";
 	public final static String SCRAPBOOK_COLLECTION = "scrapbook";
 	public final static String SCRAPBOOK_FOLDER_COLLECTION = "scrapbookFolder";
 	public final static String SCRAPBOOK_PAGE_COLLECTION = "scrapbookPage";

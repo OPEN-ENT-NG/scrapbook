@@ -80,6 +80,7 @@ public class ScrapbookExplorerPlugin extends ExplorerPluginResourceMongo {
         final String id = source.getString("_id");
         explorerMessage.withName(source.getString("title", ""));
         explorerMessage.withSubResourceHtml(id, source.getString("subTitle", ""), source.getLong("version", 0L));
+        explorerMessage.withThumbnail(source.getString("icon"));
 
         return Future.succeededFuture(explorerMessage);
     }

@@ -34,11 +34,6 @@ public class FolderControllerLegacy  extends MongoDbControllerHelper implements 
 	}
 
 	@Override
-	public JsonObject adapt(final FolderResponse response){
-		return new JsonObject();
-	}
-
-	@Override
 	@Get("folder/list/:filter")
 	@ApiDoc("List all user folders.")
 	public void list(HttpServerRequest request) {

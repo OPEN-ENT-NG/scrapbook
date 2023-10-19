@@ -26,7 +26,6 @@ public class FoldersControllerExplorer extends BaseController implements Folders
         this.plugin = plugin;
     }
 
-    @Override
     public JsonObject adapt(final FolderResponse response){
         final JsonObject owner = new JsonObject().put("userId",response.getOwnerUserId()).put("displayName", response.getOwnerUserName());
         final JsonObject folder = new JsonObject();

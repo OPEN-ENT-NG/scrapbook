@@ -2,6 +2,7 @@ package fr.wseduc.scrapbook;
 
 import com.opendigitaleducation.explorer.tests.ExplorerTestHelper;
 import fr.wseduc.mongodb.MongoDb;
+import fr.wseduc.scrapbook.explorer.PagesExplorerPlugin;
 import fr.wseduc.scrapbook.explorer.ScrapbookExplorerPlugin;
 import fr.wseduc.scrapbook.services.ScrapbookService;
 import fr.wseduc.scrapbook.services.impl.ScrapbookServiceMongoImpl;
@@ -62,7 +63,7 @@ public class ScrapbookExplorerPluginClientTest {
         mongoClient = test.database().createMongoClient(mongoDBContainer);
         scrapbookPlugin = new ScrapbookExplorerPlugin(communication, mongoClient, securedActions);
         scrapbookService = new ScrapbookServiceMongoImpl(new JsonObject(), test.vertx(), "/scrapbook",
-                new TimelineHelper(test.vertx(), test.vertx().eventBus(), new JsonObject()), scrapbookPlugin);
+                new TimelineHelper(test.vertx(), test.vertx().eventBus(), new JsonObject()), scrapbookPlugin, new PagesExplorerPlugin(scrapbookPlugin));
         scrapbookPlugin.start();
         client = IExplorerPluginClient.withBus(test.vertx(), application, resourceType);
         final Async async = context.async();

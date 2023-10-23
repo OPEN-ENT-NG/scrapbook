@@ -4,13 +4,14 @@ import com.opendigitaleducation.explorer.ingest.IngestJobMetricsRecorderFactory;
 import com.opendigitaleducation.explorer.tests.ExplorerTestHelper;
 import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.scrapbook.explorer.ScrapbookExplorerPlugin;
-import fr.wseduc.scrapbook.services.ScrapbookService;
+import fr.wseduc.scrapbook.explorer.PagesExplorerPlugin;
 import fr.wseduc.scrapbook.services.impl.ScrapbookServiceMongoImpl;
 import fr.wseduc.webutils.security.SecuredAction;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.mongo.MongoClient;
 import io.vertx.ext.unit.TestContext;
 import org.entcore.common.explorer.IExplorerPluginCommunication;
+import org.entcore.common.explorer.impl.ExplorerSubResource;
 import org.entcore.common.mongodb.MongoDbConf;
 import org.entcore.common.notification.TimelineHelper;
 import org.entcore.common.share.ShareService;
@@ -20,7 +21,9 @@ import org.junit.ClassRule;
 import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.Neo4jContainer;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ScrapbookExplorerPluginTest {
@@ -32,8 +35,10 @@ public class ScrapbookExplorerPluginTest {
     @ClassRule
     public static ExplorerTestHelper explorerTest = new ExplorerTestHelper(ScrapbookExplorerPlugin.APPLICATION);
     static ScrapbookServiceMongoImpl scrapbookService;
+    //private final PagesExplorerPlugin scrapbookFoldersExplorerPlugin;
     static ShareService shareService;
     static ScrapbookExplorerPlugin scrapbookPlugin;
+    static PagesExplorerPlugin pagesPlugin;
 
     @BeforeClass
     public static void setUp(TestContext context) throws Exception {
@@ -42,15 +47,15 @@ public class ScrapbookExplorerPluginTest {
 
         explorerTest.start(context);
         test.database().initMongo(context, mongoDBContainer);
-        MongoDbConf.getInstance().setCollection("blogs");
-        MongoDb mongo = MongoDb.getInstance();
+        MongoDbConf.getInstance().setCollection("scrapbook");
 
         final Map<String, SecuredAction> securedActions = test.share().getSecuredActions(context);
         final IExplorerPluginCommunication communication = explorerTest.getCommunication();
         final MongoClient mongoClient = test.database().createMongoClient(mongoDBContainer);
         scrapbookPlugin = new ScrapbookExplorerPlugin(communication, mongoClient, securedActions);
+        pagesPlugin = new PagesExplorerPlugin(scrapbookPlugin);
         scrapbookService = new ScrapbookServiceMongoImpl(new JsonObject(), test.vertx(), "",
-                new TimelineHelper(test.vertx(), test.vertx().eventBus(), new JsonObject()), scrapbookPlugin);
+                new TimelineHelper(test.vertx(), test.vertx().eventBus(), new JsonObject()), scrapbookPlugin, pagesPlugin);
         shareService = scrapbookPlugin.createMongoShareService(Scrapbook.SCRAPBOOK_COLLECTION, securedActions, new HashMap<>());
     }
 

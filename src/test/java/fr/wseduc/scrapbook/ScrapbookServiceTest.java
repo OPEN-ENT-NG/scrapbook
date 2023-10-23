@@ -18,7 +18,6 @@ import io.vertx.ext.unit.TestContext;
 import io.vertx.ext.unit.junit.VertxUnitRunner;
 import org.apache.commons.lang3.tuple.Pair;
 import org.entcore.common.events.EventStoreFactory;
-import org.entcore.common.explorer.IExplorerPluginCommunication;
 import org.entcore.common.notification.TimelineHelper;
 import org.entcore.common.user.UserInfos;
 import org.entcore.test.TestHelper;
@@ -54,9 +53,11 @@ public class ScrapbookServiceTest {
         ScrapbookMetricsRecorderFactory.init(test.vertx(), new JsonObject());
         test.database().initMongo(context, mongoDBContainer);
         final JsonObject serviceConfiguration = new JsonObject();
+      final ScrapbookExplorerPlugin plugin = new ScrapbookExplorerPlugin(explorerTest.getCommunication(),
+          test.database().createMongoClient(mongoDBContainer), test.share().getSecuredActions(context));
         scrapbookService = new ScrapbookServiceMongoImpl(serviceConfiguration, test.vertx(), "",
-                new TimelineHelper(test.vertx(), test.vertx().eventBus(), new JsonObject()), new ScrapbookExplorerPlugin(explorerTest.getCommunication(),
-                test.database().createMongoClient(mongoDBContainer), test.share().getSecuredActions(context)));
+                new TimelineHelper(test.vertx(), test.vertx().eventBus(), new JsonObject()),
+            plugin, plugin.pagesPlugin());
     }
 
     /**

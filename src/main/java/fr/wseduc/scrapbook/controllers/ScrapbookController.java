@@ -44,6 +44,7 @@ import java.util.*;
 import static io.vertx.core.CompositeFuture.all;
 import static org.entcore.common.http.response.DefaultResponseHandler.arrayResponseHandler;
 import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
+import static org.entcore.common.user.UserUtils.getUserInfos;
 
 public class ScrapbookController extends MongoDbControllerHelper {
 	static final String RESOURCE_NAME = "scrapbook";
@@ -367,7 +368,14 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@Get("/share/json/:id")
 	@SecuredAction(value = view_ressource, type = ActionType.RESOURCE)
 	public void listRights(final HttpServerRequest request) {
-		super.shareJson(request, false);
+		final String scrapbookId = request.params().get("id");
+		if (scrapbookId == null || scrapbookId.trim().isEmpty()) {
+			badRequest(request);
+			return;
+		}
+		UserUtils.getAuthenticatedUserInfos(eb, request)
+				.onSuccess(user -> shareService.shareInfos(user.getUserId(), scrapbookId, I18n.acceptLanguage(request),
+									request.params().get("search"), defaultResponseHandler(request)));
 	}
 
 	/**
@@ -401,7 +409,28 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@Put("/share/remove/:id")
 	@SecuredAction(value = manage_ressource, type = ActionType.RESOURCE)
 	public void dropRights(final HttpServerRequest request) {
-		super.removeShare(request, false);
+		final String scrapbookId = request.params().get("id");
+		if (scrapbookId == null || scrapbookId.trim().isEmpty()) {
+			badRequest(request);
+			return;
+		}
+
+		request.setExpectMultipart(true);
+		request.endHandler(new Handler<Void>() {
+			@Override
+			public void handle(Void v) {
+				final List<String> actions = request.formAttributes().getAll("actions");
+				final String groupId = request.formAttributes().get("groupId");
+				final String userId = request.formAttributes().get("userId");
+				if (groupId != null) {
+					shareService.removeGroupShare(groupId, scrapbookId, actions, defaultResponseHandler(request));
+				} else if (userId != null) {
+					shareService.removeUserShare(userId, scrapbookId, actions, defaultResponseHandler(request));
+				} else {
+					badRequest(request);
+				}
+			}
+		});
 	}
 
 	@Put("/share/resource/:id")

@@ -14,15 +14,14 @@ import org.entcore.common.explorer.impl.ExplorerSubResource;
 import org.entcore.common.share.ShareService;
 import org.entcore.common.user.UserInfos;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 public class ScrapbookExplorerPlugin extends ExplorerPluginResourceMongo {
     public static final String APPLICATION = Scrapbook.APPLICATION;
     public static final String TYPE = Scrapbook.SCRAPBOOK_TYPE;
     private final MongoClient mongoClient;
+    private final ScrapbookFolderExplorerPlugin folderPlugin;
+    private final PagesExplorerPlugin pagesPlugin;
     private final Map<String, SecuredAction> securedActions;
     private ShareService shareService;
 
@@ -36,8 +35,13 @@ public class ScrapbookExplorerPlugin extends ExplorerPluginResourceMongo {
     public ScrapbookExplorerPlugin(IExplorerPluginCommunication communication, MongoClient mongoClient, final Map<String, SecuredAction> securedActions) {
         super(communication, mongoClient);
         this.mongoClient = mongoClient;
+        this.folderPlugin = new ScrapbookFolderExplorerPlugin(this);
+        this.pagesPlugin = new PagesExplorerPlugin(this);
         this.securedActions = securedActions;
     }
+    public PagesExplorerPlugin pagesPlugin(){ return pagesPlugin; }
+
+    public ScrapbookFolderExplorerPlugin folderPlugin(){ return folderPlugin; }
 
     public MongoClient getMongoClient() {return mongoClient;}
 
@@ -73,8 +77,10 @@ public class ScrapbookExplorerPlugin extends ExplorerPluginResourceMongo {
 
     @Override
     protected Future<ExplorerMessage> doToMessage(ExplorerMessage explorerMessage, JsonObject source) {
+        final String id = source.getString("_id");
         explorerMessage.withName(source.getString("title", ""));
-        explorerMessage.withDescription(source.getString("subTitle", ""));
+        explorerMessage.withSubResourceHtml(id, source.getString("subTitle", ""), source.getLong("version", 0L));
+        explorerMessage.withThumbnail(source.getString("icon"));
 
         return Future.succeededFuture(explorerMessage);
     }
@@ -108,6 +114,6 @@ public class ScrapbookExplorerPlugin extends ExplorerPluginResourceMongo {
 
     @Override
     protected List<ExplorerSubResource> getSubResourcesPlugin() {
-        return new ArrayList<>();
+        return Collections.singletonList(pagesPlugin);
     }
 }

@@ -4,6 +4,7 @@ import com.mongodb.QueryBuilder;
 import fr.wseduc.mongodb.MongoQueryBuilder;
 import fr.wseduc.mongodb.MongoUpdateBuilder;
 import fr.wseduc.scrapbook.Scrapbook;
+import fr.wseduc.scrapbook.services.ExportResult;
 import io.vertx.core.*;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
@@ -26,6 +27,14 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
 
     @Override
     public void exportResources(final JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId, JsonArray g, String exportPath, String locale, String host, Handler<Boolean> handler) {
+        this.doExportResources(resourcesIds, exportDocuments, exportSharedResources, exportId, userId, g, exportPath, locale, host, e -> handler.handle(e.getStatus()));
+    }
+
+    public void exportResourcesAndReturnPath(final JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId, JsonArray g, String exportPath, String locale, String host, Handler<ExportResult> handler) {
+        this.doExportResources(resourcesIds, exportDocuments, exportSharedResources, exportId, userId, g, exportPath, locale, host, handler);
+    }
+
+    private void doExportResources(final JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId, JsonArray g, String exportPath, String locale, String host, Handler<ExportResult> handler) {
         final QueryBuilder findByAuthor = QueryBuilder.start("author.userId").is(userId);
         final QueryBuilder findByOwner = QueryBuilder.start("owner.userId").is(userId);
         final QueryBuilder findByAuthorOrOwner = QueryBuilder.start().or(findByAuthor.get(), findByOwner.get());
@@ -74,10 +83,10 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
                             if (path != null) {
                                 final Handler<Boolean> finish = bool -> {
                                     if (bool) {
-                                        exportFiles(results, path, new HashSet<>(), exported, handler);
+                                        exportFiles(results, path, new HashSet<>(), exported, e -> handler.handle(new ExportResult(e, path)));
                                     } else {
                                         // Should never happen, export doesn't fail if docs export fail.
-                                        handler.handle(exported.get());
+                                        handler.handle(new ExportResult(exported.get(), path));
                                     }
                                 };
                                 if (exportDocuments) {
@@ -86,19 +95,19 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
                                     finish.handle(Boolean.TRUE);
                                 }
                             } else {
-                                handler.handle(exported.get());
+                                handler.handle(new ExportResult(exported.get(), path));
                             }
                         });
                     } else {
                         log.error(title + " : Could not findscrapbookg pages : " + scrapbookPagesQuery.encode(),
                                 eventSearchPages.body().getString("message"));
-                        handler.handle(exported.get());
+                        handler.handle(new ExportResult(exported.get(), ""));
                     }
                 });
             } else {
                 log.error(title + " : Could not proceed query " + query.encode(),
                         event.body().getString("message"));
-                handler.handle(exported.get());
+                handler.handle(new ExportResult(exported.get(), ""));
             }
         });
     }

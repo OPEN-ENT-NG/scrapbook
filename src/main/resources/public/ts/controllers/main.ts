@@ -14,7 +14,7 @@ export interface MainControllerScope extends FolderControllerScope {
 		orderPages?: boolean,
 		pickVideo?: boolean,
 		createFolder?: boolean
-		moveScrapbooks?: boolean
+		moveScrapbooks?: boolean,
 		searchText?: string
 		scale?: number;
 		scaleX?: number;

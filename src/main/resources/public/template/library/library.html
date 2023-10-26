@@ -240,6 +240,10 @@
 						ng-click="printScrapbook(currentFolder.selection[0])"
 						target="_blank" translate content="print" workflow="scrapbook.print"
 						></button>
+					<button class="cell" ng-click="display.export = true"
+						ng-if="hasOneScrapbook() && !isTrashFolder()">
+						<i18n>scrapbook.export</i18n>
+					</button>
 					<resource-right name="manager" resource="currentFolder.selection">
 						<button class="cell" ng-click="trashSelection()" ng-if="!isTrashFolder()">
 							<i18n>remove</i18n>
@@ -278,6 +282,27 @@
 				<i18n>create</i18n>
 			</button>
 			<button class="cancel right-magnet" ng-click="display.createFolder = false;">
+				<i18n>cancel</i18n>
+			</button>
+		</div>
+	</lightbox>
+	<!--EXPORT LIGHTBOX-->
+	<lightbox show="display.export" on-close="display.export = false">
+		<h2>
+			<i18n>scrapbook.export.modal.title</i18n>
+		</h2>
+		<ul>
+			<li><p><i18n>scrapbook.export.modal.descrition1</i18n></li></p>
+			<li><p><i18n>scrapbook.export.modal.descrition2</i18n></li>
+		</ul>
+		<div class="row warning">
+			<i18n>scrapbook.export.modal.warning1</i18n>
+		</div>
+		<div class="row">
+			<button ng-click="exportHtml(); display.export = false;" class="right-magnet">
+				<i18n>scrapbook.export</i18n>
+			</button>
+			<button type="button" class="cancel right-magnet" ng-click="display.export=false">
 				<i18n>cancel</i18n>
 			</button>
 		</div>

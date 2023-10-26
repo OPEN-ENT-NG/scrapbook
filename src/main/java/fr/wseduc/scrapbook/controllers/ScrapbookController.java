@@ -9,17 +9,20 @@ import fr.wseduc.rs.Get;
 import fr.wseduc.rs.Post;
 import fr.wseduc.rs.Put;
 import fr.wseduc.scrapbook.Scrapbook;
+import fr.wseduc.scrapbook.services.ExportService;
 import fr.wseduc.scrapbook.services.ScrapbookService;
 import fr.wseduc.scrapbook.to.*;
 import fr.wseduc.security.ActionType;
 import fr.wseduc.security.SecuredAction;
 import fr.wseduc.webutils.Either;
+import fr.wseduc.webutils.I18n;
 import fr.wseduc.webutils.http.Renders;
 import fr.wseduc.webutils.request.RequestUtils;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import io.vertx.core.Handler;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServerRequest;
+import io.vertx.core.http.HttpServerResponse;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import org.entcore.common.events.EventHelper;
@@ -27,9 +30,12 @@ import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
 import org.entcore.common.mongodb.MongoDbControllerHelper;
 import org.entcore.common.notification.TimelineHelper;
+import org.entcore.common.storage.Storage;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
+import org.entcore.common.utils.StringUtils;
 
+import java.io.File;
 import java.util.*;
 
 import static io.vertx.core.CompositeFuture.all;
@@ -40,8 +46,9 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	static final String RESOURCE_NAME = "scrapbook";
 	//Computation service
 	private final ScrapbookService scrapbookService;
+	private final ExportService exportService;
+	private Storage storage;
 	private EventHelper eventHelper;
-
 
 	//Permissions
 	public static final String
@@ -51,11 +58,14 @@ public class ScrapbookController extends MongoDbControllerHelper {
 		manage_ressource	= "scrapbook.manager",
 		contrib_ressource	= "scrapbook.contrib",
 		view_ressource		= "scrapbook.read",
-		publish      		= "scrapbook.publish";
+		publish      		= "scrapbook.publish",
+		export_html			= "scrapbook.exportHtml";
 
-	public ScrapbookController(String collection, final ScrapbookService scrapbookService, Vertx vertx) {
+	public ScrapbookController(String collection, final ScrapbookService scrapbookService, final ExportService exportService, final Storage storage, Vertx vertx) {
 		super(collection);
 		this.scrapbookService = scrapbookService;
+		this.exportService = exportService;
+		this.storage = storage;
 		final EventStore eventStore = EventStoreFactory.getFactory().getEventStore(Scrapbook.class.getSimpleName());
 		this.eventHelper = new EventHelper(eventStore);
 	}
@@ -72,6 +82,75 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@SecuredAction(print)
 	public void print(HttpServerRequest request) {
 		renderView(request);
+	}
+
+	@Get("/exportHtml/:resourceId")
+	@SecuredAction(export_html)
+	public void exportHtml(HttpServerRequest request) {
+		UserUtils.getUserInfos(eb, request, userEvent -> {
+			if (userEvent == null) {
+				unauthorized(request, "invalid.user");
+				return;
+			}
+
+			final String resourceId = request.params().get("resourceId");
+			// The JSON file containing information of the export is named with the scrapbook name,
+			// so we need to get scrapbook name to read file
+			scrapbookService.getScrapbook(resourceId, getScrapbookEvent -> {
+				if (getScrapbookEvent.isRight()) {
+					// Get scrapbook name for export path
+					String scrapbookName = getScrapbookEvent.right().getValue().getString("title");
+					if (scrapbookName == null) {
+						scrapbookName = getScrapbookEvent.right().getValue().getString("name");
+					}
+					// replace forbidden characters from scrapbookname
+					final String escapedScrapbookName = StringUtils.replaceForbiddenCharacters(scrapbookName);
+					final String exportPath = config.getString("export-path", System.getProperty("java.io.tmpdir")) + File.separator + UUID.randomUUID().toString();
+
+					// Export will generate a ZIP file with:
+					// - a data.js file containing information,
+					// - a "Documents" folder containing medias
+					// - an index.html file to read everything in the browser
+					this.exportService.exportHtml(resourceId, escapedScrapbookName, exportPath, userEvent.getUserId(), I18n.acceptLanguage(request), getHost(request))
+							.onSuccess(exportEvent -> {
+								final String zipPath = exportEvent.getPath();
+
+								// Prepare response to attach ZIP file
+								final HttpServerResponse resp = request.response();
+								resp.putHeader("Content-Type", "application/zip");
+								resp.putHeader("Content-Disposition", "attachment; filename=\"" + escapedScrapbookName + ".zip\"");
+
+								resp.sendFile(zipPath, sendEvent -> {
+									if (sendEvent.succeeded() && request.response().getStatusCode() == 200) {
+										this.vertx.fileSystem().delete(zipPath, deleteZipEvent -> {
+											if (deleteZipEvent.failed()) {
+												log.error("Error deleting zip file: " + zipPath + ". Error: " + deleteZipEvent.cause());
+											}
+										});
+										this.vertx.fileSystem().deleteRecursive(exportPath, true, deleteEvent -> {
+											if (deleteEvent.failed()) {
+												log.error("Error deleting folder: " + exportPath + ". Error: " + deleteEvent.cause());
+											}
+										});
+									} else {
+										log.error("Error sending Zip file: " + sendEvent.cause());
+										renderError(request, new JsonObject().put("error", "Error sending Zip file: " + sendEvent.cause()));
+										return;
+									}
+								});
+							})
+							.onFailure(event -> {
+								log.error("Error exportHtml: " + event.getMessage());
+								renderError(request, new JsonObject().put("error", event.getMessage()));
+								return;
+							});
+				} else {
+					log.error("No scrapbook found with id: " + resourceId);
+					renderError(request, new JsonObject().put("error", "No scrapbook found with id: " + resourceId));
+					return;
+				}
+			});
+		});
 	}
 
 	//////////////

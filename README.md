@@ -60,7 +60,7 @@ Déclarer l'application dans `"one-modules"`:
 
 ```bash
 {
-	"name": "fr.wseduc~scrap-book~0.1-SNAPSHOT"
+	"name": "fr.wseduc~scrapbook~0.1-SNAPSHOT"
 }
 ```
 

@@ -306,13 +306,19 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
         }
         final Promise<Integer> pagesSavePromise = Promise.promise();
         final Promise<Integer> scrapbookUpdatePromise = Promise.promise();
-        mongo.insert(Scrapbook.SCRAPBOOK_PAGE_COLLECTION, allPagesToSave, event -> {
-            if(isOk(event.body())) {
-                pagesSavePromise.complete(allPagesToSave.size());
-            } else {
-                pagesSavePromise.fail(toErrorStr(event.body()));
-            }
-        });
+
+        if (allPagesToSave.size() > 0) {
+            mongo.insert(Scrapbook.SCRAPBOOK_PAGE_COLLECTION, allPagesToSave, event -> {
+                if(isOk(event.body())) {
+                    pagesSavePromise.complete(allPagesToSave.size());
+                } else {
+                    pagesSavePromise.fail(toErrorStr(event.body()));
+                }
+            });
+        } else {
+            pagesSavePromise.complete(0);
+        }
+
         mongo.bulk(Scrapbook.SCRAPBOOK_COLLECTION, scrapbookOperations, event -> {
             if(isOk(event.body())) {
                 scrapbookUpdatePromise.complete(scrapbookOperations.size());

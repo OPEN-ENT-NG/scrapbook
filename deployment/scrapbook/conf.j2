@@ -20,8 +20,8 @@
         "entcore.port": 8009,
         "lock-delay": {{ scrapbookLockDelay || 60000 }},
         "export-path": "{{ exportPath | default('/srv/storage/exports') }}",
-        "use-explorer-folder-api": {{ blogUseExplorerApi | default(true) }},
-        "use-explorer-ui": {{ blogUseExplorerUi | default(true) }},
+        "use-explorer-folder-api": {{ scrapbookUseExplorerApi | default(true) }},
+        "use-explorer-ui": {{ scrapbookUseExplorerUi | default(true) }},
         "publicConf": {
             "xiti": {
                 "ID_SERVICE": {

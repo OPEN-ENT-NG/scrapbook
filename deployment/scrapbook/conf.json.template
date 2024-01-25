@@ -10,7 +10,6 @@
         "app-displayName": "scrapbook",
         "host": "${host}",
         "ssl" : $ssl,
-        "use-explorer-ui": true,
         "integration-mode" : "HTTP",
         "app-registry.port" : 8012,
         "auto-redeploy": false,

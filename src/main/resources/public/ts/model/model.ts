@@ -289,7 +289,7 @@ scrapbook.Scrapbook.prototype.newPage = function(newPage, atIndex: number) {
 	if(!newPage){
 		newPage = new scrapbook.Page();
 	}
-	newPage.index = !!atIndex ? atIndex : this.pageIndex;
+	newPage.index = !!atIndex ? atIndex : this.pageIndex + 1;
      return new Promise((resolve, reject) => {
         this.http.post(`/scrapbook/${this._id}/pages`, newPage)
         .then(response => {

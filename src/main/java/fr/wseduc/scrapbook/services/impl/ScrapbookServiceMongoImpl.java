@@ -96,7 +96,10 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		final long version = currentTimeMillis();
 		data.put("trashed", 0);
 		data.put("name", data.getString("title"));
-
+		data.put("owner", new JsonObject()
+					.put("userId", user.getUserId())
+					.put("username", user.getUsername())
+					.put("login", user.getLogin()));
 		JsonObject validJsonObject = Utils.validAndGet(data, FIELDS, REQUIREDFIELDS);
 		scrapbookPlugin.setIngestJobStateAndVersion(validJsonObject, IngestJobState.TO_BE_SENT, version);
 		scrapbookPlugin.create(user, validJsonObject, false)

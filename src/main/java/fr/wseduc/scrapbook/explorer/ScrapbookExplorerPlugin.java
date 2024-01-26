@@ -1,8 +1,10 @@
 package fr.wseduc.scrapbook.explorer;
 
+import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.scrapbook.Scrapbook;
 import fr.wseduc.webutils.security.SecuredAction;
 import io.vertx.core.Future;
+import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.mongo.MongoClient;
 import org.entcore.common.explorer.ExplorerMessage;
@@ -11,6 +13,7 @@ import org.entcore.common.explorer.IExplorerPlugin;
 import org.entcore.common.explorer.IExplorerPluginCommunication;
 import org.entcore.common.explorer.impl.ExplorerPluginResourceMongo;
 import org.entcore.common.explorer.impl.ExplorerSubResource;
+import org.entcore.common.share.ShareModel;
 import org.entcore.common.share.ShareService;
 import org.entcore.common.user.UserInfos;
 
@@ -78,10 +81,22 @@ public class ScrapbookExplorerPlugin extends ExplorerPluginResourceMongo {
     @Override
     protected Future<ExplorerMessage> doToMessage(ExplorerMessage explorerMessage, JsonObject source) {
         final String id = source.getString("_id");
+        final Optional<String> creatorId = getCreatorForModel(source).map(UserInfos::getUserId);
         explorerMessage.withName(source.getString("title", ""));
+        explorerMessage.withDescription(source.getString("subTitle", ""));
         explorerMessage.withSubResourceHtml(id, source.getString("subTitle", ""), source.getLong("version", 0L));
         explorerMessage.withThumbnail(source.getString("icon"));
-
+        explorerMessage.withTrashed(source.getInteger("trashed", 0) == 1);
+        // "shared" only has meaning if it was explicitly set, otherwise it will reset the resources' shares
+        if(source.containsKey("shared")) {
+            final ShareModel shareModel = new ShareModel(source.getJsonArray("shared", new JsonArray()), securedActions, creatorId);
+            explorerMessage.withShared(shareModel);
+        }
+        // set updated date
+        final Object modified = source.getValue("modified");
+        if(modified instanceof JsonObject){
+            explorerMessage.withUpdatedAt(MongoDb.parseIsoDate((JsonObject) modified));
+        }
         return Future.succeededFuture(explorerMessage);
     }
 

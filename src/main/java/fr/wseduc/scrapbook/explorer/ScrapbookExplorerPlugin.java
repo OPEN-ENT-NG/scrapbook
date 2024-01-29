@@ -84,7 +84,6 @@ public class ScrapbookExplorerPlugin extends ExplorerPluginResourceMongo {
         final Optional<String> creatorId = getCreatorForModel(source).map(UserInfos::getUserId);
         explorerMessage.withName(source.getString("title", ""));
         explorerMessage.withDescription(source.getString("subTitle", ""));
-        explorerMessage.withSubResourceHtml(id, source.getString("subTitle", ""), source.getLong("version", 0L));
         explorerMessage.withThumbnail(source.getString("icon"));
         explorerMessage.withTrashed(source.getInteger("trashed", 0) == 1);
         // "shared" only has meaning if it was explicitly set, otherwise it will reset the resources' shares

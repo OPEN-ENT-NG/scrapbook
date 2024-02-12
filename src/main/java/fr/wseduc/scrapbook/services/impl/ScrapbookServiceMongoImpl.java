@@ -71,7 +71,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	private  final ScrapbookExplorerPlugin scrapbookPlugin;
 	private final PagesExplorerPlugin pagesExplorerPlugin;
 	List<String> FIELDS = Arrays.asList("owner", "title", "subTitle", "created", "modified", "trashed", "shared", "_id", "icon", "coverColor");
-	List<String> REQUIREDFIELDS = Arrays.asList("title", "subTitle");
+	List<String> REQUIREDFIELDS = Arrays.asList("title");
 
 	public ScrapbookServiceMongoImpl(JsonObject config, Vertx vertx, final String pathPrefix, final TimelineHelper notification, final ScrapbookExplorerPlugin scrapbookPlugin, final PagesExplorerPlugin pagesExplorerPlugin) {
 		super(Scrapbook.SCRAPBOOK_COLLECTION);

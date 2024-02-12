@@ -1,41 +1,71 @@
 {
 	"$schema": "http://json-schema.org/draft-04/schema#",
-  	"type": "object",
+	"type": "object",
 	"additionalProperties": false,
 	"properties": {
-		"title"		: 	{ "type": "string" },
-		"subTitle"	: 	{ "type": "string" },
-		"icon"		: 	{ "type": "string" },
-		"coverColor": 	{ "type": "string" },
-		"trashed"		: 	{ "type": "number" },
+		"title": {
+			"type": "string"
+		},
+		"subTitle": {
+			"type": "string"
+		},
+		"icon": {
+			"type": "string"
+		},
+		"coverColor": {
+			"type": "string"
+		},
+		"trashed": {
+			"type": "number"
+		},
 		"pages": {
-			"type" : "array",
-			"items" : {
+			"type": "array",
+			"items": {
 				"type": "object",
 				"additionalProperties": false,
-				"properties":{
-					"background" : { "type": "string" },
-					"backgroundColor" : { "type": "string" },
-					"index": { "type": "number" },
-					"layers" : {
+				"properties": {
+					"background": {
+						"type": "string"
+					},
+					"backgroundColor": {
+						"type": "string"
+					},
+					"index": {
+						"type": "number"
+					},
+					"layers": {
 						"type": "array",
 						"items": {
 							"type": "object",
 							"additionalProperties": false,
 							"properties": {
-								"x" : { "type": "number" },
-							 	"y" : { "type": "number" },
-							 	"w" : { "type": "number" },
-							 	"h" : { "type": "number" },
-							    "z" : { "type": "number" },
-							 	"media": {
-							 		"type": "object",
-							 		"additionalProperties": false,
-							 		"properties": {
-							 			"type" : { "type": "string" },
-							 			"src"  : { "type": "string" }
-							 		}
-							 	}
+								"x": {
+									"type": "number"
+								},
+								"y": {
+									"type": "number"
+								},
+								"w": {
+									"type": "number"
+								},
+								"h": {
+									"type": "number"
+								},
+								"z": {
+									"type": "number"
+								},
+								"media": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"type": {
+											"type": "string"
+										},
+										"src": {
+											"type": "string"
+										}
+									}
+								}
 							}
 						}
 					}

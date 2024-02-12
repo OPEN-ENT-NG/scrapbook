@@ -6,18 +6,20 @@
 		"title": {
 			"type": "string"
 		},
-	  "subTitle": {
+		"subTitle": {
 			"type": "string"
 		},
 		"icon": {
 			"type": "string"
 		},
-		"coverColor": 	{
+		"coverColor": {
 			"type": "string"
 		},
-		"trashed": 	{
+		"trashed": {
 			"type": "number"
 		}
- 	},
-	"required": [ "title" ]
+	},
+	"required": [
+		"title"
+	]
 }

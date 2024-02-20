@@ -42,12 +42,12 @@ public class Scrapbook extends BaseServer {
 		ScrapbookMetricsRecorderFactory.init(vertx, config());
 		final TimelineHelper notification = new TimelineHelper(vertx, vertx.eventBus(), config);
 
-		ScrapbookRepositoryEvents scrapbookRepositoryEvents = new ScrapbookRepositoryEvents(vertx);
+		final ScrapbookRepositoryEvents scrapbookRepositoryEvents = new ScrapbookRepositoryEvents(vertx);
 
 		final IExplorerPluginClient mainClient = IExplorerPluginClient.withBus(vertx, APPLICATION, SCRAPBOOK_TYPE);
 		final Map<String, IExplorerPluginClient> pluginClientPerCollection = new HashMap<>();
 		pluginClientPerCollection.put(SCRAPBOOK_COLLECTION, mainClient);
-		setRepositoryEvents(new ExplorerRepositoryEvents(new ScrapbookRepositoryEvents(vertx), pluginClientPerCollection, mainClient));
+		setRepositoryEvents(new ExplorerRepositoryEvents(scrapbookRepositoryEvents, pluginClientPerCollection, mainClient));
 
 		scrapbookPlugin = ScrapbookExplorerPlugin.create(securedActions);
 		final PagesExplorerPlugin pagesExplorerPlugin = scrapbookPlugin.pagesPlugin();
@@ -66,7 +66,6 @@ public class Scrapbook extends BaseServer {
 		MongoDbConf.getInstance().setCollection(SCRAPBOOK_COLLECTION);
 		setDefaultResourceFilter(new ShareAndOwner());
 
-		setRepositoryEvents(scrapbookRepositoryEvents);
 		scrapbookPlugin.start();
 	}
 

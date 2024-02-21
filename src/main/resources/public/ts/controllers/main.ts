@@ -1,6 +1,7 @@
 import { angular, moment, ng, template, ui } from "entcore";
 import { ScrapBook, scrapbook } from "../model";
 import { FolderControllerScope, FolderDelegate } from "./folder";
+import http from "axios";
 
 export interface MainControllerScope extends FolderControllerScope {
 	fullscreenable: boolean,
@@ -70,7 +71,15 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 		}
 	};
 	route({
-		viewScrapbook: function (params) {
+		viewScrapbook: async function (params) {
+			// Fix #WB2-1414: show 404 resource error page if resource is in trash
+			try {
+				await handle404Resource(params.scrapbookId);
+			} catch (error) {
+                $scope.openView('notfound', 'main');
+				return;
+			}
+
 			$scope.setFullscreenable(true);
 			if ($scope.display.fullscreen) {
 				$scope.toggleFullscreen();
@@ -123,6 +132,26 @@ export const mainController = ng.controller('MainController', ['$scope', '$rootS
 			$scope.openView('library/library', 'main');
 		}
 	});
+
+	// Fix #WB2-1414: show 404 resource error page if resource is in trash
+    async function handle404Resource(resourceId: string): Promise<"200" | "404"> {
+		// To know if the resource has been trashed we need to request Explorer API. The information is not updated in legacy app.
+		const explorerResponse = await http.get(
+		  `/explorer/resources?application=scrapbook&resource_type=scrapbook&asset_id[]=${resourceId}`
+		);
+		const explorerResource = explorerResponse?.data?.resources?.find(
+		  (resource) => resource.assetId === resourceId
+		);
+  
+		if (
+		  explorerResource?.trashed ||
+		  explorerResource?.trashedBy?.includes(model.me.userId)
+		) {
+		  return Promise.reject("404");
+		}
+
+		return Promise.resolve("200");
+	}
 
 	$scope.openView = function (view, name) {
 		if (name === 'lightbox' && view === '') {

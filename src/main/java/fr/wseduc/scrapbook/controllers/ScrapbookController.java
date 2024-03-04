@@ -133,7 +133,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 					// - a data.js file containing information,
 					// - a "Documents" folder containing medias
 					// - an index.html file to read everything in the browser
-					this.exportService.exportHtml(resourceId, escapedScrapbookName, exportPath, userEvent.getUserId(), I18n.acceptLanguage(request), getHost(request))
+					this.exportService.exportHtml(resourceId, escapedScrapbookName, exportPath, userEvent.getUserId(), new JsonArray(userEvent.getGroupsIds()), I18n.acceptLanguage(request), getHost(request))
 							.onSuccess(exportEvent -> {
 								final String zipPath = exportEvent.getPath();
 

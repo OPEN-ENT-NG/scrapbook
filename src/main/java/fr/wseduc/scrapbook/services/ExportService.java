@@ -14,5 +14,5 @@ public interface ExportService {
      * @param host
      * @return a Future<ExportResult> containing the status of export and the path to the ZIP file.
      */
-    Future<ExportResult> exportHtml(String resourceId, String resourceName, String exportPath, String userId, String language, String host);
+    Future<ExportResult> exportHtml(String resourceId, String resourceName, String exportPath, String userId, JsonArray groupIds, String language, String host);
 }

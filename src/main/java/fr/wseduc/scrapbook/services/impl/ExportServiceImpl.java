@@ -29,7 +29,7 @@ public class ExportServiceImpl implements ExportService {
     }
 
     @Override
-    public Future<ExportResult> exportHtml(String resourceId, String resourceName, String exportPath, String userId, String language, String host) {
+    public Future<ExportResult> exportHtml(String resourceId, String resourceName, String exportPath, String userId, JsonArray groupIds, String language, String host) {
         final Promise<ExportResult> promise = Promise.promise();
 
         // Create export dir
@@ -42,7 +42,7 @@ public class ExportServiceImpl implements ExportService {
                         true,
                         null, // exportId seems useless here ^^
                         userId,
-                        new JsonArray(), // seems we don't need the group ids...
+                        groupIds,
                         exportPath,
                         language,
                         host,

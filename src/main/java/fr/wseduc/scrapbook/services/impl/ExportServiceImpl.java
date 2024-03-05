@@ -11,6 +11,7 @@ import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
+import org.entcore.common.user.UserInfos;
 import org.entcore.common.utils.Zip;
 
 import java.io.File;
@@ -29,7 +30,7 @@ public class ExportServiceImpl implements ExportService {
     }
 
     @Override
-    public Future<ExportResult> exportHtml(String resourceId, String resourceName, String exportPath, String userId, String language, String host) {
+    public Future<ExportResult> exportHtml(String resourceId, String resourceName, String exportPath, UserInfos userInfos, String language, String host) {
         final Promise<ExportResult> promise = Promise.promise();
 
         // Create export dir
@@ -41,8 +42,8 @@ public class ExportServiceImpl implements ExportService {
                         true,
                         true,
                         null, // exportId seems useless here ^^
-                        userId,
-                        new JsonArray(), // seems we don't need the group ids...
+                        userInfos.getUserId(),
+                        new JsonArray(userInfos.getGroupsIds()),
                         exportPath,
                         language,
                         host,

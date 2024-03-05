@@ -109,8 +109,8 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	@Get("/exportHtml/:resourceId")
 	@SecuredAction(export_html)
 	public void exportHtml(HttpServerRequest request) {
-		UserUtils.getUserInfos(eb, request, userEvent -> {
-			if (userEvent == null) {
+		UserUtils.getUserInfos(eb, request, userInfos -> {
+			if (userInfos == null) {
 				unauthorized(request, "invalid.user");
 				return;
 			}
@@ -133,7 +133,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 					// - a data.js file containing information,
 					// - a "Documents" folder containing medias
 					// - an index.html file to read everything in the browser
-					this.exportService.exportHtml(resourceId, escapedScrapbookName, exportPath, userEvent.getUserId(), I18n.acceptLanguage(request), getHost(request))
+					this.exportService.exportHtml(resourceId, escapedScrapbookName, exportPath, userInfos, I18n.acceptLanguage(request), getHost(request))
 							.onSuccess(exportEvent -> {
 								final String zipPath = exportEvent.getPath();
 

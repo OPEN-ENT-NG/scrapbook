@@ -1,7 +1,7 @@
 package fr.wseduc.scrapbook.services;
 
 import io.vertx.core.Future;
-import io.vertx.core.json.JsonArray;
+import org.entcore.common.user.UserInfos;
 
 public interface ExportService {
     /**
@@ -9,10 +9,10 @@ public interface ExportService {
      * @param resourceId
      * @param resourceName
      * @param exportPath
-     * @param userId
+     * @param userInfos
      * @param language
      * @param host
      * @return a Future<ExportResult> containing the status of export and the path to the ZIP file.
      */
-    Future<ExportResult> exportHtml(String resourceId, String resourceName, String exportPath, String userId, JsonArray groupIds, String language, String host);
+    Future<ExportResult> exportHtml(String resourceId, String resourceName, String exportPath, UserInfos userInfos, String language, String host);
 }

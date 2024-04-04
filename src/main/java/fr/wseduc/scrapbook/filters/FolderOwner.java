@@ -19,15 +19,18 @@
 
 package fr.wseduc.scrapbook.filters;
 
-import com.mongodb.QueryBuilder;
 import fr.wseduc.mongodb.MongoQueryBuilder;
 import fr.wseduc.webutils.http.Binding;
+import org.bson.conversions.Bson;
 import org.entcore.common.http.filter.MongoAppFilter;
 import org.entcore.common.http.filter.ResourcesProvider;
 import org.entcore.common.mongodb.MongoDbConf;
 import org.entcore.common.user.UserInfos;
 import io.vertx.core.Handler;
 import io.vertx.core.http.HttpServerRequest;
+
+import static com.mongodb.client.model.Filters.and;
+import static com.mongodb.client.model.Filters.eq;
 
 public class FolderOwner implements ResourcesProvider {
 
@@ -38,7 +41,7 @@ public class FolderOwner implements ResourcesProvider {
 		MongoDbConf.getInstance().setCollection("scrapbookFolder");
 		String id = request.params().get(conf.getResourceIdLabel());
 		if (id != null && !id.trim().isEmpty()) {
-			QueryBuilder query = QueryBuilder.start("_id").is(id).put("owner.userId").is(user.getUserId());
+			final Bson query = and(eq("_id", id), eq("owner.userId", user.getUserId()));
 			MongoAppFilter.executeCountQuery(request, conf.getCollection(), MongoQueryBuilder.build(query), 1, handler);
 		} else {
 			handler.handle(false);

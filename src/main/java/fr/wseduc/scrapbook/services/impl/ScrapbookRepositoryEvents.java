@@ -1,6 +1,5 @@
 package fr.wseduc.scrapbook.services.impl;
 
-import com.mongodb.QueryBuilder;
 import fr.wseduc.mongodb.MongoQueryBuilder;
 import fr.wseduc.mongodb.MongoUpdateBuilder;
 import fr.wseduc.scrapbook.Scrapbook;
@@ -8,6 +7,7 @@ import fr.wseduc.scrapbook.services.ExportResult;
 import io.vertx.core.*;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
+import org.bson.conversions.Bson;
 import org.entcore.common.folders.impl.DocumentHelper;
 import org.entcore.common.mongodb.MongoDbConf;
 import org.entcore.common.service.impl.MongoDbRepositoryEvents;
@@ -16,6 +16,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
+import static com.mongodb.client.model.Filters.*;
 import static fr.wseduc.mongodb.MongoDb.isOk;
 import static fr.wseduc.mongodb.MongoDb.toErrorStr;
 
@@ -25,35 +26,36 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
         super(vertx);
     }
 
-    @Override
-    public void exportResources(final JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId, JsonArray g, String exportPath, String locale, String host, Handler<Boolean> handler) {
-        this.doExportResources(resourcesIds, exportDocuments, exportSharedResources, exportId, userId, g, exportPath, locale, host, e -> handler.handle(e.getStatus()));
-    }
+  @Override
+  public void exportResources(final JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId, JsonArray g, String exportPath, String locale, String host, Handler<Boolean> handler) {
+    this.doExportResources(resourcesIds, exportDocuments, exportSharedResources, exportId, userId, g, exportPath, locale, host, e -> handler.handle(e.getStatus()));
+  }
 
-    public void exportResourcesAndReturnPath(final JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId, JsonArray g, String exportPath, String locale, String host, Handler<ExportResult> handler) {
-        this.doExportResources(resourcesIds, exportDocuments, exportSharedResources, exportId, userId, g, exportPath, locale, host, handler);
-    }
+  public void exportResourcesAndReturnPath(final JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId, JsonArray g, String exportPath, String locale, String host, Handler<ExportResult> handler) {
+    this.doExportResources(resourcesIds, exportDocuments, exportSharedResources, exportId, userId, g, exportPath, locale, host, handler);
+  }
 
-    private void doExportResources(final JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId, JsonArray g, String exportPath, String locale, String host, Handler<ExportResult> handler) {
-        final QueryBuilder findByAuthor = QueryBuilder.start("author.userId").is(userId);
-        final QueryBuilder findByOwner = QueryBuilder.start("owner.userId").is(userId);
-        final QueryBuilder findByAuthorOrOwner = QueryBuilder.start().or(findByAuthor.get(), findByOwner.get());
+  private void doExportResources(final JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId, JsonArray g, String exportPath, String locale, String host, Handler<ExportResult> handler) {
+        final Bson findByAuthor = eq("author.userId", userId);
+        final Bson findByOwner = eq("owner.userId", userId);
+        final Bson findByAuthorOrOwner = or(findByAuthor, findByOwner);
 
-        final QueryBuilder findByShared = QueryBuilder.start().or(
-                QueryBuilder.start("shared.userId").is(userId).get(),
-                QueryBuilder.start("shared.groupId").in(g).get()
+        final Bson findByShared = or(
+                eq("shared.userId", userId),
+                eq("shared.groupId", g)
         );
-        final QueryBuilder findByAuthorOrOwnerOrShared = !exportSharedResources ? findByAuthorOrOwner : QueryBuilder.start().or(
-                findByAuthorOrOwner.get(),
-                findByShared.get()
+        final Bson findByAuthorOrOwnerOrShared = !exportSharedResources ? findByAuthorOrOwner : or(
+                findByAuthorOrOwner,
+                findByShared
         );
         final JsonObject query;
 
         if (resourcesIds == null) {
             query = MongoQueryBuilder.build(findByAuthorOrOwnerOrShared);
         } else {
-            final QueryBuilder limitToResources = findByAuthorOrOwnerOrShared.and(
-                    QueryBuilder.start("_id").in(resourcesIds).get()
+            final Bson limitToResources = and(
+              findByAuthorOrOwnerOrShared,
+              in("_id", resourcesIds)
             );
             query = MongoQueryBuilder.build(limitToResources);
         }
@@ -73,7 +75,7 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
                 final Map<String, JsonObject> scrapbookById = results.stream()
                         .map(res -> ((JsonObject) res))
                         .collect(Collectors.toMap(e -> e.getString("_id"), e -> e));
-                final QueryBuilder findByScrapbookIds = QueryBuilder.start("scrapbook.$id").in(scrapbookById.keySet());
+                final Bson findByScrapbookIds = in("scrapbook.$id", scrapbookById.keySet());
                 final JsonObject scrapbookPagesQuery = MongoQueryBuilder.build(findByScrapbookIds);
                 mongo.find(Scrapbook.SCRAPBOOK_PAGE_COLLECTION, scrapbookPagesQuery, eventSearchPages -> {
                     if (isOk(eventSearchPages.body())) {
@@ -171,8 +173,8 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
             }
         });
         promise.future().onSuccess(docs -> {
-            final List<Future> collFutures = new LinkedList<>();
-            final List<Future> collFuturesChain = new LinkedList<Future>();
+            final List<Future<?>> collFutures = new LinkedList<>();
+            final List<Future<?>> collFuturesChain = new LinkedList<>();
 
             /**
              Collections depending on others are expected to be bigger than the collections they depend on.
@@ -200,8 +202,8 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
             }
 
             if (collectionDocs.size() != 0) {
-                Future<JsonObject> collDone = Future.future();
-                Future<JsonObject> collChain = Future.future();
+                Promise<JsonObject> collDone = Promise.promise();
+                Promise<JsonObject> collChain = Promise.promise();
 
                 // Import collections one by one because we might need to apply id changes
                 Handler<AsyncResult<JsonObject>> importNextCollection = previousResult -> {
@@ -229,14 +231,14 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
                 };
                 // Start importing collections
                 importNextCollection.handle(null);
-                collFuturesChain.add(collChain);
-                collFutures.add(collDone);
+                collFuturesChain.add(collChain.future());
+                collFutures.add(collDone.future());
             }
 
             final String mainResourceNameFinal = mainResourceName;
 
             // Fuse reports into a final one
-            CompositeFuture.join(collFutures).setHandler(result -> {
+            Future.join(collFutures).onComplete(result -> {
                 if (result.succeeded()) {
                     List<JsonObject> rapports = result.result().list();
 

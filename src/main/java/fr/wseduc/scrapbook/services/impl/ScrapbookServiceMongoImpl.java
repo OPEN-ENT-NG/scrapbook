@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mongodb.DBObject;
-import com.mongodb.QueryBuilder;
+import com.mongodb.client.model.Filters;
 import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.mongodb.MongoQueryBuilder;
 import fr.wseduc.mongodb.MongoUpdateBuilder;
@@ -27,6 +27,7 @@ import io.vertx.core.json.JsonObject;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
 import org.apache.commons.lang3.StringUtils;
+import org.bson.conversions.Bson;
 import org.entcore.common.explorer.ExplorerMessage;
 import org.entcore.common.explorer.IdAndVersion;
 import org.entcore.common.explorer.IngestJobState;
@@ -43,8 +44,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static fr.wseduc.mongodb.MongoDb.isOk;
-import static fr.wseduc.mongodb.MongoDb.toErrorStr;
+import static com.mongodb.client.model.Filters.*;
+import static fr.wseduc.mongodb.MongoDb.*;
 import static fr.wseduc.scrapbook.Scrapbook.SCRAPBOOK_COLLECTION;
 import static fr.wseduc.scrapbook.Scrapbook.SCRAPBOOK_PAGE_COLLECTION;
 import static fr.wseduc.scrapbook.services.ScrapbookService.ErrorCodes.ACQUIRE_LOCK_FAILED;
@@ -117,41 +118,41 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	@Override
 	public void getScrapbook(String id, Handler<Either<String, JsonObject>> handler) {
-		mongo.findOne(collection, MongoQueryBuilder.build(QueryBuilder.start("_id").is(id)), MongoDbResult.validResultHandler(handler));
+		mongo.findOne(collection, MongoQueryBuilder.build(eq("_id", id)), MongoDbResult.validResultHandler(handler));
 	}
 
 	@Override
 	public void listScrapbooks(UserInfos user, String folder, Handler<Either<String, JsonArray>> handler) {
-		QueryBuilder query = new QueryBuilder();
+		final Bson query;
 
 		switch(folder) {
 			case "all": {
 				//owner
-				final QueryBuilder owner = QueryBuilder.start("owner.userId").is(user.getUserId());
+				final Bson owner = eq("owner.userId", user.getUserId());
 				//shared
-				final List<DBObject> groups = new ArrayList<>();
-				groups.add(QueryBuilder.start("userId").is(user.getUserId()).get());
+				final List<Bson> groups = new ArrayList<>();
+				groups.add(eq("userId", user.getUserId()));
 				for (String gpId : user.getGroupsIds()) {
-					groups.add(QueryBuilder.start("groupId").is(gpId).get());
+					groups.add(eq("groupId", gpId));
 				}
-				final QueryBuilder sharedQuery = QueryBuilder.start("shared").elemMatch(new QueryBuilder().or(groups.toArray(new DBObject[groups.size()])).get());
-				query = new QueryBuilder().or(owner.get(), sharedQuery.get());
+				final Bson sharedQuery = elemMatch("shared", or(groups));
+				query = or(owner, sharedQuery);
 				break;
 			}
 			case "listShared":
-				List<DBObject> groups = new ArrayList<>();
-				groups.add(QueryBuilder.start("userId").is(user.getUserId()).get());
+				final List<Bson> groups = new ArrayList<>();
+				groups.add(eq("userId", user.getUserId()));
 				for (String gpId : user.getGroupsIds()) {
-					groups.add(QueryBuilder.start("groupId").is(gpId).get());
+					groups.add(eq("groupId", gpId));
 				}
-				query = QueryBuilder.start("shared").elemMatch(new QueryBuilder().or(groups.toArray(new DBObject[groups.size()])).get());
+				query = elemMatch("shared", or(groups));
 				break;
 			case "listTrashed":
-				query = QueryBuilder.start("owner.userId").is(user.getUserId()).and(QueryBuilder.start("trashed").is(1).get());
+				query = and(eq("owner.userId", user.getUserId()), eq("trashed", 1));
 				break;
 			case "listOwner":
 			default:
-				query = QueryBuilder.start("owner.userId").is(user.getUserId()).and(QueryBuilder.start("trashed").is(0).get());
+				query = and(eq("owner.userId", user.getUserId()), eq("trashed", 0));
 				break;
 		}
 
@@ -240,7 +241,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 					AtomicInteger remainingLayers = new AtomicInteger(distinctIds.size());
 					HashMap<String, String> idsCorrel = new HashMap<>();
 					distinctIds.forEach(resourceId -> {
-						eb.send("org.entcore.workspace", j.copy().put("documentId", resourceId), (Handler<AsyncResult<Message<JsonObject>>>) res -> {
+						eb.request("org.entcore.workspace", j.copy().put("documentId", resourceId), (Handler<AsyncResult<Message<JsonObject>>>) res -> {
 							if (res.succeeded()) {
 								idsCorrel.put(resourceId, res.result().body().getString("_id"));
 								if (remainingLayers.decrementAndGet() == 0) {
@@ -284,7 +285,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	@Override
 	public void trashScrapbook(String id, Handler<Either<String, JsonObject>> handler) {
-		QueryBuilder query = QueryBuilder.start("_id").is(id);
+		final Bson query = eq("_id", id);
 		MongoUpdateBuilder modifier = new MongoUpdateBuilder();
 		modifier.set("trashed", 1)
 				.set("modified", MongoDb.now())
@@ -345,7 +346,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	private Future<List<JsonObject>> getPagesById(final List<String> pagesId) {
 		final Promise<List<JsonObject>> promise = Promise.promise();
-		final JsonObject query = MongoQueryBuilder.build(QueryBuilder.start("_id").in(new JsonArray(pagesId)));
+		final JsonObject query = MongoQueryBuilder.build(in("_id", pagesId));
 		mongo.find(SCRAPBOOK_PAGE_COLLECTION, query, MongoDbResult.validResultsHandler(handler -> {
 			if(handler.isLeft()) {
 				promise.fail(handler.left().getValue());
@@ -420,7 +421,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 			modifier.push("pageOrder", pageId, indexOfPageInPageOrder);
 		}
 		// TODO EUR set ingest_job_state here
-		final JsonObject scrapbookQuery = MongoQueryBuilder.build(QueryBuilder.start("_id").is(scrapbookId));
+		final JsonObject scrapbookQuery = MongoQueryBuilder.build(eq("_id", scrapbookId));
 		mongo.update(Scrapbook.SCRAPBOOK_COLLECTION, scrapbookQuery, modifier.build(), MongoDbResult.validResultHandler(result -> {
 			if(result.isLeft()) {
 				promise.fail(result.left().getValue());
@@ -515,7 +516,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 
 	private Future<JsonObject> findScrapbookPageById(final String id) {
 		final Promise<JsonObject> futureScrapbookPage = Promise.promise();
-		mongo.findOne(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(QueryBuilder.start("_id").is(id)), MongoDbResult.validResultHandler(handler -> {
+		mongo.findOne(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(eq("_id", id)), MongoDbResult.validResultHandler(handler -> {
 			if(handler.isLeft()) {
 				futureScrapbookPage.fail(handler.left().getValue());
 			} else if(!handler.right().getValue().containsKey("_id")) {
@@ -659,9 +660,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 	private Future<JsonArray> findScrapbookPagesLockedByUserByScrapbookId(String scrapbookId, UserInfos userInfos) {
 		final Promise<JsonArray> futureScrapbookPages = Promise.promise();
 		final JsonObject query = MongoQueryBuilder.build(
-				QueryBuilder.start("scrapbook.$id").is(scrapbookId)
-						.and("lock.ownerId").is(userInfos.getUserId())
-		);
+				and(eq("scrapbook.$id", scrapbookId),
+						eq("lock.ownerId",userInfos.getUserId())
+		));
 		mongo.find(SCRAPBOOK_PAGE_COLLECTION, query, handler -> {
 			final JsonObject body = handler.body();
 			if(isOk(body)) {
@@ -746,11 +747,12 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		final long now = currentTimeMillis();
 		final Promise<Void> futureKeepAlive = Promise.promise();
 		final String scrapbookPageId = page.getString("_id");
-		final QueryBuilder query = QueryBuilder
-			.start("_id").is(scrapbookPageId)
-			.and("lock").exists(true)
-			.and("lock.ownerId").is(user.getUserId())
-				.and("lock.tabId").is(tabId);
+		final Bson query = and(
+				eq("_id", scrapbookPageId),
+				exists("lock"),
+				eq("lock.ownerId", user.getUserId()),
+				eq("lock.tabId", tabId)
+			);
 		final MongoUpdateBuilder modifier = new MongoUpdateBuilder()
 				.set("lock.lastUsed", now);
 		if(resetCreationTimestamp) {
@@ -777,7 +779,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		metricsRecorder.onRemoveLock(lockLifeSpan);
 		final String scrapbookPageId = page.getString("_id");
 		final Promise<JsonObject> futurePage = Promise.promise();
-		final QueryBuilder query = QueryBuilder.start("_id").is(scrapbookPageId);
+		final Bson query = eq("_id", scrapbookPageId);
 		final MongoUpdateBuilder modifier = createModifierBuilder(userInfos).unset("lock");
 		mongo.update(SCRAPBOOK_PAGE_COLLECTION, MongoQueryBuilder.build(query), modifier.build(),
 				MongoDbResult.validActionResultHandler(handler -> {
@@ -868,8 +870,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		long now = currentTimeMillis();
 		final Lock lock = createLock(userInfos, now, tabId);
 		final JsonObject rawLock = JsonObject.mapFrom(lock);
-		final QueryBuilder query = QueryBuilder.start("_id").is(page.getString("_id"))
-				.and("version").is(version);
+		final Bson query = and(
+			eq("_id", page.getString("_id")),
+			eq("version", version));
 		final MongoUpdateBuilder modifier = new MongoUpdateBuilder();
 		modifier.set("version", newVersion)
 				.set("modified", MongoDb.now())
@@ -1067,7 +1070,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		if(lastModified == null) {
 			shouldNotify = true;
 		} else {
-			final long lastModify = lastModified.getLong("$date", 0L);
+			final long lastModify = parseIsoDate(lastModified).getTime();
 			shouldNotify = (currentTimeMillis() - lastModify) > delayBetwenNotifications;
 		}
 		return shouldNotify;
@@ -1081,9 +1084,9 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 												  final String tabId) {
 		final long now = currentTimeMillis();
 		final Promise<JsonObject> futurePage = Promise.promise();
-		final QueryBuilder query = QueryBuilder
-				.start("_id").is(scrapbookPageId).and("version")
-				.is(updateRequest.getVersion());
+		final Bson query = and(
+				eq("_id", scrapbookPageId),
+				eq("version", updateRequest.getVersion()));
 		final MongoUpdateBuilder modifier = new MongoUpdateBuilder();
 		modifier.set("modified", MongoDb.now());
 		if(recreateLock) {
@@ -1111,7 +1114,7 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 						}
 					}
 				}));
-		mongo.update(SCRAPBOOK_COLLECTION, MongoQueryBuilder.build(QueryBuilder.start("_id").is(scrapbookId)),
+		mongo.update(SCRAPBOOK_COLLECTION, MongoQueryBuilder.build(eq("_id", scrapbookId)),
 				createModifierBuilder(userInfos).build(), MongoDbResult.validActionResultHandler(handler -> {
 					if(handler.isLeft()) {
 						promiseScrapbookUpdate.fail(handler.left().getValue());
@@ -1167,6 +1170,4 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 				.put("_id", scrapbookId)
 				.put("trashed", 0);
 	}
-
-
 }

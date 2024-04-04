@@ -1,7 +1,6 @@
 package fr.wseduc.scrapbook.controllers;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.mongodb.QueryBuilder;
 import fr.wseduc.mongodb.MongoDb;
 import fr.wseduc.mongodb.MongoQueryBuilder;
 import fr.wseduc.rs.Delete;
@@ -41,6 +40,7 @@ import org.vertx.java.core.http.RouteMatcher;
 import java.io.File;
 import java.util.*;
 
+import static com.mongodb.client.model.Filters.*;
 import static io.vertx.core.CompositeFuture.all;
 import static org.entcore.common.http.response.DefaultResponseHandler.arrayResponseHandler;
 import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
@@ -462,7 +462,7 @@ public class ScrapbookController extends MongoDbControllerHelper {
 	private void cleanFolders(String id, UserInfos user, List<String> recipientIds){
 		//owner style keep the reference to the ressource
 		JsonArray jsonRecipients = new JsonArray(recipientIds).add(user.getUserId());
-		JsonObject query = MongoQueryBuilder.build(QueryBuilder.start("ressourceIds").is(id).and("owner.userId").notIn(jsonRecipients));
+		JsonObject query = MongoQueryBuilder.build(and(eq("ressourceIds", id), not(in("owner.userId", jsonRecipients))));
 		JsonObject update = new JsonObject().put("$pull", new JsonObject().put("ressourceIds", new JsonObject().put("$nin",jsonRecipients)));
 		mongo.update("scrapbookFolder", query, update, message -> {
 			JsonObject body = message.body();

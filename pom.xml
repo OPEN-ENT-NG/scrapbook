@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.edifice</groupId>
+        <artifactId>app-parent</artifactId>
+        <version>1.0</version>
+    </parent>
+
+    <groupId>fr.wseduc</groupId>
+    <artifactId>scrap-book</artifactId>
+    <version>4.0-b2school-SNAPSHOT</version>
+
+    <scm>
+        <connection>scm:git:https://github.com/edificeio/scrapbook.git</connection>
+        <developerConnection>scm:git:https://github.com/edificeio/scrapbook.git</developerConnection>
+        <url>https://github.com/edificeio/scrapbook</url>
+    </scm>
+
+    <repositories>
+        <repository>
+            <id>ode</id>
+            <name>ODE Repository</name>
+            <url>https://maven.opendigitaleducation.com/nexus/content/groups/public</url>
+        </repository>
+    </repositories>
+
+    <properties>
+        <entCoreVersion>6.0-SNAPSHOT</entCoreVersion>
+        <explorer.version>2.0-b2school-SNAPSHOT</explorer.version>
+        <mongo.version>4.8.1</mongo.version>
+        <mongodb-helper.version>4.0-b2school-SNAPSHOT</mongodb-helper.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-core</artifactId>
+            <version>${vertxVersion}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.entcore</groupId>
+            <artifactId>common</artifactId>
+            <version>${entCoreVersion}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.entcore</groupId>
+            <artifactId>test</artifactId>
+            <version>${entCoreVersion}</version>
+            <classifier>fat</classifier>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.opendigitaleducation</groupId>
+            <artifactId>explorer</artifactId>
+            <version>${explorer.version}</version>
+            <classifier>fat</classifier>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.opendigitaleducation</groupId>
+            <artifactId>explorer</artifactId>
+            <version>${explorer.version}</version>
+            <classifier>tests</classifier>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mongodb</groupId>
+            <artifactId>mongodb-driver-sync</artifactId>
+            <version>${mongo.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>fr.wseduc</groupId>
+            <artifactId>mongodb-helper</artifactId>
+            <version>${mongodb-helper.version}</version>
+            <scope>compile</scope>
+        </dependency>
+    </dependencies>
+</project>

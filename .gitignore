@@ -32,3 +32,5 @@ rev-manifest.json
 gradlew*
 gradle/
 package-lock.json
+.env
+dependency-reduced-pom.xml

@@ -1,10 +1,7 @@
 package fr.wseduc.scrapbook.explorer;
 
-import com.mongodb.QueryBuilder;
 import fr.wseduc.mongodb.MongoQueryBuilder;
 import fr.wseduc.scrapbook.Scrapbook;
-import fr.wseduc.scrapbook.to.ScrapbookPageCreationRequest;
-import fr.wseduc.webutils.Utils;
 import io.vertx.core.Future;
 import io.vertx.core.Promise;
 import io.vertx.core.json.JsonArray;
@@ -14,8 +11,6 @@ import io.vertx.core.logging.LoggerFactory;
 import io.vertx.ext.mongo.MongoClient;
 import io.vertx.ext.mongo.MongoClientDeleteResult;
 import org.entcore.common.explorer.ExplorerMessage;
-import org.entcore.common.explorer.impl.ExplorerFolderTreeMongo;
-import org.entcore.common.explorer.impl.ExplorerSubResource;
 import org.entcore.common.explorer.impl.ExplorerSubResourceMongo;
 import org.entcore.common.user.UserInfos;
 
@@ -23,7 +18,7 @@ import java.util.Collection;
 import java.util.Objects;
 import java.util.Optional;
 
-import static java.util.stream.Collectors.toList;
+import static com.mongodb.client.model.Filters.in;
 
 public class PagesExplorerPlugin extends ExplorerSubResourceMongo {
     public static final String TYPE = Scrapbook.SCRAPBOOK_TYPE;
@@ -53,7 +48,7 @@ public class PagesExplorerPlugin extends ExplorerSubResourceMongo {
             return Future.succeededFuture();
         }
         final MongoClient mongo = ((ScrapbookExplorerPlugin) super.parent).getMongoClient();
-        final JsonObject filter = MongoQueryBuilder.build(QueryBuilder.start("scrapbook.$id").in(ids));
+        final JsonObject filter = MongoQueryBuilder.build(in("scrapbook.$id", ids));
         final Promise<MongoClientDeleteResult> promise = Promise.promise();
         log.info("Deleting page related to deleted scrapbook. Number of scrapbooks=" + ids.size());
         mongo.removeDocuments(COLLECTION, filter, promise);

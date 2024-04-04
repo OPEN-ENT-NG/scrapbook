@@ -13,6 +13,7 @@ import fr.wseduc.scrapbook.services.impl.ScrapbookRepositoryEvents;
 import fr.wseduc.scrapbook.services.impl.ScrapbookServiceMongoImpl;
 import org.entcore.common.explorer.IExplorerPluginClient;
 import org.entcore.common.explorer.impl.ExplorerRepositoryEvents;
+import io.vertx.core.Promise;
 import org.entcore.common.http.BaseServer;
 import org.entcore.common.http.filter.ShareAndOwner;
 import org.entcore.common.mongodb.MongoDbConf;
@@ -34,12 +35,11 @@ public class Scrapbook extends BaseServer {
 	ScrapbookExplorerPlugin scrapbookPlugin;
 
 	@Override
-	public void start() throws Exception {
-		super.start();
+	public void start(Promise<Void> startPromise) throws Exception {
+		super.start(startPromise);
+    MongoDbConf.getInstance().setCollection("scrapbook");
 
-		MongoDbConf.getInstance().setCollection("scrapbook");
-
-		ScrapbookMetricsRecorderFactory.init(vertx, config());
+    ScrapbookMetricsRecorderFactory.init(vertx, config());
 		final TimelineHelper notification = new TimelineHelper(vertx, vertx.eventBus(), config);
 
 		final ScrapbookRepositoryEvents scrapbookRepositoryEvents = new ScrapbookRepositoryEvents(vertx);

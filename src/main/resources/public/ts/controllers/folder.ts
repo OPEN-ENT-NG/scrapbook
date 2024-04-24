@@ -24,6 +24,7 @@ export interface FolderControllerScope {
     createFolder?: boolean;
     moveScrapbooks?: boolean;
     searchText?: string;
+    isSaveScrapbook?: boolean;
   };
   move: {
     targetFolder: Folder;
@@ -97,6 +98,7 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
   };
   //INIT
   $scope.currentFolder = Folders.root;
+  $scope.display.isSaveScrapbook = false;
   $scope.currentFolder.sync();
   $scope.root = Folders.root;
   $scope.filters = Filters;
@@ -257,9 +259,12 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
       return;
     }
 
+    $scope.display.isSaveScrapbook = true;
+
     await _scrapbook.save();
 
     setTimeout(() => {
+      $scope.display.isSaveScrapbook = false;
       window.open("/scrapbook?view=home", "_self");
     }, 1000);
   };

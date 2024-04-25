@@ -261,12 +261,16 @@ export function FolderDelegate($scope: FolderControllerScope, $rootScope) {
 
     $scope.display.isSaveScrapbook = true;
 
-    await _scrapbook.save();
-
-    setTimeout(() => {
+    try {
+      await _scrapbook.save();
+      setTimeout(() => {
+        window.open("/scrapbook?view=home", "_self");
+      }, 1000);
+    } catch (error) {
+      notify.error("scrapbook.save.failed");
+    } finally {
       $scope.display.isSaveScrapbook = false;
-      window.open("/scrapbook?view=home", "_self");
-    }, 1000);
+    }
   };
 
   $scope.closeInfos = function () {

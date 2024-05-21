@@ -1,5 +1,5 @@
     {
-      "name": "fr.wseduc~scrap-book~3.0-develop-pedago-SNAPSHOT",
+      "name": "fr.wseduc~scrap-book~3.0-develop-SNAPSHOT",
       "config": {
         "main" : "fr.wseduc.scrapbook.ScrapBook",
         "port" : 8220,

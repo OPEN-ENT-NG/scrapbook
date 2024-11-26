@@ -865,7 +865,10 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 		final Promise<JsonObject> futureLockedPage = Promise.promise();
 		final String tabId = userTabInfos.getTabId();
 		final UserInfos userInfos = userTabInfos.getUserInfos();
-		final long version = page.getLong("version");
+		// The following variable used to be a long in vertx 3. However, while migrating to Vertx 4, the update did not
+		// work anymore because it used "version" : { "$numberLong" : "0" } which was cast as a String.
+		// Using an integer instead here solves the problems
+		final int version = page.getInteger("version");
 		final long newVersion = version + 1;
 		long now = currentTimeMillis();
 		final Lock lock = createLock(userInfos, now, tabId);

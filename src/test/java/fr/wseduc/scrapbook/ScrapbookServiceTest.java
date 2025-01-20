@@ -146,7 +146,7 @@ public class ScrapbookServiceTest {
                 })
                 .compose(createdPage -> {
                     final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
-                            createRandomLayers(), "coucou", "tata", 0
+                            createRandomLayers(), "coucou", "tata", 0, false
                     );
                     return scrapbookService.updatePage(scrapbookId.toString(), createdPage.getId(), updateRequest, userTabInfos, null);
                 })
@@ -180,7 +180,7 @@ public class ScrapbookServiceTest {
         final String tabId = "ID";
         final ScrapbookService.UserTabinfos userTabInfos = new ScrapbookService.UserTabinfos(user, tabId, force);
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
-                createRandomLayers(), "coucou", "tata", 0
+                createRandomLayers(), "coucou", "tata", 0, false
         );
         createScrapbook(user, "testNeedToLockBeforeEditing", "subTitle")
                 .compose(id -> {
@@ -247,7 +247,7 @@ public class ScrapbookServiceTest {
         final StringBuilder scrapbookId = new StringBuilder();
         final String tabId = "ID";
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
-                createRandomLayers(), "coucou", "tata", 0
+                createRandomLayers(), "coucou", "tata", 0, false
         );
         final ScrapbookService.UserTabinfos userTabInfos = new ScrapbookService.UserTabinfos(user, tabId, force);
         createScrapbook(user, "testNeedToLockBeforeEditing", "subTitle")
@@ -346,7 +346,7 @@ public class ScrapbookServiceTest {
         final ScrapbookService.UserTabinfos userTabInfosA = new ScrapbookService.UserTabinfos(userA, tabId, force);
         final ScrapbookService.UserTabinfos userTabInfosB = new ScrapbookService.UserTabinfos(userB, tabId, force);
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
-                createRandomLayers(), "coucou", "tata", 0
+                createRandomLayers(), "coucou", "tata", 0, false
         );
         createScrapbook(userA, "testPageLockPreventUpdatingAPage", "subTitle")
                 .onSuccess(id -> scrapbookId.append(id))
@@ -459,7 +459,7 @@ public class ScrapbookServiceTest {
         final StringBuilder scrapbookId2 = new StringBuilder();
         final String tabId = "ID";
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
-                createRandomLayers(), "coucou", "tata", 0
+                createRandomLayers(), "coucou", "tata", 0, false
         );
         final ScrapbookService.UserTabinfos userTabInfosA = new ScrapbookService.UserTabinfos(userA, tabId, force);
         final ScrapbookService.UserTabinfos userTabInfosB = new ScrapbookService.UserTabinfos(userB, tabId, force);
@@ -633,7 +633,7 @@ public class ScrapbookServiceTest {
         final String tabIdA = "TAB_A";
         final String tabIdB = "TAB_B";
         final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
-                createRandomLayers(), "coucou", "tata", 0
+                createRandomLayers(), "coucou", "tata", 0, false
         );
         final ScrapbookService.UserTabinfos userTabInfosA = new ScrapbookService.UserTabinfos(user, tabIdA, force);
         final ScrapbookService.UserTabinfos userTabInfosB = new ScrapbookService.UserTabinfos(user, tabIdB, force);
@@ -845,7 +845,7 @@ public class ScrapbookServiceTest {
                 })
                 .compose(createdPage -> {
                     final ScrapbookPageUpdateRequest updateRequest = new ScrapbookPageUpdateRequest(
-                            createLayersWithBadHtml(), "coucou", "tata", 1
+                            createLayersWithBadHtml(), "coucou", "tata", 1, false
                     );
                     return scrapbookService.updatePage(scrapbookId.toString(), createdPages.get(0).getId(), updateRequest, userTabInfos, null);
                 }).compose(createdPage -> {
@@ -983,7 +983,7 @@ public class ScrapbookServiceTest {
     }
 
     private static ScrapbookPageUpdateRequest updateRequestForVersion(final ScrapbookPageUpdateRequest request, final int version) {
-        return new ScrapbookPageUpdateRequest(request.getLayers(), request.getBackground(), request.getBackgroundColor(), version);
+        return new ScrapbookPageUpdateRequest(request.getLayers(), request.getBackground(), request.getBackgroundColor(), version, false);
     }
 
 }

@@ -949,10 +949,10 @@ public class ScrapbookServiceMongoImpl extends MongoDbCrudService implements Scr
 						updatePageFuture = findScrapbookPageById(scrapbookPageId).compose(page -> {
 							final Future<ScrapbookPageUpdateResponse> future;
 							final JsonObject lock = page.getJsonObject("lock");
-							if (lock == null) {
+							if (lock == null && !updateRequest.isIgnoreLock()) {
 								future = succeededFuture(ScrapbookPageUpdateResponse.error(ErrorCodes.LOCK_NOT_OWNED));
-							} else if (isUserLockOwner(lock, userInfos)) {
-								if(isTabLockOwner(lock, tabId, userTabinfos.isForce())){
+							} else if (isUserLockOwner(lock, userInfos) || updateRequest.isIgnoreLock()) {
+								if(isTabLockOwner(lock, tabId, userTabinfos.isForce()) || updateRequest.isIgnoreLock()){
 									final boolean recreateLock;
 									if (isLockExpired(lock)) {
 										recreateLock = true;

@@ -559,14 +559,14 @@ scrapbook.Scrapbook.prototype.savePageOrder = function() {
     });
 };
 
-scrapbook.Scrapbook.prototype.savePage = function(pageIndex) {
+scrapbook.Scrapbook.prototype.savePage = function(pageIndex, ignoreLock = false) {
     const myPage = this.getPage(pageIndex);
     const pageId = myPage.id;
     let promiseModification;
     if(myPage) {
-        const pageVersion = myPage.version;
         promiseModification = new Promise((resolve, reject) => {
-            this.http.put(`/scrapbook/${this._id}/pages/${pageId}?tabid=${TAB_ID}`, myPage)
+			const myPageToJson = myPage.toJSON()
+            this.http.put(`/scrapbook/${this._id}/pages/${pageId}?tabid=${TAB_ID}`, {...myPageToJson, ignoreLock})
             .then(response => {
                 const data = response.data;
                 if(data.success) {
@@ -593,7 +593,6 @@ scrapbook.Scrapbook.prototype.endPageModification = function(pageIndex) {
     const pageId = myPage.id;
 	this.stopKeepAlive();
     if(myPage) {
-        const pageVersion = myPage.version;
         promiseModification = new Promise((resolve, reject) => {
             this.http.post(`/scrapbook/${this._id}/release-locks?tabid=${TAB_ID}`, {})
             .then(response => {

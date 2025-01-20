@@ -78,6 +78,8 @@ public class PagesExplorerPlugin extends ExplorerSubResourceMongo {
         Boolean hasTextField = pageLayers.stream()
                 .filter(JsonObject.class::isInstance)
                 .map(JsonObject.class::cast)
+                // some layer can have null values and the default JsonObject is not returned...
+                .filter(layer -> layer != null && layer.getJsonObject("media", new JsonObject()) != null)
                 .anyMatch(layer -> Objects.equals(layer.getJsonObject("media", new JsonObject()).getString("type", ""), "text"));
 
         StringBuilder pageHtmlContent = new StringBuilder();
@@ -86,6 +88,8 @@ public class PagesExplorerPlugin extends ExplorerSubResourceMongo {
             pageLayers.stream()
                     .filter(JsonObject.class::isInstance)
                     .map(JsonObject.class::cast)
+                    // some layer can have null values and the default JsonObject is not returned...
+                    .filter(layer -> layer != null && layer.getJsonObject("media", new JsonObject()) != null)
                     .forEach(layer -> {
                         if (Objects.equals(layer.getJsonObject("media", new JsonObject()).getString("type", ""), "text"))
                             pageHtmlContent.append(layer.getJsonObject("media", new JsonObject()).getString("src", ""));

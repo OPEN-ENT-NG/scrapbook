@@ -75,7 +75,7 @@ export interface ScrapbookControllerScope extends MainControllerScope {
   removeIcon(): void;
   closeInfos(): Promise<void>;
   saveScrapbook(): Promise<void>;
-  saveScrapbookPage(pageIndex?: number, silent?: boolean): Promise<void>;
+  saveScrapbookPage(pageIndex?: number, silent?: boolean, ignoreLock?: boolean): Promise<void>;
   saveScrapbookForOrder(): Promise<void>;
   shareScrapbook(): void;
   openPagesReorderDialog(): void;
@@ -263,7 +263,7 @@ export let scrapbookController = ng.controller("ScrapbookController", [
       $scope.scrapbook.on("change", function () {
         var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
         const layers = page ? page.layers : <LayersModel>{};
-        $scope.layers = layers;
+        $scope.layers = page.layers = layers;
         $scope.safeApply("layers");
       });
       if ($scope.scrapbook.pages) {
@@ -808,12 +808,19 @@ export let scrapbookController = ng.controller("ScrapbookController", [
 
     $scope.saveScrapbookPage = function (
       pageIndex: number = -1,
-      silent: boolean = false
+      silent: boolean = false,
+      ignoreLock: boolean = false
     ) {
       $scope.scrapbook.trackingEvent.onStop();
       let promise = new Promise<void>((resolve, reject) => {
+        // update layers before save
+        var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
+        if(page){
+          page.layers = $scope.layers;
+        }
+        // save it
         $scope.scrapbook
-          .savePage(pageIndex < 0 ? $scope.scrapbook.pageIndex : pageIndex)
+          .savePage(pageIndex < 0 ? $scope.scrapbook.pageIndex : pageIndex, ignoreLock)
           .then(() => {
             if (!silent) notify.info("scrapbook.page.saved", DISPLAY_INFO_TIME);
             $scope.scrapbook.trackingEvent.onFinish(true);
@@ -822,6 +829,19 @@ export let scrapbookController = ng.controller("ScrapbookController", [
           .catch((err) => {
             if (!silent) {
               if (typeof err === "string") {
+                // if the error is related to the lock, we suggest to force the save
+                if(!ignoreLock){
+                  if(err.indexOf("lock") > -1 || err.indexOf("version") > -1){
+                    $scope.openView("confirm-ignore-lock", "lightbox");
+                    $scope.$rootScope.saveScrapbookPageAndIgnoreLock = function () {
+                      $scope.openView("", "lightbox");
+                      $scope.saveScrapbookPage(-1, false, true);
+                    };
+                    $scope.safeApply()
+                    return;
+                  }
+                }
+                // check if the error is related to the lock
                 if (
                   err === "Internal server error" ||
                   err === "lock.not.owned" ||

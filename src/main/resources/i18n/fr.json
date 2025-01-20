@@ -147,5 +147,8 @@
   "explorer.emptyScreen.title2d.consultation": "Une petite minute… Il n’y a pas encore de contenu.",
   "explorer.emptyScreen.txt2d.consultation": "Découvrez bientôt le cahier multimédia, un diaporama interactif avec des textes, des sons, des illustrations et des vidéos.",
   "explorer.emptyScreen.search.text": "Désolé, il n’y a rien sous ce nom-là... Aucun cahier multimédia ne correspond à votre recherche. Modifiez les critères et tentez à nouveau !",
-  "explorer.emptyScreen.search.alt": "Illustration de la recherche de ressources"
+  "explorer.emptyScreen.search.alt": "Illustration de la recherche de ressources",
+  "lock.ignore.title": "Conflits lors de la modification",
+  "lock.ignore.content": "Un conflit a été détecté lors de la modification de cette page. Cela peut être dû à plusieurs onglets ouverts ou à d'autres utilisateurs éditant la même page. Voulez-vous forcer la sauvegarde de vos modifications ?",
+  "lock.ignore.action": "Forcer la sauvegarde"
 }

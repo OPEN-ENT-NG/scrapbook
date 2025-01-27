@@ -837,6 +837,7 @@ export let scrapbookController = ng.controller("ScrapbookController", [
                       $scope.openView("", "lightbox");
                       $scope.saveScrapbookPage(-1, false, true);
                     };
+										resolve();
                     $scope.safeApply()
                     return;
                   }

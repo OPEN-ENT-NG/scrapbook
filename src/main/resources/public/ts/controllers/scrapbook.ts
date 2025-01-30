@@ -264,6 +264,8 @@ export let scrapbookController = ng.controller("ScrapbookController", [
         var page = $scope.scrapbook.getPage($scope.scrapbook.pageIndex);
         const layers = page ? page.layers : <LayersModel>{};
         $scope.layers = page.layers = layers;
+        // reset guard object to avoid guard modal after resetting layers
+        $scope.scrapbook.guardObjectReset();
         $scope.safeApply("layers");
       });
       if ($scope.scrapbook.pages) {

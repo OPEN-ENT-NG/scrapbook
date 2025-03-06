@@ -43,7 +43,7 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
 
         final Bson findByShared = or(
                 eq("shared.userId", userId),
-                eq("shared.groupId", g)
+                in("shared.groupId", g)
         );
         final Bson findByAuthorOrOwnerOrShared = !exportSharedResources ? findByAuthorOrOwner : or(
                 findByAuthorOrOwner,

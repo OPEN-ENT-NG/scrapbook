@@ -7,12 +7,12 @@
     <parent>
         <groupId>io.edifice</groupId>
         <artifactId>app-parent</artifactId>
-        <version>1.0.1</version>
+        <version>1.1-SNAPSHOT</version>
     </parent>
 
     <groupId>fr.wseduc</groupId>
     <artifactId>scrap-book</artifactId>
-    <version>4.3-SNAPSHOT</version>
+    <version>4.4-zookeeper-SNAPSHOT</version>
 
     <scm>
         <connection>scm:git:https://github.com/edificeio/scrapbook.git</connection>
@@ -29,10 +29,9 @@
     </repositories>
 
     <properties>
-        <entCoreVersion>6.11-SNAPSHOT</entCoreVersion>
-        <explorer.version>2.4-SNAPSHOT</explorer.version>
+        <entCoreVersion>6.10-zookeeper-SNAPSHOT</entCoreVersion>
+        <explorer.version>2.4-zookeeper-SNAPSHOT</explorer.version>
         <mongo.version>4.8.1</mongo.version>
-        <mongodb-helper.version>3.0-SNAPSHOT</mongodb-helper.version>
     </properties>
 
     <dependencies>
@@ -75,16 +74,42 @@
             <version>${mongo.version}</version>
             <scope>test</scope>
         </dependency>
+
+
         <dependency>
-            <groupId>fr.wseduc</groupId>
-            <artifactId>mongodb-helper</artifactId>
-            <version>${mongodb-helper.version}</version>
-            <scope>compile</scope>
+            <groupId>io.vertx</groupId>
+            <artifactId>mod-mongo-persistor</artifactId>
+            <version>4.1-zookeeper-SNAPSHOT</version>
+            <scope>runtime</scope>
+            <classifier>fat</classifier>
         </dependency>
+        <dependency>
+            <groupId>org.entcore</groupId>
+            <artifactId>workspace</artifactId>
+            <version>6.8-zookeeper-SNAPSHOT</version>
+            <scope>runtime</scope>
+            <classifier>fat</classifier>
+        </dependency>
+
     </dependencies>
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.5.1</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>

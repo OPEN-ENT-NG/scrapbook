@@ -42,7 +42,7 @@ public class ScrapbookExplorerPluginTest {
 
     @BeforeClass
     public static void setUp(TestContext context) throws Exception {
-        IngestJobMetricsRecorderFactory.init(test.vertx(), new JsonObject());
+        IngestJobMetricsRecorderFactory.init(null, new JsonObject());
         test.database().initNeo4j(context, neo4jContainer);
 
         explorerTest.start(context);

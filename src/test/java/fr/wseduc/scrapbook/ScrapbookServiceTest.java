@@ -50,7 +50,7 @@ public class ScrapbookServiceTest {
     @BeforeClass
     public static void setUp(final TestContext context) throws Exception {
         EventStoreFactory.getFactory().setVertx(test.vertx());
-        ScrapbookMetricsRecorderFactory.init(test.vertx(), new JsonObject());
+        ScrapbookMetricsRecorderFactory.init(null, new JsonObject());
         test.database().initMongo(context, mongoDBContainer);
         final JsonObject serviceConfiguration = new JsonObject();
       final ScrapbookExplorerPlugin plugin = new ScrapbookExplorerPlugin(explorerTest.getCommunication(),

@@ -13,7 +13,6 @@ import org.entcore.broker.api.utils.AddressParameter;
 import org.entcore.broker.proxy.ResourceBrokerPublisher;
 import org.entcore.common.explorer.ExplorerMessage;
 import org.entcore.common.explorer.ExplorerPluginFactory;
-import org.entcore.common.explorer.IExplorerPlugin;
 import org.entcore.common.explorer.IExplorerPluginCommunication;
 import org.entcore.common.explorer.impl.ExplorerPluginResourceMongo;
 import org.entcore.common.explorer.impl.ExplorerSubResource;
@@ -33,11 +32,9 @@ public class ScrapbookExplorerPlugin extends ExplorerPluginResourceMongo {
     private ShareService shareService;
     private final ResourceBrokerPublisher resourcePublisher;
 
-    public static ScrapbookExplorerPlugin create(Map<String, SecuredAction> securedActions) throws Exception {
-        final IExplorerPlugin plugin = ExplorerPluginFactory.createMongoPlugin((params)->{
-            return new ScrapbookExplorerPlugin(params.getCommunication(), params.getDb(), securedActions);
-        });
-        return (ScrapbookExplorerPlugin) plugin;
+    public static Future<ScrapbookExplorerPlugin> create(Map<String, SecuredAction> securedActions) {
+        return  ExplorerPluginFactory.createMongoPlugin((params)-> new ScrapbookExplorerPlugin(params.getCommunication(), params.getDb(), securedActions))
+                .map(p -> (ScrapbookExplorerPlugin)p);
     }
 
     public ScrapbookExplorerPlugin(IExplorerPluginCommunication communication, MongoClient mongoClient, final Map<String, SecuredAction> securedActions) {

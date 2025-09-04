@@ -11,6 +11,7 @@ import org.bson.conversions.Bson;
 import org.entcore.common.folders.impl.DocumentHelper;
 import org.entcore.common.mongodb.MongoDbConf;
 import org.entcore.common.service.impl.MongoDbRepositoryEvents;
+import org.entcore.common.user.ExportResourceResult;
 import org.entcore.common.utils.DateUtils;
 
 import java.util.*;
@@ -28,8 +29,8 @@ public class ScrapbookRepositoryEvents extends MongoDbRepositoryEvents {
     }
 
   @Override
-  public void exportResources(final JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId, JsonArray g, String exportPath, String locale, String host, Handler<Boolean> handler) {
-    this.doExportResources(resourcesIds, exportDocuments, exportSharedResources, exportId, userId, g, exportPath, locale, host, e -> handler.handle(e.getStatus()));
+  public void exportResources(final JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId, JsonArray g, String exportPath, String locale, String host, Handler<ExportResourceResult> handler) {
+    this.doExportResources(resourcesIds, exportDocuments, exportSharedResources, exportId, userId, g, exportPath, locale, host, e -> handler.handle(new ExportResourceResult(e.getStatus(), e.getPath())));
   }
 
   public void exportResourcesAndReturnPath(final JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId, JsonArray g, String exportPath, String locale, String host, Handler<ExportResult> handler) {

@@ -14,14 +14,13 @@ public class ScrapbookMetricsRecorderFactory {
     private static MetricsOptions metricsOptions;
     private static ScrapbookMetricsRecorder scrapbookMetricsRecorder;
     private static JsonObject config;
-    public static void init(final Vertx vertx, final JsonObject config){
+    public static void init(final String metricsConfig, final JsonObject config){
         ScrapbookMetricsRecorderFactory.config = config;
         if(config.getJsonObject("metricsOptions") == null) {
-            final String metricsOptions = (String) vertx.sharedData().getLocalMap("server").get("metricsOptions");
-            if(metricsOptions == null){
+            if(metricsConfig == null){
                 ScrapbookMetricsRecorderFactory.metricsOptions = new MetricsOptions().setEnabled(false);
             }else{
-                ScrapbookMetricsRecorderFactory.metricsOptions = new MetricsOptions(new JsonObject(metricsOptions));
+                ScrapbookMetricsRecorderFactory.metricsOptions = new MetricsOptions(new JsonObject(metricsConfig));
             }
         } else {
             metricsOptions = new MetricsOptions(config.getJsonObject("metricsOptions"));

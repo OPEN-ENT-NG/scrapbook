@@ -32,7 +32,7 @@
         <entCoreVersion>6.9-SNAPSHOT</entCoreVersion>
         <explorer.version>2.3-SNAPSHOT</explorer.version>
         <mongo.version>4.8.1</mongo.version>
-        <mongodb-helper.version>3.0-SNAPSHOT</mongodb-helper.version>
+        <mongodb-helper.version>3.0-develop-pedago-SNAPSHOT</mongodb-helper.version>
     </properties>
 
     <dependencies>

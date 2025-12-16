@@ -86,7 +86,7 @@
         <dependency>
             <groupId>org.entcore</groupId>
             <artifactId>workspace</artifactId>
-            <version>6.8-zookeeper-SNAPSHOT</version>
+            <version>6.10-zookeeper-SNAPSHOT</version>
             <scope>runtime</scope>
             <classifier>fat</classifier>
         </dependency>

@@ -1,0 +1,22 @@
+{
+  "name": "fr.wseduc~scrap-book",
+  "config": {
+    "main": "fr.wseduc.scrapbook.ScrapBook",
+    "port": 8220,
+    "csrf-token": {{ csrfToken | default('true') }},
+    "app-name": "Cahier Multimédia",
+    "app-address": "/scrapbook",
+    "app-icon": "scrap-book-large",
+    "app-displayName": "scrapbook",
+    "lock-delay": {{ scrapBookLockDelay | default(600000) }},
+    "app-type" : "END_USER",
+    "host": "https://{{ host }}",
+    "ssl": true,
+    "export-path": "{{ archiveExportPath | default('/tmp') }}",
+    "integration-mode": "{{ integration_mode|default('HTTP') }}",
+    "app-registry.port": 8012,
+    "auto-redeploy": false,
+    "mode": "prod",
+    "entcore.port": 8009
+  }
+}

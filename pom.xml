@@ -7,12 +7,12 @@
     <parent>
         <groupId>io.edifice</groupId>
         <artifactId>app-parent</artifactId>
-        <version>1.1-SNAPSHOT</version>
+        <version>1.2.0</version>
     </parent>
 
     <groupId>fr.wseduc</groupId>
     <artifactId>scrap-book</artifactId>
-    <version>4.4-zookeeper-SNAPSHOT</version>
+    <version>4.4-SNAPSHOT</version>
 
     <scm>
         <connection>scm:git:https://github.com/edificeio/scrapbook.git</connection>
@@ -29,8 +29,8 @@
     </repositories>
 
     <properties>
-        <entCoreVersion>6.10-zookeeper-SNAPSHOT</entCoreVersion>
-        <explorer.version>2.4-zookeeper-SNAPSHOT</explorer.version>
+        <entCoreVersion>6.13-SNAPSHOT</entCoreVersion>
+        <explorer.version>2.5-SNAPSHOT</explorer.version>
         <mongo.version>4.8.1</mongo.version>
     </properties>
 
@@ -79,14 +79,14 @@
         <dependency>
             <groupId>io.vertx</groupId>
             <artifactId>mod-mongo-persistor</artifactId>
-            <version>4.1-zookeeper-SNAPSHOT</version>
+            <version>4.1-SNAPSHOT</version>
             <scope>runtime</scope>
             <classifier>fat</classifier>
         </dependency>
         <dependency>
             <groupId>org.entcore</groupId>
             <artifactId>workspace</artifactId>
-            <version>6.10-zookeeper-SNAPSHOT</version>
+            <version>${entCoreVersion}</version>
             <scope>runtime</scope>
             <classifier>fat</classifier>
         </dependency>

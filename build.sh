@@ -136,7 +136,7 @@ publish() {
       *)         export nexusRepository='releases' ;;
     esac
 
-    docker compose run --rm  maven mvn -DskipTests -DrepositoryId=ode-$nexusRepository --settings /var/maven/.m2/settings.xml deploy
+    docker compose run --rm  maven mvn $MVN_OPTS -DskipTests -DrepositoryId=ode-$nexusRepository --settings /var/maven/.m2/settings.xml deploy
   fi
 }
 

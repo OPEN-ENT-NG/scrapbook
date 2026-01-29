@@ -32,7 +32,7 @@
         <entCoreVersion>6.13-SNAPSHOT</entCoreVersion>
         <explorer.version>2.5-SNAPSHOT</explorer.version>
         <mongo.version>4.8.1</mongo.version>
-        <modMongoVersion>4.1.0</modMongoVersion>
+        <modMongoVersion>4.1-SNAPSHOT</modMongoVersion>
     </properties>
 
     <dependencies>

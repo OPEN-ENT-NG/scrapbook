@@ -127,7 +127,7 @@ publish() {
       *)         export nexusRepository='releases' ;;
     esac
 
-    mvn -DrepositoryId=ode-$nexusRepository -DskiptTests deploy
+    mvn -DrepositoryId=ode-$nexusRepository -DskipTests deploy
   else
     version=`docker compose run --rm maven mvn $MVN_OPTS help:evaluate -Dexpression=project.version -q -DforceStdout`
     level=`echo $version | cut -d'-' -f3`
@@ -136,7 +136,7 @@ publish() {
       *)         export nexusRepository='releases' ;;
     esac
 
-    docker compose run --rm  maven mvn $MVN_OPTS -DskipTests -DrepositoryId=ode-$nexusRepository --settings /var/maven/.m2/settings.xml deploy
+    docker compose run --rm  maven mvn $MVN_OPTS -DskipTests -DrepositoryId=ode-$nexusRepository --settings /var/maven/.m2/settings.xml clean install deploy
   fi
 }
 

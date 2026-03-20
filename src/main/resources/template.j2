@@ -2,6 +2,10 @@
   "name": "fr.wseduc~scrap-book",
   "config": {
     "main": "fr.wseduc.scrapbook.ScrapBook",
+    "probes": [
+      "org.entcore.common.http.health.Neo4jProbe",
+      "org.entcore.common.http.health.MongoProbe"
+    ],
     "port": 8220,
     "csrf-token": {{ csrfToken | default('true') }},
     "app-name": "Cahier Multimédia",

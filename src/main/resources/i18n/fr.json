@@ -97,7 +97,7 @@
   "scrapbook.edit.coverColor": "Choisir la couleur de la couverture",
   "scrapbook.edit.properties": "Modifier les propriétés",
   "scrapbook.editLandscapeOnly": "Orientez votre écran en mode paysage pour modifier le cahier multimédia",
-  "scrapbook.error.right": "Vous n'avez pas les droits pour retoucher cette image.",
+  "scrapbook.error.right": "L'image ne vous est pas partagée en gestion. Clic droit + \"enregistrer l'image\", afin d'en télécharger une copie.",
   "scrapbook.exit.fullscreen": "Quitter le plein écran",
   "scrapbook.export": "Exporter",
   "scrapbook.export.modal.descrition1": "Gardez ou partagez une copie lisible en dehors de l’ENT ! Avec l’HTML, les vidéos, sons et éléments interactifs sont lisibles.",

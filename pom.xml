@@ -26,7 +26,7 @@
   </repositories>
   <properties>
     <entCoreVersion>6.14-separation-SNAPSHOT</entCoreVersion>
-    <explorer.version>2.5-SNAPSHOT</explorer.version>
+    <explorer.version>2.5-separation-SNAPSHOT</explorer.version>
     <mongo.version>4.8.1</mongo.version>
     <modMongoVersion>4.1-separation-SNAPSHOT</modMongoVersion>
     <modJsonSchemaValidatorVersion>2.1-SNAPSHOT</modJsonSchemaValidatorVersion>
@@ -42,7 +42,7 @@
     <dependency>
       <groupId>org.entcore</groupId>
       <artifactId>common</artifactId>
-      <version>${entCoreVersion}</version>
+      <version>${entCoreLibsVersion}</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
@@ -142,6 +142,9 @@
                   <Main-Verticle>service:mod</Main-Verticle>
                   <SCM-Commit-Id>${buildNumber}</SCM-Commit-Id>
                   <SCM-Branch>${scmBranch}</SCM-Branch>
+                  <Implementation-Title>${project.name}</Implementation-Title>
+                  <Implementation-Version>${project.version}</Implementation-Version>
+                  <Implementation-Vendor>${project.organization.name}</Implementation-Vendor>
                 </manifestEntries>
               </archive>
             </configuration>

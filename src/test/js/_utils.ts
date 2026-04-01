@@ -12,7 +12,7 @@ export function createScrapbook(title: string, subTitle: string, icon: string): 
     const payload = JSON.stringify({
         title,
         subTitle,
-        icon
+        icon: `/workspace/document/${icon}`
     });
     return http.post(`${rootUrl}/scrapbook`, payload, {headers});
 }

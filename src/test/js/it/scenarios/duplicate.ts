@@ -8,9 +8,7 @@ import {
   Structure,
   createAndSetRole,
   linkRoleToUsers,
-  uploadZip,
   uploadFile,
-  downloadFile,
   getExplorerResourcesOrFail,
   createUserAndGetData,
   createEmptyStructure,
@@ -20,7 +18,7 @@ import {
   EXPLORER_WAIT_DELAY_AFTER_RESOURCE_CREATION
 } from '../../node_modules/edifice-k6-commons/dist/index.js';
 
-import { createScrapbookOrFail, getScrapbookOrFail } from "../../_utils.ts";  
+import { createScrapbookOrFail } from "../../_utils.ts";  
 import { check, sleep } from "k6";
 
 const maxDuration = __ENV.MAX_DURATION || "5m";

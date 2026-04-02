@@ -2,7 +2,8 @@ import http, { RefinedResponse, ResponseType } from 'k6/http';
 
 import {
     getHeaders,
-EXPLORER_WAIT_DELAY_AFTER_RESOURCE_CREATION  } from "./node_modules/edifice-k6-commons/dist/index.js";
+    EXPLORER_WAIT_DELAY_AFTER_RESOURCE_CREATION 
+} from "./node_modules/edifice-k6-commons/dist/index.js";
 import { fail, sleep } from 'k6';
   
 const rootUrl = __ENV.ROOT_URL;

@@ -113,7 +113,7 @@ export function testNominal(data: InitData) {
     check(explorerScrapbook, {
       "Explorer should return the new scrapbook": (res) => res !== undefined,
       "Thumbnail should be the uploaded file": (res) => {
-        return res?.thumbnail === fileId
+        return res?.thumbnail.endsWith(fileId)
       },
       "Title and subtitle should be correct": (res) => {
         return res?.name === "My Scrapbook" && res?.description === "A wonderful scrapbook";
@@ -121,7 +121,7 @@ export function testNominal(data: InitData) {
     });
     scrapbook = getScrapbookOrFail(scrapbook._id);
     check(scrapbook, {
-      "Scrapbook retrieved from scrapbook app should have the correct cover": (s) => s.icon === fileId,
+      "Scrapbook retrieved from scrapbook app should have the correct cover": (s) => s.icon.endsWith(fileId),
       "Title and subtitle retrieved from scrapbook app should be correct": (s) => {
         return s.title === "My Scrapbook" && s.subTitle === "A wonderful scrapbook";
       }

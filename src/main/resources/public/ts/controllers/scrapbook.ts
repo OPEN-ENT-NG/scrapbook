@@ -648,19 +648,35 @@ export let scrapbookController = ng.controller("ScrapbookController", [
       const width = mediaElement.width || mediaElement.style.width;
       const height = mediaElement.height || mediaElement.style.height;
       if (width && height) {
-        const widthPercentMatches = width.match(/(\d+)%/);
-        const widthPercent = widthPercentMatches && widthPercentMatches[1];
-        const widthPx = widthPercent
-          ? (parseFloat(widthPercent) / 100) * container.clientWidth
-          : parseFloat(width.match(/(\d+)\w*/)[1]);
-        const heightPercentMatches = height.match(/(\d+)%/);
-        const heightPercent = heightPercentMatches && heightPercentMatches[1];
-        const heightPx = heightPercent
-          ? (parseFloat(heightPercent) / 100) * container.clientHeight
-          : parseFloat(height.match(/(\d+)\w*/)[1]);
-        layer.w = widthPx;
-        layer.h = heightPx;
+        const widthPx = parseSizeToPx(
+          String(width),
+          container && container.clientWidth
+        );
+        const heightPx = parseSizeToPx(
+          String(height),
+          container && container.clientHeight
+        );
+        // "auto" or other non-numeric CSS values can't be resolved to a pixel size
+        if (!isNaN(widthPx) && !isNaN(heightPx)) {
+          layer.w = widthPx;
+          layer.h = heightPx;
+        }
       }
+    };
+
+    // parses a CSS size ("50%", "320px", "auto", ...) into a pixel value, or NaN if it can't be resolved
+    const parseSizeToPx = (
+      value: string,
+      containerSize: number | undefined | null
+    ): number => {
+      const percentMatches = value.match(/(\d+(?:\.\d+)?)%/);
+      if (percentMatches) {
+        return containerSize
+          ? (parseFloat(percentMatches[1]) / 100) * containerSize
+          : NaN;
+      }
+      const pxMatches = value.match(/(\d+(?:\.\d+)?)/);
+      return pxMatches ? parseFloat(pxMatches[1]) : NaN;
     };
 
     $scope.addAudioLayer = function () {

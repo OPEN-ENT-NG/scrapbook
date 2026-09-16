@@ -1,6 +1,5 @@
 import { ng, ui, notify, workspace } from "entcore";
 import { LayerModel } from "../controllers/commons";
-import http from 'axios';
 
 const workspaceService = workspace.v2.service;
 /**

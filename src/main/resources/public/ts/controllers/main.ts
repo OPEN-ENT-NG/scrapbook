@@ -1,7 +1,7 @@
 import { angular, moment, ng, template, ui } from "entcore";
 import { ScrapBook, scrapbook } from "../model";
 import { FolderControllerScope, FolderDelegate } from "./folder";
-import http from "axios";
+import { http } from "entcore-toolkit";
 
 export interface MainControllerScope extends FolderControllerScope {
 	fullscreenable: boolean,

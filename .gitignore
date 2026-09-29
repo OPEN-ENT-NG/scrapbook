@@ -35,3 +35,4 @@ package-lock.json
 .env
 dependency-reduced-pom.xml
 edifice
+java-migration.sh

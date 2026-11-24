@@ -45,14 +45,8 @@ type InitData = {
   head: Structure;
 }
 
-const dataRootPath = __ENV.DATA_ROOT_PATH;
-
-let fileToUpload: ArrayBuffer;
-try {
-  fileToUpload = open(`${dataRootPath}/small.png`, "b");
-} catch(e) {
-  fileToUpload = open(`${dataRootPath}/data/small.png`, "b");
-}
+// Resolved relative to this script, so it works whatever the k6 data volume is
+const fileToUpload: ArrayBuffer = open("../resources/small.png", "b");
 
 export function setup() {
   let structure: Structure | null = null;

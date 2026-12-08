@@ -18,8 +18,9 @@ import {
   EXPLORER_WAIT_DELAY_AFTER_RESOURCE_CREATION
 } from '../../node_modules/edifice-k6-commons/dist/index.js';
 
-import { createScrapbookOrFail } from "../../_utils.ts";  
+import { createScrapbookOrFail, getDocumentMd5 } from "../../_utils.ts";
 import { check, sleep } from "k6";
+import crypto from "k6/crypto";
 
 const maxDuration = __ENV.MAX_DURATION || "5m";
 const schoolName = __ENV.DATA_SCHOOL_NAME || "General - One user";
@@ -103,14 +104,20 @@ export function testDuplication(data: InitData) {
       resourceType: "scrapbook",
     });
     const explorerResourcesWithName = explorerResources.resources.filter((r: ExplorerResourceDTO) => r.name.startsWith(name));
-    console.log(`Response from explorer : ${JSON.stringify(explorerResourcesWithName)}`);
+    // The duplication copies the documents of the resource : the thumbnail of the duplicate is another
+    // document of the workspace, with the same content as the original one
+    const original = explorerResourcesWithName.find((r: ExplorerResourceDTO) => r.assetId === scrapbook._id);
+    const duplicate = explorerResourcesWithName.find((r: ExplorerResourceDTO) => r.assetId === duplicationId);
+    const uploadedMd5 = crypto.md5(fileToUpload, "hex");
+    const originalMd5 = original?.thumbnail ? getDocumentMd5(original.thumbnail) : null;
+    const duplicateMd5 = duplicate?.thumbnail ? getDocumentMd5(duplicate.thumbnail) : null;
+    //console.log(`md5 of the thumbnails : uploaded=${uploadedMd5}, original=${originalMd5}, duplicate=${duplicateMd5}`);
     check(explorerResourcesWithName, {
       "Explorer should return the 2 scrapbooks": (res) => res.length === 2,
-      "Duplicated scrapbook should have the same thumbnail as original": (res) => {
-        const original = res.find((r: ExplorerResourceDTO) => r.assetId === scrapbook._id);
-        const duplicate = res.find((r: ExplorerResourceDTO) => r.assetId === duplicationId);
-        return original?.thumbnail === duplicate?.thumbnail && original?.thumbnail === fileId;
-      },
+      "Original scrapbook should have the uploaded file as thumbnail": () =>
+        original?.thumbnail === `/workspace/document/${fileId}` && originalMd5 === uploadedMd5,
+      "Duplicated scrapbook should have a thumbnail with the same content as original": () =>
+        duplicateMd5 !== null && duplicateMd5 === originalMd5,
       "Title and subtitle should be correct for duplicated scrapbook": (res) => {
         // const duplicate = res.find((r: ExplorerResourceDTO) => r.name.indexOf(" - ") > 0);
         // the duplicata is the one with the longest name

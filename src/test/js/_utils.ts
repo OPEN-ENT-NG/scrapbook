@@ -5,6 +5,7 @@ import {
     EXPLORER_WAIT_DELAY_AFTER_RESOURCE_CREATION 
 } from "./node_modules/edifice-k6-commons/dist/index.js";
 import { fail, sleep } from 'k6';
+import crypto from 'k6/crypto';
   
 const rootUrl = __ENV.ROOT_URL;
 
@@ -38,6 +39,20 @@ export function getScrapbookOrFail(scrapbookId: string): ScrapbookDTO {
         fail(`Failed to get scrapbook with id: ${scrapbookId}`);
     }
     return JSON.parse(res.body as string) as ScrapbookDTO;
+}
+
+/**
+ * Downloads a document (e.g. the thumbnail /workspace/document/<id> of a resource) and returns the md5 of its content,
+ * or null when it cannot be downloaded.
+ */
+export function getDocumentMd5(documentPath: string): string | null {
+    const res = http.get(`${rootUrl}${documentPath}`, {headers: getHeaders(), responseType: 'binary'});
+    if (res.status !== 200 || !res.body) {
+        console.error(`Failed to download ${documentPath}: status ${res.status}`);
+        return null;
+    }
+    // with responseType 'binary', k6 returns the body as an ArrayBuffer (typed as bytes by @types/k6)
+    return crypto.md5(res.body as unknown as ArrayBuffer, 'hex');
 }
 
 export type ScrapbookDTO = {

@@ -16,18 +16,25 @@ yarn = 1.22.19
 
 ## Installation
 
+```bash
+./build.sh init clean install
+```
+
+`install` construit le front (gulp) puis le backend Maven. Pour l'un ou l'autre seul :
+
 ### Frontend
 
 ```bash
-./build.sh init clean
-./build.sh install
+./build.sh buildNode
 ```
-
-`install` construit le front (gulp) puis le backend Maven ; il n'y a pas de commande séparée pour l'un ou l'autre.
 
 ### Backend
 
-Inclus dans `./build.sh install` ci-dessus.
+```bash
+./build.sh buildGradle
+```
+
+`buildGradle` lance en réalité le build Maven (nom conservé pour compatibilité).
 
 ## No docker
 

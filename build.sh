@@ -82,7 +82,11 @@ clean () {
 }
 
 install () {
-  docker compose run --rm maven mvn $MVN_OPTS install -DskipTests -U
+  if [ "$NO_DOCKER" = "true" ] ; then
+    mvn $MVN_OPTS install -DskipTests -U
+  else
+    docker compose run --rm maven mvn $MVN_OPTS install -DskipTests -U
+  fi
 }
 
 test () {
@@ -188,11 +192,14 @@ do
     clean)
       clean
       ;;
-    install)
-      buildNode && install
+    buildNode)
+      buildNode
+      ;;
+    buildGradle)
+      install
       ;;
     install)
-      install
+      buildNode && install
       ;;
     watch)
       watch

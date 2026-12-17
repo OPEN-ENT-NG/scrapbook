@@ -19,24 +19,22 @@ yarn = 1.22.19
 ### Frontend
 
 ```bash
-build.sh clean
-build.sh buildNode
+./build.sh init clean
+./build.sh install
 ```
+
+`install` construit le front (gulp) puis le backend Maven ; il n'y a pas de commande séparée pour l'un ou l'autre.
 
 ### Backend
 
-```bash
-build.sh buildGradle
-```
+Inclus dans `./build.sh install` ci-dessus.
 
 ## No docker
 
 Il est possible de lancer les commandes du `build.sh` sans Docker (lenteurs avec MacOS, ...)
 
 ```bash
-build.sh --no-docker clean
-build.sh --no-docker buildNode
-build.sh --no-docker buildGradle
+./build.sh --no-docker clean install
 ```
 
 ## Watch
@@ -49,12 +47,6 @@ build.sh watch
 
 // sans docker
 build.sh --no-docker watch
-```
-
-## Construction
-
-```bash
-gradle copyMod
 ```
 
 ## Déploier dans ent-core

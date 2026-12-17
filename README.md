@@ -10,7 +10,7 @@
 ## Pré-requis
 
 ```bash
-node = >=16.17.1
+node = 16.x (engines de package.json)
 yarn = 1.22.19
 ```
 
@@ -56,25 +56,34 @@ build.sh watch
 build.sh --no-docker watch
 ```
 
-## Déploier dans ent-core
+## Déployer dans ent-core
 
 ## Configuration
 
-Dans le fichier `/infra/src/main/resources/mod.json` :
+Dans le fichier `deployment/scrapbook/conf.json.template` :
 
-Déclarer l'application dans `"one-modules"`:
-
-```bash
-{
-	"name": "fr.wseduc~scrapbook~0.1-SNAPSHOT"
-}
+```json
+    {
+      "name": "fr.wseduc~scrap-book~${scrapbookVersion}",
+      "config": {
+        "main" : "fr.wseduc.scrapbook.ScrapBook",
+        "port" : 8220,
+        "app-name" : "Cahier Multimédia",
+        "app-address" : "/scrapbook",
+        "app-icon" : "scrap-book-large",
+        "app-type" : "END_USER",
+        "app-displayName": "scrapbook",
+        "host": "${host}",
+        "ssl" : $ssl,
+        "integration-mode" : "HTTP",
+        "app-registry.port" : 8012,
+        "auto-redeploy": false,
+        "mode" : "${mode}",
+        "use-explorer-folder-api": true,
+        "use-explorer-ui": true,
+        "entcore.port" : 8009
+      }
+    }
 ```
 
-Associer une route d'entée à la configuration du module proxy intégré (`"name": "com.wse~http-proxy~1.0.0"`) :
-
-```bash
-{
-	"location": "/scrapbook",
-	"proxy_pass": "http://localhost:8020"
-}
-```
+Il n'y a plus de route à déclarer : dans le springboard, Traefik envoie `/scrapbook` au module, que vertx-service-launcher enregistre automatiquement (préfixe tiré de `path-prefix`, ou à défaut du nom de la classe `main` en minuscules).

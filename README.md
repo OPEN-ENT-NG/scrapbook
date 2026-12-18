@@ -87,3 +87,6 @@ Dans le fichier `deployment/scrapbook/conf.json.template` :
 ```
 
 Il n'y a plus de route à déclarer : dans le springboard, Traefik envoie `/scrapbook` au module, que vertx-service-launcher enregistre automatiquement (préfixe tiré de `path-prefix`, ou à défaut du nom de la classe `main` en minuscules).
+
+
+Ce dépôt est un miroir officiel du dépôt Edifice : https://github.com/edificeio/scrapbook

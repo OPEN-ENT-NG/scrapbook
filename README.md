@@ -1,6 +1,6 @@
 # À propos de l'application scrapbook
     
-* Licence : Copyright Edifice
+* Licence : AGPL v3 - Copyright Edifice
 * Financeur(s) : Edifice
 * Développeur(s) : Edifice
 * Description : cahier multimédia permettant de réaliser toute sorte de production numérique.
